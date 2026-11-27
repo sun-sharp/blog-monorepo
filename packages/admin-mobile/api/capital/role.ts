@@ -1,5 +1,5 @@
 import { capitalRequest } from '../../utils/request';
-import type { ApiRoleItem, ApiRolePageData, ApiRoleSaveData, ApiRoleUpdateData } from '/#/api/capital/role';
+import type { ApiRoleItem, ApiRolePageData, ApiRoleSaveData, ApiRoleUpdateData, ApiSwaggerJsonAllAssociateResult } from '/#/api/capital/role';
 import type { TablePaginationResult } from '/#/components/table';
 
 const basic = '/role';
@@ -14,6 +14,10 @@ export function getAll(): Promise<ApiRoleItem[]> {
 
 export function getOne(roleId: string): Promise<ApiRoleItem> {
   return capitalRequest({ url: `${basic}/one/${roleId}`, method: 'GET' });
+}
+
+export function getApiAll(): Promise<ApiSwaggerJsonAllAssociateResult[]> {
+  return capitalRequest({ url: `${basic}/api_all`, method: 'GET' });
 }
 
 export const save = (data: ApiRoleSaveData): Promise<undefined> => {

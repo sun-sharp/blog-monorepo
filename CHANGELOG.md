@@ -7,6 +7,10 @@
 - bm-am-xxx 表示修改了子项目admin-mobile的代码
 - bm-ns-www-aw-am-xxx 表示修改了子项目node-server、website、admin-web、admin-mobile的代码
 
+## bm-am-4.5.16
+- 移动管理端
+  1. u-select 的默认值问题
+
 ## bm-ns-am-4.5.15 (2026-11-27)
 - server 端
   1. 统计某时间范围内的方式流入/流出的金额 接口 添加 账单类型

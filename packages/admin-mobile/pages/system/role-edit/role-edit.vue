@@ -19,6 +19,12 @@
                 <u-icon name="arrow-right" size="28" color="#999" />
               </view>
             </u-form-item>
+            <u-form-item label="pc端菜单权限">
+              <MultiLevelMultiPicker v-model="form.menuPermission" :data="menuData" show-path title="选择菜单权限" />
+            </u-form-item>
+            <u-form-item label="接口权限">
+              <MultiLevelMultiPicker v-model="form.apiPermission" :data="apiAllData" show-path title="选择接口权限" />
+            </u-form-item>
           </view>
         </u-form>
       </scroll-view>
@@ -36,9 +42,15 @@
   import { ref, reactive, computed } from 'vue';
   import { setRefreshFlag } from '../../../composables/useRefreshFlag';
   import { onLoad } from '@dcloudio/uni-app';
-  import { roleApi } from '../../../api';
+  import { roleApi, menuApi } from '../../../api';
   import { roleTypeOption } from '../../../../shared/src/constants/api-type';
   import { useAppTheme } from '../../../composables/useAppTheme';
+  import MultiLevelMultiPicker from '../../../components/MultiLevelMultiPicker/MultiLevelMultiPicker.vue';
+  import type { TreeNode } from '../../../components/MultiLevelMultiPicker/types';
+  import { levelMenu } from '../../../utils/menu';
+
+  const apiAllData = ref<TreeNode[]>([]);
+  const menuData = ref<TreeNode[]>([]);
 
   const { isDark, mode } = useAppTheme();
   const formRef = ref();
@@ -64,7 +76,7 @@
   const rules = {
     name: [{ required: true, message: '请输入角色名称', trigger: 'blur' }],
     roleCode: [{ required: true, message: '请输入角色编码', trigger: 'blur' }],
-    roleType: [{ required: true, message: '请选择角色类型', trigger: 'change' }],
+    roleType: [{ required: true, type: 'number', message: '请选择角色类型', trigger: 'change' }],
   };
 
   function onRoleTypeConfirm(e: any) {
@@ -78,11 +90,44 @@
         form.name = role.name;
         form.roleCode = role.roleCode;
         form.roleType = role.roleType;
+        form.menuPermission = role.menuPermission || [];
+        form.apiPermission = role.apiPermission || [];
       }
     } catch (e) {
       console.error(e);
     }
   }
+
+  const loadApiAll = async () => {
+    try {
+      const res = await roleApi.getApiAll();
+      apiAllData.value = (res || [])
+        .map((m) => {
+          let children: TreeNode[] = [];
+          if (m.children && m.children.length > 0) {
+            children = m.children.filter((f) => f.jwt).map((c) => ({ key: c.operationId || '', label: `${c.method}__${c.summary}` }));
+          }
+          return {
+            children,
+            key: m.tagId,
+            label: m.tagName,
+          };
+        })
+        .filter((f) => f.children.length > 0);
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
+  // 获取菜单列表
+  const loadMenuList = async () => {
+    try {
+      const res = await menuApi.getMenuList();
+      menuData.value = levelMenu(res);
+    } catch (e) {
+      console.error(e);
+    }
+  };
 
   async function handleSave() {
     try {
@@ -107,6 +152,8 @@
   }
 
   onLoad((options) => {
+    loadApiAll();
+    loadMenuList();
     if (options?.id) {
       editId.value = options.id;
       uni.setNavigationBarTitle({ title: '编辑角色' });
