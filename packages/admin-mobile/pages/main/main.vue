@@ -2,7 +2,7 @@
   <u-config-provider :dark-mode="mode">
     <view class="main-page" :class="{ dark: isDark }" :style="{ paddingTop: customNavHeight + 'px' }">
       <view class="main-content">
-        <tab-home v-show="currentTab === 0" :active="currentTab === 0" />
+        <tab-home v-show="currentTab === 0" ref="tabHomeRef" :active="currentTab === 0" />
         <tab-article v-show="currentTab === 1" ref="tabArticleRef" :active="currentTab === 1" />
         <tab-finance v-show="currentTab === 2" ref="tabFinanceRef" :active="currentTab === 2" :external-filter="financeInitialFilter" />
         <tab-mine v-show="currentTab === 3" :active="currentTab === 3" />
@@ -38,6 +38,7 @@
   const customNavHeight = getCustomNavHeight();
   const tabArticleRef = ref();
   const tabFinanceRef = ref();
+  const tabHomeRef = ref();
   const financeInitialFilter = ref<{ source?: string; bankType?: number } | null>(null);
 
   const activeColor = '#007aff';
@@ -74,6 +75,7 @@
   );
 
   onShow(() => {
+    if (currentTab.value === 0) tabHomeRef.value?.checkRefresh();
     if (currentTab.value === 1) tabArticleRef.value?.checkRefresh();
     if (currentTab.value === 2) tabFinanceRef.value?.checkRefresh();
   });

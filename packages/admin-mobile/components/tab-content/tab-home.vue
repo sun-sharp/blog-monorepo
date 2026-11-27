@@ -75,6 +75,7 @@
   import { emitSwitchTab } from '../../composables/useTabBus';
   import { useAppTheme } from '../../composables/useAppTheme';
   import type { ApiHomeStatistics, ApiHomeStatFinancialTypeCount, ApiHomeStatImageSourceCount } from '/#/api/blog/home-statistics';
+  import { consumeRefreshFlag } from '../../composables/useRefreshFlag';
 
   interface StatCardChildItem {
     label: string;
@@ -313,6 +314,12 @@
     }
   }
 
+  function checkRefresh() {
+    if (inited.value && consumeRefreshFlag('bill')) {
+      loadStatistics();
+    }
+  }
+
   onMounted(() => {
     loadStatistics();
     inited.value = true;
@@ -326,6 +333,10 @@
       }
     }
   );
+
+  defineExpose({
+    checkRefresh,
+  });
 </script>
 
 <style lang="scss" scoped>
