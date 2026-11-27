@@ -6,6 +6,7 @@
     :range="list"
     :range-key="labelKey"
     :default-selector="[rollIndex]"
+    :preserve-selection="false"
     :safe-area-inset-bottom="true"
     @confirm="onRollConfirm"
     @cancel="handleClose"

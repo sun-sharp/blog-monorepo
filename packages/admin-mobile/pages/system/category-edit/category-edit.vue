@@ -30,7 +30,7 @@
         </u-form>
       </scroll-view>
 
-      <u-select v-model="showTypeSelect" :list="categoryTypeList" title="选择类型" @confirm="onTypeConfirm" />
+      <share-select v-model="showTypeSelect" :current-value="form.type" :list="categoryTypeList" title="选择类型" @confirm="onTypeConfirm" />
 
       <view class="fixed-bottom-btn" :class="{ dark: isDark }">
         <u-button type="primary" shape="circle" :loading="loading" @click="handleSave">保存</u-button>

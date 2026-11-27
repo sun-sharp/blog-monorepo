@@ -23,7 +23,7 @@
         </u-form>
       </scroll-view>
 
-      <u-select v-model="showRoleTypeSelect" :list="roleTypeList" title="选择角色类型" @confirm="onRoleTypeConfirm" />
+      <share-select v-model="showRoleTypeSelect" :current-value="form.roleType" :list="roleTypeList" title="选择角色类型" @confirm="onRoleTypeConfirm" />
 
       <view class="fixed-bottom-btn" :class="{ dark: isDark }">
         <u-button type="primary" shape="circle" :loading="loading" @click="handleSave">保存</u-button>

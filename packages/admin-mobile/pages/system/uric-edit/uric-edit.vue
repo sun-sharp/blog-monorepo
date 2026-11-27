@@ -44,8 +44,13 @@
         </u-form>
       </scroll-view>
 
-      <u-select v-model="showTypeSelect" :list="measureTypeOption" title="选择测量方式" @confirm="onTypeConfirm" />
-      <u-select v-model="showPeriodSelect" :list="bloodSugarPeriodOption" title="选择血糖检测时段" @confirm="onPeriodConfirm" />
+      <share-select v-model="showTypeSelect" :current-value="form.measureType" :list="measureTypeOption" title="选择测量方式" @confirm="onTypeConfirm" />
+      <share-select
+        v-model="showPeriodSelect"
+        :current-value="form.bloodSugarPeriod"
+        :list="bloodSugarPeriodOption"
+        title="选择血糖检测时段"
+        @confirm="onPeriodConfirm" />
       <u-picker
         v-model="showTimePicker"
         mode="time"

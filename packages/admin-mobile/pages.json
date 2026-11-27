@@ -1,4 +1,10 @@
 {
+  "easycom": {
+    "autoscan": true,
+    "custom": {
+      "^share-(.*)": "@/components/share/share-$1.vue"
+    }
+  },
   "pages": [
     {
       "path": "pages/main/main",
