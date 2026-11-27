@@ -73,7 +73,7 @@
         </view>
       </scroll-view>
 
-      <u-select v-model="showLinesSelect" :list="linesOptions" title="选择行数" @confirm="onLinesConfirm"></u-select>
+      <share-select v-model="showLinesSelect" :current-value="linesData" :list="linesOptions" title="选择行数" @confirm="onLinesConfirm"></share-select>
     </view>
   </u-config-provider>
 </template>

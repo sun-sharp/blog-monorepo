@@ -94,9 +94,19 @@
         </view>
       </scroll-view>
 
-      <u-select v-model="showDbSelect" :list="dbOptions" title="选择数据库" @confirm="onDbSelectConfirm"></u-select>
-      <u-select v-model="showDbSelectForCollection" :list="dbOptions" title="选择数据库" @confirm="onDbSelectForCollectionConfirm"></u-select>
-      <u-select v-model="showCollectionSelect" :list="collectionOptions" title="选择集合" @confirm="onCollectionSelectConfirm"></u-select>
+      <share-select v-model="showDbSelect" :current-value="selectedDb" :list="dbOptions" title="选择数据库" @confirm="onDbSelectConfirm"></share-select>
+      <share-select
+        v-model="showDbSelectForCollection"
+        :current-value="selectedDbForCollection"
+        :list="dbOptions"
+        title="选择数据库"
+        @confirm="onDbSelectForCollectionConfirm"></share-select>
+      <share-select
+        v-model="showCollectionSelect"
+        :current-value="selectedCollection"
+        :list="collectionOptions"
+        title="选择集合"
+        @confirm="onCollectionSelectConfirm"></share-select>
     </view>
   </u-config-provider>
 </template>
