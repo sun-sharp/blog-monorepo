@@ -1,10 +1,9 @@
 import { TreeNode } from '../components/MultiLevelMultiPicker/types';
-import { ApiMenuItem } from '/#/api';
 
 /**
  * 将数组菜单组合成多层菜单
  */
-export const levelMenu = (menuMap: ApiMenuItem[], parentId: string | number = '0') => {
+export const levelMenu = (menuMap: any[], parentId: string | number = '0') => {
   const menuArr: TreeNode[] = [];
   menuMap.forEach((i) => {
     const item: TreeNode = {

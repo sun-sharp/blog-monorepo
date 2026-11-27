@@ -7,9 +7,15 @@
 - bm-am-xxx 表示修改了子项目admin-mobile的代码
 - bm-ns-www-aw-am-xxx 表示修改了子项目node-server、website、admin-web、admin-mobile的代码
 
-## bm-am-4.5.16
+## bm-ns-aw-am-4.5.16 ()
+- server 端
+  1. 添加移动端权限
+- pc管理端
+  1. 添加移动端权限
 - 移动管理端
   1. u-select 的默认值问题
+  2. 角色权限设置配置
+  3. 添加移动端权限
 
 ## bm-ns-am-4.5.15 (2026-11-27)
 - server 端

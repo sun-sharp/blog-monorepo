@@ -9,6 +9,7 @@ export interface RoleItemForm {
   roleType: null | number;
   menuPermission: string[];
   apiPermission: string[];
+  mobilePermission: string[];
 }
 
 /**

@@ -1,7 +1,7 @@
 import { nextTick, reactive, ref } from 'vue';
 import { RoleItemForm, RoleItemFormRules } from '/#/views/role';
 import { menuApi, roleApi } from '@/api';
-import { ApiSwaggerJsonResult } from '/#/api/capital/role';
+import { ApiRoleSaveData, ApiSwaggerJsonResult } from '/#/api/capital/role';
 import { levelMenu } from '@/utils';
 
 // 默认表单
@@ -11,6 +11,7 @@ const defaultModelForm = {
   roleType: null,
   menuPermission: [],
   apiPermission: [],
+  mobilePermission: [],
 };
 
 // 用户管理 新建/修改 弹窗
@@ -43,6 +44,7 @@ export const useRoleAddUpdateModel = (emit: (event: 'refresh', ...args: any[]) =
   const defaultMenuChecked = ref([]);
   const menuData = ref<any[]>([]);
   const defaultApiChecked = ref([]);
+  const defaultMobileChecked = ref([]);
   const apiAllData = ref<any[]>([]);
 
   // 初始化
@@ -60,9 +62,11 @@ export const useRoleAddUpdateModel = (emit: (event: 'refresh', ...args: any[]) =
       modelForm.roleType = row.roleType;
       modelForm.menuPermission = defaultMenuChecked.value = row.menuPermission;
       modelForm.apiPermission = defaultApiChecked.value = row.apiPermission;
+      modelForm.mobilePermission = defaultMobileChecked.value = row.mobilePermission || [];
     } else {
       defaultMenuChecked.value = [];
       defaultApiChecked.value = [];
+      defaultMobileChecked.value = [];
     }
     nextTick(() => {
       loadMenuList();
@@ -105,13 +109,18 @@ export const useRoleAddUpdateModel = (emit: (event: 'refresh', ...args: any[]) =
   };
 
   // 菜单权限选择树
-  const updateMenuChecked = (values: any) => {
+  const updateMenuChecked = (values: string[]) => {
     modelForm.menuPermission = values;
   };
 
   // 菜单权限选择树
-  const updateApiChecked = (values: any) => {
+  const updateApiChecked = (values: string[]) => {
     modelForm.apiPermission = values;
+  };
+
+  // 移动端权限选择树
+  const updateMobileChecked = (values: string[]) => {
+    modelForm.mobilePermission = values;
   };
 
   // 提交
@@ -120,12 +129,13 @@ export const useRoleAddUpdateModel = (emit: (event: 'refresh', ...args: any[]) =
     formBtnLoading.value = true;
     modelFromRef.value.validate((errors: any) => {
       if (!errors) {
-        const params: any = {
-          name: modelForm.name,
-          roleCode: modelForm.roleCode,
-          roleType: modelForm.roleType,
+        const params: ApiRoleSaveData = {
+          name: modelForm.name || '',
+          roleCode: modelForm.roleCode || '',
+          roleType: modelForm.roleType || 0,
           menuPermission: modelForm.menuPermission,
           apiPermission: modelForm.apiPermission,
+          mobilePermission: modelForm.mobilePermission,
         };
         const request = modelId.value ? roleApi.update({ roleId: modelId.value, ...params }) : roleApi.save(params);
         request.then(() => {
@@ -150,9 +160,11 @@ export const useRoleAddUpdateModel = (emit: (event: 'refresh', ...args: any[]) =
     defaultApiChecked,
     apiAllLoading,
     apiAllData,
+    defaultMobileChecked,
     init,
     updateMenuChecked,
     updateApiChecked,
+    updateMobileChecked,
     confirmForm,
   };
 };

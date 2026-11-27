@@ -31,4 +31,9 @@ export class CreateRoleDto {
     description: 'api权限',
   })
   readonly apiPermission: Array<string>;
+
+  @ApiProperty({
+    description: '移动端权限',
+  })
+  readonly mobilePermission: Array<string>;
 }

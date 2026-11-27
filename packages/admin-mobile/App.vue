@@ -3,11 +3,14 @@
   import { useUserStore } from './store';
   import { useAppTheme } from './composables/useAppTheme';
   import { initTheme, useTheme } from './uni_modules/uview-pro/libs/hooks/useTheme';
+  import { setupPermissionInterceptor } from './utils/permission';
 
   // 启动时引导 uview-pro 主题系统（读取持久化的 dark-mode，含系统主题监听）
   initTheme();
 
   onLaunch(() => {
+    // 安装跳转权限
+    setupPermissionInterceptor();
     const userStore = useUserStore();
     if (!userStore.getToken) {
       uni.reLaunch({ url: '/pages/login/login' });

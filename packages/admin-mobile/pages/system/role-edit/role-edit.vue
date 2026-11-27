@@ -19,12 +19,17 @@
                 <u-icon name="arrow-right" size="28" color="#999" />
               </view>
             </u-form-item>
-            <u-form-item label="pc端菜单权限">
-              <MultiLevelMultiPicker v-model="form.menuPermission" :data="menuData" show-path title="选择菜单权限" />
-            </u-form-item>
-            <u-form-item label="接口权限">
-              <MultiLevelMultiPicker v-model="form.apiPermission" :data="apiAllData" show-path title="选择接口权限" />
-            </u-form-item>
+            <template v-if="form.roleType === 2">
+              <u-form-item label="pc端菜单权限">
+                <MultiLevelMultiPicker v-model="form.menuPermission" :data="menuData" show-path title="选择PC端菜单权限" />
+              </u-form-item>
+              <u-form-item label="接口权限">
+                <MultiLevelMultiPicker v-model="form.apiPermission" :data="apiAllData" show-path title="选择接口权限" />
+              </u-form-item>
+              <u-form-item label="移动端权限">
+                <MultiLevelMultiPicker v-model="form.mobilePermission" :data="mobilePermissionData" show-path title="选择移动端权限" />
+              </u-form-item>
+            </template>
           </view>
         </u-form>
       </scroll-view>
@@ -48,10 +53,11 @@
   import MultiLevelMultiPicker from '../../../components/MultiLevelMultiPicker/MultiLevelMultiPicker.vue';
   import type { TreeNode } from '../../../components/MultiLevelMultiPicker/types';
   import { levelMenu } from '../../../utils/menu';
+  import { ALL_MOBILE_MENUS } from '../../../../shared/src/constants/menu-const';
 
   const apiAllData = ref<TreeNode[]>([]);
   const menuData = ref<TreeNode[]>([]);
-
+  const mobilePermissionData = ref<TreeNode[]>(levelMenu(ALL_MOBILE_MENUS));
   const { isDark, mode } = useAppTheme();
   const formRef = ref();
   const loading = ref(false);
@@ -66,6 +72,7 @@
     roleType: 0 as number,
     menuPermission: [] as string[],
     apiPermission: [] as string[],
+    mobilePermission: [] as string[],
   });
 
   const roleTypeLabel = computed(() => {
@@ -92,6 +99,7 @@
         form.roleType = role.roleType;
         form.menuPermission = role.menuPermission || [];
         form.apiPermission = role.apiPermission || [];
+        form.mobilePermission = role.mobilePermission || [];
       }
     } catch (e) {
       console.error(e);

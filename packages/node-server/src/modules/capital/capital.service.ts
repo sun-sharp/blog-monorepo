@@ -149,6 +149,47 @@ export class CapitalService {
   }
 
   /**
+   * @description: 根据roleCode获取权限
+   * @param {string} roleCode
+   * @return {Promise<IResponse>}
+   */
+  public rolePermission(roleCode: string): Promise<IResponse> {
+    return (
+      Promise.resolve(roleCode)
+        // 判断用户名是否存在,密码是否正确
+        .then(async (roleCode) => {
+          const roleFind = await this.roleService.findOneByRoleCode(roleCode);
+          if (!roleFind) {
+            throw '查询角色失败';
+          }
+          logger.log(`根据roleCode获取权限成功！${roleCode}`);
+          const result = {
+            roleId: roleFind.id,
+            name: roleFind.name,
+            roleCode: roleFind.roleCode,
+            roleType: roleFind.roleType,
+            menuPermission: roleFind.menuPermission,
+            apiPermission: roleFind.apiPermission,
+            mobilePermission: roleFind.mobilePermission,
+          };
+          return {
+            code: ApiCode.SUCCESS,
+            result,
+            message: '查询成功！',
+          };
+        })
+        // 返回错误
+        .catch((err) => {
+          logger.error(`路由权限获取管理系统菜单列表 失败！${err}`);
+          return {
+            code: ApiCode.ERROR,
+            message: err || '查询失败！',
+          };
+        })
+    );
+  }
+
+  /**
    * @description: 路由权限获取管理系统菜单列表
    * @param {string} roleCode
    * @return {Promise<IResponse>}

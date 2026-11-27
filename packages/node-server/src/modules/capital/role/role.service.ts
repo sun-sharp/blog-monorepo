@@ -53,6 +53,7 @@ export class RoleService {
             roleType: m.roleType,
             menuPermission: m.menuPermission,
             apiPermission: m.apiPermission,
+            mobilePermission: m.mobilePermission,
           }));
           return {
             code: ApiCode.SUCCESS,
@@ -89,6 +90,7 @@ export class RoleService {
             roleType: m.roleType,
             menuPermission: m.menuPermission,
             apiPermission: m.apiPermission,
+            mobilePermission: m.mobilePermission,
           }));
           return {
             code: ApiCode.SUCCESS,
@@ -200,7 +202,7 @@ export class RoleService {
     return (
       Promise.resolve()
         .then(async () => {
-          return await this.roleModel.findOne({ roleCode }, { _id: 0 });
+          return await this.roleModel.findOne({ roleCode }, { _id: 0 }).lean();
         })
         // 返回错误
         .catch((err) => {
@@ -227,6 +229,7 @@ export class RoleService {
           roleType: m.roleType,
           menuPermission: m.menuPermission,
           apiPermission: m.apiPermission,
+          mobilePermission: m.mobilePermission,
         };
         return {
           code: ApiCode.SUCCESS,

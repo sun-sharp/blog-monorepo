@@ -22,6 +22,8 @@ export interface ApiRole {
   menuPermission: Array<string>;
   // 角色api权限
   apiPermission: Array<string>;
+  // 角色移动端权限
+  mobilePermission: Array<string>;
 }
 
 /**

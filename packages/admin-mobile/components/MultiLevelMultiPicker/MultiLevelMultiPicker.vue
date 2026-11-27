@@ -33,7 +33,7 @@
           <!-- 左侧：根节点（可勾选，可切换右侧） -->
           <scroll-view scroll-y class="sidebar">
             <view v-for="(item, index) in data" :key="item.key" class="sidebar-item" :class="{ active: currentIndex === index }">
-              <!-- 根节点勾选框：支持全选 / 半选 -->
+              <!-- 根节点勾选框 -->
               <view
                 class="checkbox sidebar-checkbox"
                 :class="{
@@ -125,6 +125,7 @@
   const visible = ref<boolean>(false);
   const currentIndex = ref<number>(0);
   const pathStack = ref<TreeNode[]>([]);
+  // 内部选中：目录全选才在里面，半选不在（保证三态判断简单）
   const tempSelected = ref<SelectedIds>([]);
 
   /* ---------- 基础工具 ---------- */
@@ -142,7 +143,18 @@
     return ids;
   }
 
-  /* ---------- 当前列表 ---------- */
+  /**
+   * 判断节点自身及其所有可勾选后代是否都包含在 set 中。
+   * disabled 节点不参与判断（视为不阻碍"全选"）。
+   */
+  function isFullyCheckedInSet(node: TreeNode, set: Set<string | number>): boolean {
+    if (node.disabled) return true;
+    if (!set.has(node.key)) return false;
+    if (!hasChildren(node)) return true;
+    return (node.children ?? []).every((child) => isFullyCheckedInSet(child, set));
+  }
+
+  /* ---------- 当前列表 / 面包屑 ---------- */
   const currentList = computed<TreeNode[]>(() => {
     const root = props.data[currentIndex.value];
     if (!root) return [];
@@ -245,25 +257,42 @@
   }
 
   /* ---------- 触发器回填 ---------- */
+  // 外部 modelValue 同时含"全选目录"和"半选目录"的 key
+  // 全选目录 -> 显示目录名；半选目录 -> 深入显示具体子项
   const selectedLabels = computed<string[]>(() => {
     const labels: string[] = [];
-    const selectedSetTmp = new Set(props.modelValue);
+    const externalSet = new Set(props.modelValue);
 
     const walk = (nodes: TreeNode[], parentPath: string[]): void => {
       for (const node of nodes) {
         const currentPath = [...parentPath, node.label];
-        if (selectedSetTmp.has(node.key)) {
+
+        if (!hasChildren(node)) {
+          if (externalSet.has(node.key)) {
+            labels.push(props.showPath ? currentPath.join('/') : node.label);
+          }
+          continue;
+        }
+
+        // 目录：判断是否为"全选"
+        const allChildrenChecked = (node.children ?? []).filter((c) => !c.disabled).every((child) => isFullyCheckedInSet(child, externalSet));
+        const selfChecked = externalSet.has(node.key);
+
+        if (selfChecked && allChildrenChecked) {
+          // 全选 -> 只显示目录名，不再深入
           labels.push(props.showPath ? currentPath.join('/') : node.label);
-        } else if (node.children) {
-          walk(node.children, currentPath);
+        } else {
+          // 半选或未选 -> 深入子节点
+          walk(node.children ?? [], currentPath);
         }
       }
     };
+
     walk(props.data, []);
     return labels;
   });
 
-  /* ---------- 左侧 badge ---------- */
+  /* ---------- 左侧 badge：统计叶子选中数 ---------- */
   const selectedCountMap = computed<Map<string | number, number>>(() => {
     const map = new Map<string | number, number>();
     const selectedSetTmp = new Set(tempSelected.value);
@@ -283,9 +312,80 @@
     return selectedCountMap.value.get(node.key) ?? 0;
   }
 
+  /* ---------- 内部 <-> 外部 状态转换 ---------- */
+  /**
+   * 从外部 modelValue 还原内部 tempSelected。
+   * 规则：目录 key 只有在"全选"时才进入 tempSelected；
+   *       半选目录 key 丢弃，但保留其下已选中的后代。
+   */
+  function restoreFromModelValue(modelValue: SelectedIds): SelectedIds {
+    const externalSet = new Set(modelValue);
+    const result: SelectedIds = [];
+
+    const walk = (node: TreeNode): void => {
+      if (node.disabled) return;
+
+      if (!hasChildren(node)) {
+        if (externalSet.has(node.key)) result.push(node.key);
+        return;
+      }
+
+      const allChildrenChecked = (node.children ?? []).filter((c) => !c.disabled).every((child) => isFullyCheckedInSet(child, externalSet));
+
+      if (externalSet.has(node.key) && allChildrenChecked) {
+        // 全选：保留目录 key
+        result.push(node.key);
+      } else {
+        // 半选或未选：深入子节点
+        node.children?.forEach(walk);
+      }
+    };
+
+    props.data.forEach(walk);
+    return result;
+  }
+
+  /**
+   * 从内部 tempSelected 计算输出 modelValue。
+   * 规则：任意节点，只要"自身被选中"或"有任意后代被选中"，就把 key 输出。
+   *       这样目录处于半选时，其 key 也会出现在最终数据中。
+   */
+  function computeModelValue(internalIds: SelectedIds): SelectedIds {
+    const internalSet = new Set(internalIds);
+    const includeSet = new Set<TreeNode>();
+
+    // 第一步：自底向上标记哪些节点需要被包含
+    function markInclude(node: TreeNode): boolean {
+      if (node.disabled) return false;
+      const selfChecked = internalSet.has(node.key);
+      let anyChildInclude = false;
+      if (hasChildren(node)) {
+        node.children!.forEach((child) => {
+          if (markInclude(child)) anyChildInclude = true;
+        });
+      }
+      const include = selfChecked || anyChildInclude;
+      if (include) includeSet.add(node);
+      return include;
+    }
+    props.data.forEach(markInclude);
+
+    // 第二步：按先序遍历输出，保证"父在前子在后"
+    const result: SelectedIds = [];
+    function output(node: TreeNode): void {
+      if (!includeSet.has(node)) return;
+      result.push(node.key);
+      node.children?.forEach(output);
+    }
+    props.data.forEach(output);
+
+    return result;
+  }
+
   /* ---------- 打开 / 取消 / 确定 ---------- */
   function openPopup(): void {
-    tempSelected.value = [...props.modelValue];
+    tempSelected.value = restoreFromModelValue(props.modelValue);
+
     const idx = props.data.findIndex((root) => {
       if (tempSelected.value.includes(root.key)) return true;
       return hasSelectedDescendant(root);
@@ -300,8 +400,9 @@
   }
 
   function handleConfirm(): void {
-    emit('update:modelValue', [...tempSelected.value]);
-    emit('confirm', [...tempSelected.value]);
+    const result = computeModelValue(tempSelected.value);
+    emit('update:modelValue', result);
+    emit('confirm', result);
     visible.value = false;
   }
 
@@ -330,6 +431,7 @@
 </script>
 
 <style scoped lang="scss">
+  /* 样式完全保持不变，与上一版一致 */
   .multi-level-multi-picker {
     display: block;
   }
@@ -419,8 +521,6 @@
     min-height: 0;
     overflow: hidden;
   }
-
-  /* 左侧：加宽到 280rpx 容纳勾选框 + 标签 + badge */
   .sidebar {
     width: 280rpx;
     height: 100%;

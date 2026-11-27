@@ -27,6 +27,14 @@ export class CapitalController {
     return this.capitalService.signUp(body);
   }
 
+  @Get('role_permission')
+  @ApiBearerAuth('jwt')
+  @UseGuards(JwtAuthGuard)
+  @ApiOperation({ summary: '根据roleCode获取权限' })
+  rolePermission(@Query('roleCode') roleCode: string) {
+    return this.capitalService.rolePermission(roleCode);
+  }
+
   @Get('role_route')
   @ApiBearerAuth('jwt')
   @UseGuards(JwtAuthGuard)

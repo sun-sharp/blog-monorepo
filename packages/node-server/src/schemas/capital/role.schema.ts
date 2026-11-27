@@ -16,7 +16,7 @@ export class Role extends Document {
   name: string;
 
   // 角色唯一标识
-  @Prop()
+  @Prop({ index: { unique: true } })
   roleCode: string;
 
   // 角色类型
@@ -30,6 +30,10 @@ export class Role extends Document {
   // 角色api权限
   @Prop()
   apiPermission: Array<string>;
+
+  // 角色移动端权限
+  @Prop()
+  mobilePermission: Array<string>;
 }
 
 export const RoleSchema = SchemaFactory.createForClass(Role);
