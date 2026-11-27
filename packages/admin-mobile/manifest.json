@@ -2,8 +2,8 @@
     "name": "阳之锐",
     "appid": "__UNI__F1AA1F1",
     "description": "个人使用",
-    "versionName": "4.5.14",
-    "versionCode": 4514,
+    "versionName": "4.5.15",
+    "versionCode": 4515,
     "transformPx": false,
     "app-plus": {
         "usingComponents": true,

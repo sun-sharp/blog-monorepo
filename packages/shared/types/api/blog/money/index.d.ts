@@ -80,6 +80,8 @@ export interface ApiAliPayAndWeChatChild {
 export interface ApiFlowChart {
   // 流入/流出的名称
   name: string;
+  // 账单类型
+  billType: number;
   // 金额
   money: number;
 }

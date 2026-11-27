@@ -119,7 +119,10 @@
             </view>
             <view class="upload-help-item">
               <u-icon name="checkmark-circle" size="28" color="#4cd964" />
-              <text class="upload-help-text">建设银行：下载并登录建设银行APP，再上传该银行的 XLSX 模版文件</text>
+              <text class="upload-help-text">
+                建设银行：先首页点击有“账户总览”，然后点击对应卡号进入“账户明细”，再点击右上角更多“...”里的“流水打印”，进入流水打印页面之后会看到两个列表。一个电子版和纸质版，点击电子版跳转，然后选择明细的开始时间和结束时间。交易信息展示的位置，
+                4个都要选上。分别是展示对方账号与户名，展示交易地点/附言，完整展示申请人账号，完整展示申请人户名。最后点击下一步跳转，获取方式选择电子邮件，文件类型选择Excel，点击最下面的申请提交就可以了。
+              </text>
             </view>
             <view class="upload-help-item">
               <u-icon name="checkmark-circle" size="28" color="#4cd964" />

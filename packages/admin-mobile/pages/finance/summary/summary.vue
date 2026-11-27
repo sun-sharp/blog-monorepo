@@ -95,7 +95,7 @@
                   <view class="summary-chart-bar summary-chart-bar-in" :style="{ width: getBarWidth(item.money, flowData.inflowSumTotal) }" />
                   <text class="summary-chart-bar-text">{{ showBarPercent(item.money, flowData.inflowSumTotal) }}</text>
                 </view>
-                <text class="money-inflow summary-chart-val" @click="toTabFinance(item.name)">+¥{{ item.money }}</text>
+                <text class="money-inflow summary-chart-val" @click="toTabFinance(item)">+¥{{ item.money }}</text>
               </view>
             </view>
             <view v-if="flowData.outflowChart.length > 0" class="summary-chart-section">
@@ -106,7 +106,7 @@
                   <view class="summary-chart-bar summary-chart-bar-out" :style="{ width: getBarWidth(item.money, flowData.outflowSumTotal) }" />
                   <text class="summary-chart-bar-text">{{ showBarPercent(item.money, flowData.outflowSumTotal) }}</text>
                 </view>
-                <text class="money-outflow summary-chart-val">-¥{{ item.money }}</text>
+                <text class="money-outflow summary-chart-val" @click="toTabFinance(item)">-¥{{ item.money }}</text>
               </view>
             </view>
           </template>
@@ -123,7 +123,7 @@
 <script lang="ts" setup>
   import { ref, onMounted, computed } from 'vue';
   import { moneyApi } from '../../../api';
-  import type { ApiMoneyBalanceResult, ApiBankFlowResult, ApiInflowOrOutflowMoneyResult } from '/#/api/blog/money';
+  import type { ApiMoneyBalanceResult, ApiBankFlowResult, ApiInflowOrOutflowMoneyResult, ApiFlowChart } from '/#/api/blog/money';
   import type { ApiStartEndTimeParams } from '/#/api/common';
   import MoneyTimeSelect from '../../../components/money-time-select/money-time-select.vue';
   import { useAppTheme } from '../../../composables/useAppTheme';
@@ -220,20 +220,8 @@
     await loadFlowData(params);
   }
 
-  // function clearBankTimeRange() {
-  //   const defaultRange = getDefaultTimeRange();
-  //   bankTimeRange.value = defaultRange;
-  //   loadBankFlow(defaultRange);
-  // }
-
-  // function clearFlowTimeRange() {
-  //   const defaultRange = getDefaultTimeRange();
-  //   flowTimeRange.value = defaultRange;
-  //   loadFlowData(defaultRange);
-  // }
-
-  function toTabFinance(name: string) {
-    uni.navigateTo({ url: `/pages/main/main?tab=finance&name=${name}` });
+  function toTabFinance(item: ApiFlowChart) {
+    uni.reLaunch({ url: `/pages/main/main?tab=finance&billType=${item.billType}` });
   }
 
   onMounted(async () => {

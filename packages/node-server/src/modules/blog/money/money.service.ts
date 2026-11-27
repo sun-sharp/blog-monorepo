@@ -14,6 +14,7 @@ import {
   ApiBankFlow,
   ApiBankFlowResult,
   ApiBankVoucherBalance,
+  ApiFlowChart,
   ApiInflowOrOutflowMoneyResult,
   ApiMoneyBalanceResult,
 } from '/#/api/blog/money';
@@ -445,7 +446,7 @@ export class MoneyService {
               money: m.outflowMoney,
             }))
             .filter((f: { money: number }) => f.money !== 0);
-          const outflowChart = [].concat(outflowMoneyArr);
+          const outflowChart: ApiFlowChart[] = [].concat(outflowMoneyArr);
           const outflowSumTotal = sumArrayToMoney(outflowFilter.map((m: { outflowMoney: number }) => m.outflowMoney).concat([]));
           // 汇总流入的数据
           const inflowFilterArr = aliPayAndWeChatInflowOrOutflowArr.filter(
@@ -468,7 +469,7 @@ export class MoneyService {
               money: m.inflowMoney,
             }))
             .filter((f: { money: number }) => f.money !== 0);
-          const inflowChart = [].concat(inflowMoneyArr);
+          const inflowChart: ApiFlowChart[] = [].concat(inflowMoneyArr);
           const inflowSumTotal = sumArrayToMoney(inflowFilterArr.map((m: { inflowMoney: number }) => m.inflowMoney).concat([]));
           // 结果
           const result: ApiInflowOrOutflowMoneyResult = {

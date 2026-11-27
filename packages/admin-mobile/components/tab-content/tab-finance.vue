@@ -308,7 +308,7 @@
   import MoneyTimeSelect from '../money-time-select/money-time-select.vue';
   import OptionSelect from '../option-select/option-select.vue';
 
-  const props = defineProps<{ active: boolean; externalFilter?: { source?: string; bankType?: number } | null }>();
+  const props = defineProps<{ active: boolean; externalFilter?: { source?: string; bankType?: number; billType?: number } | null }>();
 
   const apiTypeStore = useApiTypeStore();
   const { isDark } = useAppTheme();
@@ -759,6 +759,10 @@
         currentSource.value = 1;
         appliedBankType.value = filter.bankType;
         filterBankType.value = filter.bankType;
+      }
+      if (filter.billType) {
+        appliedBillType.value = filter.billType;
+        filterBillType.value = filter.billType;
       }
       if (inited.value) loadData(true);
     }

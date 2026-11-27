@@ -24,7 +24,7 @@
 
 <script lang="ts" setup>
   import { ref, watch } from 'vue';
-  import { onShow, onBackPress } from '@dcloudio/uni-app';
+  import { onShow, onBackPress, onLoad } from '@dcloudio/uni-app';
   import TabHome from '../../components/tab-content/tab-home.vue';
   import TabArticle from '../../components/tab-content/tab-article.vue';
   import TabFinance from '../../components/tab-content/tab-finance.vue';
@@ -39,7 +39,7 @@
   const tabArticleRef = ref();
   const tabFinanceRef = ref();
   const tabHomeRef = ref();
-  const financeInitialFilter = ref<{ source?: string; bankType?: number } | null>(null);
+  const financeInitialFilter = ref<{ source?: string; bankType?: number; billType?: number } | null>(null);
 
   const activeColor = '#007aff';
   const inactiveColor = '#333333';
@@ -73,6 +73,15 @@
       }
     }
   );
+
+  onLoad((options) => {
+    if (options?.tab === 'finance') {
+      currentTab.value = 2;
+      if (options.billType) {
+        financeInitialFilter.value = { billType: Number(options.billType) };
+      }
+    }
+  });
 
   onShow(() => {
     if (currentTab.value === 0) tabHomeRef.value?.checkRefresh();
