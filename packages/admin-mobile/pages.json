@@ -252,6 +252,13 @@
           }
         },
         {
+          "path": "repo/list",
+          "style": {
+            "navigationBarTitleText": "我的仓库",
+            "enablePullDownRefresh": true
+          }
+        },
+        {
           "path": "repo/files",
           "style": {
             "navigationBarTitleText": "文件管理",

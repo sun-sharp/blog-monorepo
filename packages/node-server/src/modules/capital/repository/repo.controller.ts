@@ -125,4 +125,22 @@ export class RepoController {
     const repo = await this.repoService.findOwned(id, this.uid(req));
     return this.fileService.writeFile(repo, dto.path, dto.content);
   }
+
+  @Delete(':id/file')
+  async removeFile(@Req() req, @Param('id') id: string, @Query('path') path: string) {
+    const repo = await this.repoService.findOwned(id, this.uid(req));
+    return this.fileService.remove(repo, path);
+  }
+
+  @Delete(':id/dir')
+  async removeDir(@Req() req, @Param('id') id: string, @Query('path') path: string) {
+    const repo = await this.repoService.findOwned(id, this.uid(req));
+    return this.fileService.removeDir(repo, path);
+  }
+
+  @Post(':id/dir')
+  async mkdir(@Req() req, @Param('id') id: string, @Body() body: { path: string }) {
+    const repo = await this.repoService.findOwned(id, this.uid(req));
+    return this.fileService.mkdir(repo, body.path);
+  }
 }

@@ -2,6 +2,11 @@ import { capitalRequest } from '../../utils/request';
 
 const basic = '/repos';
 
+// ---------- 仓库列表 ----------
+export function getRepos(): Promise<any> {
+  return capitalRequest({ url: basic, method: 'GET' });
+}
+
 // ---------- 目录树 ----------
 export function getTree(repoId: string, data: { path: string }): Promise<any> {
   return capitalRequest({
@@ -20,7 +25,7 @@ export function getFile(repoId: string, data: { path: string }): Promise<any> {
   });
 }
 
-// ---------- 写文件 ----------
+// ---------- 写文件（新建 / 保存共用） ----------
 export function writeFile(repoId: string, data: { path: string; content: string }): Promise<any> {
   return capitalRequest({
     url: `${basic}/${repoId}/file`,
@@ -29,12 +34,39 @@ export function writeFile(repoId: string, data: { path: string; content: string 
   });
 }
 
-// ---------- 提交并推送 ----------
-export function commitPush(repoId: string, data: { message: string; files?: string[] }): Promise<any> {
+// ---------- 删除文件 ----------
+export function removeFile(repoId: string, data: { path: string }): Promise<any> {
+  return capitalRequest({
+    url: `${basic}/${repoId}/file`,
+    method: 'DELETE',
+    data,
+  });
+}
+
+// ---------- 删除目录 ----------
+export function removeDir(repoId: string, data: { path: string }): Promise<any> {
+  return capitalRequest({
+    url: `${basic}/${repoId}/dir`,
+    method: 'DELETE',
+    data,
+  });
+}
+
+// ---------- 新建目录 ----------
+export function mkdir(repoId: string, data: { path: string }): Promise<any> {
+  return capitalRequest({
+    url: `${basic}/${repoId}/dir`,
+    method: 'POST',
+    data,
+  });
+}
+
+// ---------- 整个仓库提交并推送 ----------
+export function commitPush(repoId: string, data: { message: string }): Promise<any> {
   return capitalRequest({
     url: `${basic}/${repoId}/commit-push`,
     method: 'POST',
-    data,
+    data, // 不传 files，后端默认 '.'
   });
 }
 

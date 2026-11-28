@@ -61,4 +61,62 @@ export class RepoFileService {
         return a.name.localeCompare(b.name);
       });
   }
+
+  async remove(repo: Repository, relPath: string) {
+    if (!relPath) {
+      throw new HttpException('不能删除根目录', HttpStatus.BAD_REQUEST);
+    }
+    const full = this.resolve(repo, relPath);
+    const stat = await fs.stat(full).catch(() => null);
+    if (!stat) {
+      throw new HttpException('文件不存在', HttpStatus.NOT_FOUND);
+    }
+    if (stat.isDirectory()) {
+      throw new HttpException('请使用删除目录接口', HttpStatus.BAD_REQUEST);
+    }
+    await fs.unlink(full);
+    return { path: relPath, removed: true };
+  }
+
+  async removeDir(repo: Repository, relPath: string) {
+    if (!relPath) {
+      throw new HttpException('不能删除根目录', HttpStatus.BAD_REQUEST);
+    }
+    const full = this.resolve(repo, relPath);
+    const stat = await fs.stat(full).catch(() => null);
+    if (!stat) {
+      throw new HttpException('目录不存在', HttpStatus.NOT_FOUND);
+    }
+    if (!stat.isDirectory()) {
+      throw new HttpException('不是目录', HttpStatus.BAD_REQUEST);
+    }
+    // 目录非空拒绝删除
+    const entries = await fs.readdir(full);
+    if (entries.length > 0) {
+      throw new HttpException(
+        {
+          message: '目录不为空，无法删除',
+          count: entries.length,
+          entries: entries.slice(0, 20),
+        },
+        HttpStatus.CONFLICT,
+      );
+    }
+    await fs.rmdir(full);
+    return { path: relPath, removed: true };
+  }
+
+  async mkdir(repo: Repository, relPath: string) {
+    if (!relPath) {
+      throw new HttpException('目录名不能为空', HttpStatus.BAD_REQUEST);
+    }
+    const full = this.resolve(repo, relPath);
+    const exists = await fs.stat(full).catch(() => null);
+    if (exists) {
+      throw new HttpException('路径已存在', HttpStatus.CONFLICT);
+    }
+    // 父目录必须存在，不递归创建
+    await fs.mkdir(full);
+    return { path: relPath, created: true };
+  }
 }
