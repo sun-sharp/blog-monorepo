@@ -112,3 +112,44 @@ export function getStatus(repoId: string): Promise<any> {
     method: 'GET',
   });
 }
+
+// ---------- 还原单个文件 ----------
+export function discardFile(repoId: string, data: { path: string }): Promise<any> {
+  return capitalRequest({
+    url: `${basic}/${repoId}/change?path=${encodeURIComponent(data.path)}`,
+    method: 'DELETE',
+  });
+}
+
+// ---------- 全部还原 ----------
+export function discardAll(repoId: string): Promise<any> {
+  return capitalRequest({
+    url: `${basic}/${repoId}/changes`,
+    method: 'DELETE',
+  });
+}
+
+// ---------- 启动构建 ----------
+export function startBuild(repoId: string, type: string): Promise<any> {
+  return capitalRequest({
+    url: `${basic}/${repoId}/build/${type}`,
+    method: 'POST',
+  });
+}
+
+// ---------- 部署（node-server） ----------
+export function deployBuild(repoId: string, type: string, data: { env: 'dev' | 'prod' }): Promise<any> {
+  return capitalRequest({
+    url: `${basic}/${repoId}/build/${type}/deploy`,
+    method: 'POST',
+    data,
+  });
+}
+
+// ---------- 查询任务进度 ----------
+export function getBuildTask(repoId: string, taskId: string): Promise<any> {
+  return capitalRequest({
+    url: `${basic}/${repoId}/build-task/${taskId}`,
+    method: 'GET',
+  });
+}

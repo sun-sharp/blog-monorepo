@@ -10,6 +10,7 @@ import { PushTagDto } from './dto/push-tag.dto';
 import { WriteFileDto } from './dto/write-file.dto';
 import { JwtAuthGuard } from 'src/jwt/jwt-auth.guard';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+import { BuildService } from './build.service';
 
 @Controller('repos')
 @ApiTags('代码仓库')
@@ -20,6 +21,7 @@ export class RepoController {
     private readonly repoService: RepositoryService,
     private readonly gitService: GitService,
     private readonly fileService: RepoFileService,
+    private readonly buildService: BuildService,
   ) {}
 
   private uid(req: any): string {
@@ -160,5 +162,62 @@ export class RepoController {
     // 同步更新数据库里的 branch 字段，后续 pull/push 才能用对分支
     await this.repoService.updateBranch(id, result.branch);
     return result;
+  }
+
+  @Delete(':id/change')
+  async discardFile(@Req() req, @Param('id') id: string, @Query('path') filePath: string) {
+    if (!filePath) {
+      throw new HttpException('path 不能为空', HttpStatus.BAD_REQUEST);
+    }
+    const repo = await this.repoService.findOwned(id, this.uid(req));
+    return this.gitService.discardFile(repo, filePath);
+  }
+
+  @Delete(':id/changes')
+  async discardAll(@Req() req, @Param('id') id: string) {
+    const repo = await this.repoService.findOwned(id, this.uid(req));
+    return this.gitService.discardAll(repo);
+  }
+
+  // ============ 构建 ============
+
+  @Post(':id/build/:type')
+  async startBuild(@Req() req, @Param('id') id: string, @Param('type') type: string) {
+    const repo = await this.repoService.findOwned(id, this.uid(req));
+    switch (type) {
+      case 'node-server':
+        return this.buildService.startNodeServerBuild(repo);
+      case 'admin-web':
+        return this.buildService.startAdminWebBuild(repo);
+      case 'website':
+        return this.buildService.startWebsiteBuild(repo);
+      default:
+        throw new HttpException('不支持的构建类型', HttpStatus.BAD_REQUEST);
+    }
+  }
+
+  @Post(':id/build/:type/deploy')
+  async deployBuild(@Req() req, @Param('id') id: string, @Param('type') type: string, @Body() body: { env: 'dev' | 'prod' }) {
+    if (type !== 'node-server') {
+      throw new HttpException('仅 node-server 支持部署', HttpStatus.BAD_REQUEST);
+    }
+    if (!body?.env || !['dev', 'prod'].includes(body.env)) {
+      throw new HttpException('env 必须为 dev 或 prod', HttpStatus.BAD_REQUEST);
+    }
+    const repo = await this.repoService.findOwned(id, this.uid(req));
+    return this.buildService.startNodeServerDeploy(repo, body.env);
+  }
+
+  @Get(':id/build-task/:taskId')
+  async getBuildTask(@Req() req, @Param('id') id: string, @Param('taskId') taskId: string) {
+    const repo = await this.repoService.findOwned(id, this.uid(req));
+    const task = this.buildService.getTask(taskId);
+    if (!task) {
+      throw new HttpException('任务不存在或已过期', HttpStatus.NOT_FOUND);
+    }
+    if (task.repoId !== repo._id.toString()) {
+      throw new HttpException('无权访问该任务', HttpStatus.FORBIDDEN);
+    }
+    return task;
   }
 }

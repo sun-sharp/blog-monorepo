@@ -3,6 +3,8 @@ import { simpleGit, SimpleGit } from 'simple-git';
 import { Mutex } from 'async-mutex';
 import { Repository } from 'src/schemas/capital/repository.schema';
 import { RepositoryService } from './repository.service';
+import * as path from 'path';
+import * as fs from 'fs/promises';
 
 @Injectable()
 export class GitService {
@@ -237,5 +239,65 @@ export class GitService {
     });
 
     return result;
+  }
+
+  /** 安全解析路径，防止 ../ 越权 */
+  private safeResolve(repo: Repository, relPath: string): string {
+    const root = path.resolve(repo.localPath);
+    const full = path.resolve(root, relPath);
+    if (full !== root && !full.startsWith(root + path.sep)) {
+      throw new HttpException('非法路径', HttpStatus.BAD_REQUEST);
+    }
+    return full;
+  }
+
+  /** 还原单个文件：已追踪的用 checkout，未追踪的直接删除 */
+  async discardFile(repo: Repository, filePath: string) {
+    return this.run(repo, async (git) => {
+      const status = await git.status();
+      const file = status.files.find((f) => f.path === filePath);
+      if (!file) {
+        throw new HttpException('文件不在变更列表中', HttpStatus.NOT_FOUND);
+      }
+
+      const isUntracked = file.working_dir === '?' && file.index === '?';
+      if (isUntracked) {
+        // 未追踪的新文件：直接删除
+        await fs.rm(this.safeResolve(repo, filePath), {
+          force: true,
+          recursive: true,
+        });
+      } else {
+        // 已追踪：修改/删除都还原到 HEAD 状态
+        await git.checkout(['--', filePath]);
+      }
+
+      return { path: filePath, discarded: true };
+    });
+  }
+
+  /** 全部还原：清空工作区所有改动 */
+  async discardAll(repo: Repository) {
+    return this.run(repo, async (git) => {
+      const status = await git.status();
+      const total = status.files.length;
+      if (total === 0) {
+        return { count: 0, discarded: false };
+      }
+
+      // 1. 删除未追踪文件/目录
+      for (const f of status.files) {
+        if (f.working_dir === '?' && f.index === '?') {
+          await fs.rm(this.safeResolve(repo, f.path), { force: true, recursive: true }).catch(() => {
+            /* 忽略单文件删除失败，不阻塞其他还原 */
+          });
+        }
+      }
+
+      // 2. 已追踪的修改/删除还原到 HEAD
+      await git.checkout(['--', '.']);
+
+      return { count: total, discarded: true };
+    });
   }
 }

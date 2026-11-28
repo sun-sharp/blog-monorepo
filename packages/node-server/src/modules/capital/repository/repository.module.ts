@@ -8,6 +8,7 @@ import { RepoController } from './repo.controller';
 import { useCustomConfig } from 'src/config';
 import { UserModule } from '../user/user.module';
 import { RoleModule } from '../role/role.module';
+import { BuildService } from './build.service';
 
 const customConfig = useCustomConfig();
 const { capitalDatabaseName } = customConfig;
@@ -17,7 +18,7 @@ const REPOSITORY_MONGO_MODULE = MongooseModule.forFeature([{ name: Repository.na
 @Module({
   imports: [REPOSITORY_MONGO_MODULE, UserModule, forwardRef(() => RoleModule)],
   controllers: [RepoController],
-  providers: [RepositoryService, GitService, RepoFileService],
-  exports: [RepositoryService, GitService, RepoFileService],
+  providers: [RepositoryService, GitService, RepoFileService, BuildService],
+  exports: [RepositoryService, GitService, RepoFileService, BuildService],
 })
 export class RepositoryModule {}
