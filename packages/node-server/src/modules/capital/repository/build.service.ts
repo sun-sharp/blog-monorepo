@@ -11,6 +11,12 @@ const NEST_API_PATH = '/www/wwwroot/nestApi';
 const ADMIN_WEB_TARGET = '/www/wwwroot/yangruirui/manage';
 const WEBSITE_TARGET = '/www/wwwroot/yangruirui/home';
 
+// 各类型命令超时（毫秒）
+const CLEAN_TIMEOUT = 2 * 60 * 1000; // 清空目录 2 分钟
+const BUILD_TIMEOUT = 20 * 60 * 1000; // npm run build 20 分钟
+const COPY_TIMEOUT = 5 * 60 * 1000; // 复制目录 5 分钟
+const DEPLOY_TIMEOUT = 3 * 60 * 1000; // pm2 部署 3 分钟
+
 type TaskStatus = 'pending' | 'running' | 'success' | 'failed';
 
 export interface BuildTask {
@@ -73,28 +79,58 @@ export class BuildService {
     }
   }
 
-  /** 执行命令，stdout/stderr 流式写入日志 */
-  private execCommand(task: BuildTask, command: string, args: string[], cwd: string, stepLabel: string): Promise<void> {
+  /**
+   * 执行命令，流式写入日志 + 超时保护
+   * 统一使用 shell: true，兼容 rm / cp / npm 等命令在 PM2 环境下的查找
+   */
+  private execCommand(task: BuildTask, command: string, args: string[], cwd: string, stepLabel: string, timeoutMs: number): Promise<void> {
     return new Promise((resolve, reject) => {
       this.appendLog(task, `$ ${command} ${args.join(' ')}   (cwd: ${cwd})`);
 
+      // PM2 环境下 PATH 可能不完整，显式补上常见目录
+      const basePath = process.env.PATH || '';
+      const fullPath = `${basePath}:/usr/local/bin:/usr/bin:/bin`.replace(/^:/, '').replace(/::+/g, ':');
+
       const child = spawn(command, args, {
         cwd,
-        shell: process.platform === 'win32',
-        env: { ...process.env },
+        shell: true,
+        env: {
+          ...process.env,
+          PATH: fullPath,
+        },
       });
 
-      child.stdout.on('data', (d) => this.appendLog(task, d.toString()));
-      child.stderr.on('data', (d) => this.appendLog(task, d.toString()));
+      let finished = false;
+      const timer = setTimeout(() => {
+        if (finished) return;
+        finished = true;
+        try {
+          child.kill('SIGKILL');
+        } catch {}
+        reject(new Error(`${stepLabel} 超时（${Math.round(timeoutMs / 1000)}s），已强制终止`));
+      }, timeoutMs);
+
+      child.stdout?.on('data', (d) => this.appendLog(task, d.toString()));
+      child.stderr?.on('data', (d) => this.appendLog(task, d.toString()));
 
       child.on('error', (err) => {
+        if (finished) return;
+        finished = true;
+        clearTimeout(timer);
         reject(new Error(`启动命令失败: ${err.message}`));
       });
 
       child.on('close', (code) => {
+        if (finished) return;
+        finished = true;
+        clearTimeout(timer);
         if (code === 0) {
           this.appendLog(task, `✓ ${stepLabel} 完成`);
           resolve();
+        } else if (code === 127) {
+          reject(new Error(`${stepLabel}: 命令未找到 (${command})`));
+        } else if (code === null) {
+          reject(new Error(`${stepLabel} 被强制终止（可能超时或进程被杀）`));
         } else {
           reject(new Error(`${stepLabel} 失败，退出码 ${code}`));
         }
@@ -102,23 +138,25 @@ export class BuildService {
     });
   }
 
-  /** 清空目录并重建 */
-  private async cleanDir(target: string, task: BuildTask) {
+  /** 用 rm -rf 清空目录并重建 */
+  private async cleanDir(task: BuildTask, target: string) {
     this.appendLog(task, `清理目录: ${target}`);
-    await fs.rm(target, { recursive: true, force: true });
+    await this.execCommand(task, 'rm', ['-rf', target], path.dirname(target), `清理 ${target}`, CLEAN_TIMEOUT);
     await fs.mkdir(target, { recursive: true });
     this.appendLog(task, `✓ 已清空 ${target}`);
   }
 
-  /** 复制文件/目录 */
-  private async copyItem(src: string, dest: string, task: BuildTask) {
+  /** 用 cp -r 复制目录/文件到目标 */
+  private async copyItem(task: BuildTask, src: string, dest: string) {
     const stat = await fs.stat(src).catch(() => null);
     if (!stat) {
       throw new Error(`源不存在: ${src}`);
     }
     this.appendLog(task, `复制 ${src} -> ${dest}`);
     if (stat.isDirectory()) {
-      await fs.cp(src, dest, { recursive: true });
+      await fs.mkdir(dest, { recursive: true });
+      // cp -r src/. dest 表示复制 src 下的所有内容到 dest
+      await this.execCommand(task, 'cp', ['-r', `${src}/.`, dest], path.dirname(src), `复制 ${path.basename(src)}`, COPY_TIMEOUT);
     } else {
       await fs.mkdir(path.dirname(dest), { recursive: true });
       await fs.copyFile(src, dest);
@@ -146,9 +184,15 @@ export class BuildService {
       task.currentStep = '清空 nestApi 旧产物';
       task.currentStepIndex = 1;
       this.appendLog(task, '=== 步骤1: 清空 nestApi ===');
-      await fs.rm(path.join(NEST_API_PATH, 'src'), { recursive: true, force: true });
-      await fs.rm(path.join(NEST_API_PATH, 'package.json'), { force: true });
-      await fs.rm(path.join(NEST_API_PATH, 'tsconfig.build.tsbuildinfo'), { force: true });
+
+      await this.execCommand(
+        task,
+        'rm',
+        ['-rf', path.join(NEST_API_PATH, 'src'), path.join(NEST_API_PATH, 'package.json'), path.join(NEST_API_PATH, 'tsconfig.build.tsbuildinfo')],
+        NEST_API_PATH,
+        '清理 nestApi',
+        CLEAN_TIMEOUT,
+      );
       this.appendLog(task, '✓ nestApi 清理完成');
 
       // 步骤2：npm run build
@@ -156,19 +200,30 @@ export class BuildService {
       task.currentStepIndex = 2;
       this.appendLog(task, '=== 步骤2: npm run build ===');
       const nodeServerDir = path.join(repo.localPath, 'packages/node-server');
-      await this.execCommand(task, 'npm', ['run', 'build'], nodeServerDir, 'npm build');
+      await this.execCommand(task, 'npm', ['run', 'build'], nodeServerDir, 'npm build', BUILD_TIMEOUT);
 
       // 步骤3：复制 dist 产物到 nestApi
       task.currentStep = '复制 dist 到 nestApi';
       task.currentStepIndex = 3;
       this.appendLog(task, '=== 步骤3: 复制产物 ===');
       const distDir = path.join(nodeServerDir, 'dist');
-      await fs.cp(path.join(distDir, 'src'), path.join(NEST_API_PATH, 'src'), {
-        recursive: true,
-      });
+
+      // dist/src -> nestApi/src
+      await this.execCommand(
+        task,
+        'cp',
+        ['-r', `${path.join(distDir, 'src')}/.`, path.join(NEST_API_PATH, 'src')],
+        NEST_API_PATH,
+        '复制 dist/src',
+        COPY_TIMEOUT,
+      );
       this.appendLog(task, '✓ src');
+
+      // dist/package.json -> nestApi/package.json
       await fs.copyFile(path.join(distDir, 'package.json'), path.join(NEST_API_PATH, 'package.json'));
       this.appendLog(task, '✓ package.json');
+
+      // dist/tsconfig.build.tsbuildinfo -> nestApi/tsconfig.build.tsbuildinfo（可选）
       try {
         await fs.copyFile(path.join(distDir, 'tsconfig.build.tsbuildinfo'), path.join(NEST_API_PATH, 'tsconfig.build.tsbuildinfo'));
         this.appendLog(task, '✓ tsconfig.build.tsbuildinfo');
@@ -208,7 +263,7 @@ export class BuildService {
       task.currentStep = `执行 ${script}`;
       task.currentStepIndex = 1;
       this.appendLog(task, `=== 执行 npm run ${script} ===`);
-      await this.execCommand(task, 'npm', ['run', script], NEST_API_PATH, `npm ${script}`);
+      await this.execCommand(task, 'npm', ['run', script], NEST_API_PATH, `npm ${script}`, DEPLOY_TIMEOUT);
       task.status = 'success';
       task.finishedAt = Date.now();
       this.appendLog(task, `🎉 ${env === 'dev' ? '开发' : '生产'}环境更新完成`);
@@ -239,13 +294,13 @@ export class BuildService {
       task.currentStep = '清空目标目录';
       task.currentStepIndex = 1;
       this.appendLog(task, '=== 步骤1: 清空 manage ===');
-      await this.cleanDir(ADMIN_WEB_TARGET, task);
+      await this.cleanDir(task, ADMIN_WEB_TARGET);
 
       task.currentStep = '复制 manage 产物';
       task.currentStepIndex = 2;
       this.appendLog(task, '=== 步骤2: 复制 manage ===');
       const src = path.join(repo.localPath, 'packages/admin-web/manage');
-      await this.copyItem(src, ADMIN_WEB_TARGET, task);
+      await this.copyItem(task, src, ADMIN_WEB_TARGET);
 
       task.status = 'success';
       task.finishedAt = Date.now();
@@ -278,13 +333,13 @@ export class BuildService {
       task.currentStep = '清空目标目录';
       task.currentStepIndex = 1;
       this.appendLog(task, '=== 步骤1: 清空 home ===');
-      await this.cleanDir(WEBSITE_TARGET, task);
+      await this.cleanDir(task, WEBSITE_TARGET);
 
       task.currentStep = '复制 home 产物';
       task.currentStepIndex = 2;
       this.appendLog(task, '=== 步骤2: 复制 home ===');
       const src = path.join(repo.localPath, 'packages/website/home');
-      await this.copyItem(src, WEBSITE_TARGET, task);
+      await this.copyItem(task, src, WEBSITE_TARGET);
 
       task.status = 'success';
       task.finishedAt = Date.now();
