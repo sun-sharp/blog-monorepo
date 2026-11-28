@@ -13,6 +13,7 @@ import { CategoryModule } from './category/category.module';
 import { ImageModule } from './image/image.module';
 import { WaitForDoModule } from './wait-for-do/wait-for-do.module';
 import { UricModule } from './uric/uric.module';
+import { RepositoryModule } from './repository/repository.module';
 
 @Module({
   imports: [
@@ -27,6 +28,7 @@ import { UricModule } from './uric/uric.module';
     ImageModule,
     WaitForDoModule,
     UricModule,
+    RepositoryModule,
     RouterModule.register([
       {
         path: 'capital',
@@ -62,6 +64,10 @@ import { UricModule } from './uric/uric.module';
           {
             path: '/',
             module: UricModule,
+          },
+          {
+            path: '/',
+            module: RepositoryModule,
           },
         ],
       },

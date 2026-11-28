@@ -13,6 +13,7 @@ declare module '@dcloudio/uni-app' {
   export const onUnload: (callback: (options?: Record<string, any>) => void) => void;
   export const onShow: (callback: (options?: Record<string, any>) => void) => void;
   export const onBackPress: (callback: (options?: Record<string, any>) => void) => void;
+  export const onPullDownRefresh: (callback: (options?: Record<string, any>) => void) => void;
   // 根据需要添加其他钩子...
 }
 

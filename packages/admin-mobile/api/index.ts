@@ -7,6 +7,7 @@ export * as categoryApi from './capital/category';
 export * as imageApi from './capital/image';
 export * as waitForDoApi from './capital/wait-for-do';
 export * as uricApi from './capital/uric';
+export * as reposApi from './capital/repos';
 
 export * as articleAPi from './blog/article';
 export * as articleCssApi from './blog/article-css';

@@ -78,7 +78,12 @@ const desc = `我的测试博客API \n\n swagger的JSON文件：/${fileAccessPat
     })
     // 验证管道
     .then((app) => {
-      app.useGlobalPipes(new ValidationPipe({ transform: true }));
+      app.useGlobalPipes(
+        new ValidationPipe({
+          whitelist: true,
+          transform: true,
+        }),
+      );
       return app;
     })
     // listen port

@@ -1,0 +1,65 @@
+import { capitalRequest } from '../../utils/request';
+
+const basic = '/repos';
+
+// ---------- 目录树 ----------
+export function getTree(repoId: string, data: { path: string }): Promise<any> {
+  return capitalRequest({
+    url: `${basic}/${repoId}/tree`,
+    method: 'GET',
+    data,
+  });
+}
+
+// ---------- 读文件 ----------
+export function getFile(repoId: string, data: { path: string }): Promise<any> {
+  return capitalRequest({
+    url: `${basic}/${repoId}/file`,
+    method: 'GET',
+    data,
+  });
+}
+
+// ---------- 写文件 ----------
+export function writeFile(repoId: string, data: { path: string; content: string }): Promise<any> {
+  return capitalRequest({
+    url: `${basic}/${repoId}/file`,
+    method: 'PUT',
+    data,
+  });
+}
+
+// ---------- 提交并推送 ----------
+export function commitPush(repoId: string, data: { message: string; files?: string[] }): Promise<any> {
+  return capitalRequest({
+    url: `${basic}/${repoId}/commit-push`,
+    method: 'POST',
+    data,
+  });
+}
+
+// ---------- 打标签 ----------
+export function addTag(repoId: string, data: { tag: string; message?: string }): Promise<any> {
+  return capitalRequest({
+    url: `${basic}/${repoId}/tag`,
+    method: 'POST',
+    data,
+  });
+}
+
+// ---------- 推送指定标签 ----------
+export function pushTag(repoId: string, data: { tag: string }): Promise<any> {
+  return capitalRequest({
+    url: `${basic}/${repoId}/tag/push`,
+    method: 'POST',
+    data,
+  });
+}
+
+// ---------- 仓库状态 ----------
+export function getStatus(repoId: string): Promise<any> {
+  return capitalRequest({
+    url: `${basic}/${repoId}/status`,
+    method: 'GET',
+  });
+}
