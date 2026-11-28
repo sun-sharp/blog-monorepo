@@ -7,7 +7,7 @@
 - bm-am-xxx 表示修改了子项目admin-mobile的代码
 - bm-ns-www-aw-am-xxx 表示修改了子项目node-server、website、admin-web、admin-mobile的代码
 
-## bm-ns-aw-am-4.5.16 ()
+## bm-ns-aw-am-4.5.16 (2026-11-29)
 - server 端
   1. 添加移动端权限
   2. 添加服务器Git仓库管理

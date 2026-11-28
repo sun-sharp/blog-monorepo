@@ -139,9 +139,9 @@ pm2 restart ecosystem.config.js --update-env
 npm run update_pm2
 
 # pm2 暂停
-pm2 stop dev_nest
+pm2 stop nest_dev
 # pm2 删除
-pm2 delete dev_nest
+pm2 delete nest_dev
 
 ```
 
