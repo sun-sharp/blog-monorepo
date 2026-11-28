@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Param, Post, Put, Query, Req, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpException, HttpStatus, Param, Post, Put, Query, Req, UseGuards } from '@nestjs/common';
 import { RepositoryService } from './repository.service';
 import { GitService } from './git.service';
 import { RepoFileService } from './repo-file.service';
@@ -142,5 +142,23 @@ export class RepoController {
   async mkdir(@Req() req, @Param('id') id: string, @Body() body: { path: string }) {
     const repo = await this.repoService.findOwned(id, this.uid(req));
     return this.fileService.mkdir(repo, body.path);
+  }
+
+  @Get(':id/branches')
+  async branches(@Req() req, @Param('id') id: string) {
+    const repo = await this.repoService.findOwned(id, this.uid(req));
+    return this.gitService.listBranches(repo);
+  }
+
+  @Post(':id/checkout')
+  async checkout(@Req() req, @Param('id') id: string, @Body() body: { branch: string }) {
+    if (!body?.branch) {
+      throw new HttpException('分支名不能为空', HttpStatus.BAD_REQUEST);
+    }
+    const repo = await this.repoService.findOwned(id, this.uid(req));
+    const result = await this.gitService.checkout(repo, body.branch);
+    // 同步更新数据库里的 branch 字段，后续 pull/push 才能用对分支
+    await this.repoService.updateBranch(id, result.branch);
+    return result;
   }
 }

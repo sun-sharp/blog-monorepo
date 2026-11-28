@@ -51,4 +51,8 @@ export class RepositoryService {
   async touch(id: string): Promise<void> {
     await this.repoModel.updateOne({ _id: id }, { lastSyncAt: new Date() }).exec();
   }
+
+  async updateBranch(id: string, branch: string): Promise<void> {
+    await this.repoModel.updateOne({ _id: id }, { branch }).exec();
+  }
 }

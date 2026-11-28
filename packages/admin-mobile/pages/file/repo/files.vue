@@ -1,5 +1,18 @@
 <template>
   <view class="page">
+    <!-- 分支切换条 -->
+    <view class="branch-bar">
+      <view class="branch-left">
+        <u-icon name="apartment" size="16" color="#2979ff" />
+        <text class="branch-label">分支</text>
+        <text class="branch-name">{{ currentBranch || '加载中' }}</text>
+      </view>
+      <view class="branch-action" @click="openBranchPicker">
+        <text>切换</text>
+        <u-icon name="arrow-down" size="12" color="#2979ff" />
+      </view>
+    </view>
+
     <!-- 面包屑 -->
     <scroll-view scroll-x class="breadcrumb" :show-scrollbar="false">
       <view class="crumb" @click="goTo('')">根目录</view>
@@ -38,6 +51,44 @@
       <u-button type="primary" text="仓库发布" size="normal" custom-style="flex:1" @click="openPublish" />
     </view>
 
+    <!-- 分支选择弹窗 -->
+    <u-popup v-model="branchVisible" mode="bottom" round="16" @close="branchVisible = false">
+      <view class="branch-panel">
+        <view class="branch-title">切换分支</view>
+        <view v-if="currentBranch" class="branch-tip">当前：{{ currentBranch }}</view>
+
+        <scroll-view scroll-y class="branch-scroll">
+          <template v-if="branches.local.length">
+            <view class="group-label">本地分支</view>
+            <u-cell-group>
+              <u-cell
+                v-for="b in branches.local"
+                :key="'l-' + b"
+                :title="b"
+                :is-link="false"
+                :custom-style="b === currentBranch ? 'background:#f0f7ff;' : ''"
+                @click="selectBranch(b)">
+                <template #right-icon>
+                  <u-icon v-if="b === currentBranch" name="checkmark" color="#2979ff" size="18" />
+                </template>
+              </u-cell>
+            </u-cell-group>
+          </template>
+
+          <template v-if="branches.remote.length">
+            <view class="group-label">远程分支</view>
+            <u-cell-group>
+              <u-cell v-for="b in branches.remote" :key="'r-' + b" :title="b" :is-link="false" @click="selectBranch(b)" />
+            </u-cell-group>
+          </template>
+        </scroll-view>
+
+        <view class="branch-actions">
+          <u-button text="关闭" @click="branchVisible = false" />
+        </view>
+      </view>
+    </u-popup>
+
     <!-- 新建输入弹窗 -->
     <u-popup v-model="createVisible" mode="center" round="16">
       <view class="create-panel">
@@ -57,7 +108,24 @@
     <u-popup v-model="publishVisible" mode="bottom" round="16" @close="closePublish">
       <view class="publish-panel">
         <view class="publish-title">发布整个仓库</view>
-        <view class="publish-tip">将提交当前工作区所有改动</view>
+
+        <!-- 同步提示 -->
+        <view v-if="behindCount > 0 || aheadCount > 0" class="sync-info">
+          <text v-if="behindCount > 0" class="sync-behind">落后远端 {{ behindCount }} 个提交，建议先拉取</text>
+          <text v-if="aheadCount > 0" class="sync-ahead">领先远端 {{ aheadCount }} 个提交</text>
+        </view>
+
+        <!-- 变更文件列表 -->
+        <view class="change-header">
+          <text class="change-count">共 {{ changeFiles.length }} 个文件变更</text>
+        </view>
+        <scroll-view scroll-y class="change-scroll">
+          <view v-for="f in changeFiles" :key="f.path" class="change-item">
+            <u-tag :text="f.label" :type="tagType(f.type)" size="mini" plain />
+            <text class="change-path">{{ f.path }}</text>
+          </view>
+        </scroll-view>
+
         <u-form :model="publishForm" label-position="top">
           <u-form-item label="提交说明" required>
             <u-input v-model="publishForm.message" placeholder="例如：feat: 更新若干文章" maxlength="200" show-word-limit border="surround" />
@@ -66,6 +134,7 @@
             <u-input v-model="publishForm.tag" placeholder="例如：bm-blog-1，留空则不打标签" border="surround" />
           </u-form-item>
         </u-form>
+
         <view class="publish-actions">
           <u-button text="取消" :disabled="publishing" custom-style="flex:1;margin-right:20rpx" @click="closePublish" />
           <u-button type="primary" text="确认发布" :loading="publishing" custom-style="flex:1" @click="handlePublish" />
@@ -86,11 +155,23 @@
     type: 'dir' | 'file';
   }
 
+  interface ChangeFile {
+    path: string;
+    type: string;
+    label: string;
+    code: string;
+  }
+
   const repoId = ref('');
   const repoName = ref('');
   const currentPath = ref('');
   const list = ref<TreeItem[]>([]);
   const loading = ref(false);
+
+  // ---- 分支 ----
+  const currentBranch = ref('');
+  const branchVisible = ref(false);
+  const branches = reactive({ local: [] as string[], remote: [] as string[] });
 
   const pathSegments = computed(() => (currentPath.value ? currentPath.value.split('/').filter(Boolean) : []));
 
@@ -109,6 +190,13 @@
   const publishing = ref(false);
   const publishForm = reactive({ message: '', tag: '' });
 
+  // ---- 变更状态 ----
+  const statusLoading = ref(false);
+  const changeFiles = ref<ChangeFile[]>([]);
+  const isClean = ref(true);
+  const aheadCount = ref(0);
+  const behindCount = ref(0);
+
   let inited = false;
 
   onLoad((options) => {
@@ -118,6 +206,7 @@
       uni.setNavigationBarTitle({ title: repoName.value });
     }
     if (repoId.value) {
+      loadBranches();
       loadDir();
       inited = true;
     } else {
@@ -125,16 +214,71 @@
     }
   });
 
-  // 返回本页时刷新（编辑页可能保存了内容）
   onShow(() => {
-    if (inited) loadDir();
+    if (inited) {
+      loadBranches();
+      loadDir();
+    }
   });
 
   onPullDownRefresh(async () => {
-    await loadDir();
+    await Promise.all([loadBranches(), loadDir()]);
     uni.stopPullDownRefresh();
   });
 
+  // ---------- 分支 ----------
+  async function loadBranches() {
+    try {
+      const res = await reposApi.getBranches(repoId.value);
+      const data = res?.data ?? res ?? {};
+      currentBranch.value = data.current || '';
+      branches.local = data.local || [];
+      branches.remote = data.remote || [];
+    } catch (e) {
+      console.error('加载分支失败', e);
+    }
+  }
+
+  function openBranchPicker() {
+    branchVisible.value = true;
+  }
+
+  function selectBranch(target: string) {
+    if (target === currentBranch.value) {
+      branchVisible.value = false;
+      return;
+    }
+
+    uni.showModal({
+      title: '切换分支',
+      content: `确定切换到「${target}」？当前目录层级会重置到根目录。`,
+      success: async (r) => {
+        if (!r.confirm) return;
+        branchVisible.value = false;
+        uni.showLoading({ title: '切换中...', mask: true });
+        try {
+          const res = await reposApi.checkout(repoId.value, { branch: target });
+          const newBranch = res?.data?.branch ?? res?.branch ?? target;
+          currentBranch.value = newBranch;
+          currentPath.value = '';
+          uni.hideLoading();
+          uni.showToast({ title: `已切换到 ${newBranch}`, icon: 'success' });
+          await Promise.all([loadBranches(), loadDir()]);
+        } catch (e: any) {
+          uni.hideLoading();
+          const detail = e?.response?.data?.detail;
+          const msg = e?.response?.data?.message || '切换分支失败';
+          uni.showModal({
+            title: '切换失败',
+            content: detail || msg,
+            showCancel: false,
+          });
+        }
+      },
+    });
+  }
+
+  // ---------- 目录 ----------
   async function loadDir() {
     loading.value = true;
     try {
@@ -170,7 +314,7 @@
     });
   }
 
-  // ---------- 更多操作：删除 ----------
+  // ---------- 删除 ----------
   function openActions(item: TreeItem) {
     const label = item.type === 'dir' ? '删除目录' : '删除文件';
     uni.showActionSheet({
@@ -202,7 +346,6 @@
         } catch (e: any) {
           uni.hideLoading();
           const msg = e?.response?.data?.detail || e?.response?.data?.message || '删除失败';
-          // 目录非空时后端会返回 entries
           const entries = e?.response?.data?.entries;
           const extra = entries?.length ? `\n包含：${entries.slice(0, 5).join('、')}${entries.length > 5 ? '...' : ''}` : '';
           uni.showModal({
@@ -232,7 +375,6 @@
       uni.showToast({ title: '名称不能含斜杠', icon: 'none' });
       return;
     }
-    // 当前目录同名检查
     if (list.value.some((it) => it.name === name)) {
       uni.showToast({ title: '已存在同名项', icon: 'none' });
       return;
@@ -259,8 +401,32 @@
     }
   }
 
-  // ---------- 仓库发布 ----------
-  function openPublish() {
+  // ---------- 发布 ----------
+  async function openPublish() {
+    statusLoading.value = true;
+    uni.showLoading({ title: '检查变更...', mask: true });
+    try {
+      const res = await reposApi.getStatus(repoId.value);
+      const data = res?.data ?? res ?? {};
+      changeFiles.value = data.files || [];
+      isClean.value = data.clean ?? true;
+      aheadCount.value = data.ahead || 0;
+      behindCount.value = data.behind || 0;
+      uni.hideLoading();
+    } catch (e) {
+      uni.hideLoading();
+      console.error('获取状态失败', e);
+      uni.showToast({ title: '获取变更失败', icon: 'none' });
+      return;
+    } finally {
+      statusLoading.value = false;
+    }
+
+    if (isClean.value) {
+      uni.showToast({ title: '没有变更需要发布', icon: 'none' });
+      return;
+    }
+
     publishForm.message = '';
     publishForm.tag = '';
     publishVisible.value = true;
@@ -282,7 +448,6 @@
     uni.showLoading({ title: '发布中...', mask: true });
 
     try {
-      // 整个仓库提交并推送
       await reposApi.commitPush(repoId.value, { message });
 
       const tag = publishForm.tag.trim();
@@ -294,6 +459,9 @@
       uni.hideLoading();
       uni.showToast({ title: '发布成功', icon: 'success' });
       publishVisible.value = false;
+      changeFiles.value = [];
+      aheadCount.value = 0;
+      behindCount.value = 0;
     } catch (e: any) {
       uni.hideLoading();
       console.error('发布失败', e);
@@ -308,6 +476,23 @@
       publishing.value = false;
     }
   }
+
+  // ---------- 辅助 ----------
+  function tagType(type: string) {
+    switch (type) {
+      case 'untracked':
+      case 'added':
+        return 'success';
+      case 'modified':
+        return 'warning';
+      case 'deleted':
+        return 'error';
+      case 'renamed':
+        return 'info';
+      default:
+        return 'primary';
+    }
+  }
 </script>
 
 <style lang="scss" scoped>
@@ -318,6 +503,52 @@
     box-sizing: border-box;
   }
 
+  /* 分支切换条 */
+  .branch-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20rpx 30rpx;
+    background: #fff;
+    border-bottom: 1rpx solid #f2f2f2;
+
+    .branch-left {
+      display: flex;
+      align-items: center;
+      flex: 1;
+      min-width: 0;
+    }
+    .branch-label {
+      margin-left: 12rpx;
+      font-size: 24rpx;
+      color: #909399;
+    }
+    .branch-name {
+      margin-left: 12rpx;
+      font-size: 28rpx;
+      color: #2979ff;
+      font-weight: 500;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .branch-action {
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+      padding: 8rpx 16rpx;
+      background: #f0f7ff;
+      border-radius: 8rpx;
+      font-size: 24rpx;
+      color: #2979ff;
+
+      text {
+        margin-right: 6rpx;
+      }
+    }
+  }
+
+  /* 面包屑 */
   .breadcrumb {
     display: flex;
     align-items: center;
@@ -384,6 +615,7 @@
     }
   }
 
+  /* 底部工具栏 */
   .footer {
     position: fixed;
     left: 0;
@@ -397,6 +629,38 @@
     z-index: 10;
   }
 
+  /* 分支弹窗 */
+  .branch-panel {
+    padding: 40rpx 30rpx;
+    padding-bottom: calc(20rpx + env(safe-area-inset-bottom));
+
+    .branch-title {
+      font-size: 32rpx;
+      font-weight: 600;
+      text-align: center;
+      color: #303133;
+    }
+    .branch-tip {
+      margin-top: 8rpx;
+      margin-bottom: 20rpx;
+      font-size: 24rpx;
+      color: #909399;
+      text-align: center;
+    }
+    .branch-scroll {
+      max-height: 60vh;
+    }
+    .group-label {
+      padding: 20rpx 30rpx 10rpx;
+      font-size: 24rpx;
+      color: #909399;
+    }
+    .branch-actions {
+      padding: 20rpx 0;
+    }
+  }
+
+  /* 新建弹窗 */
   .create-panel {
     width: 560rpx;
     padding: 40rpx 30rpx;
@@ -420,6 +684,7 @@
     }
   }
 
+  /* 发布弹窗 */
   .publish-panel {
     padding: 40rpx 30rpx;
     padding-bottom: calc(40rpx + env(safe-area-inset-bottom));
@@ -430,13 +695,65 @@
       text-align: center;
       color: #303133;
     }
-    .publish-tip {
-      margin-top: 8rpx;
-      margin-bottom: 30rpx;
-      font-size: 24rpx;
-      color: #e6a23c;
+
+    .sync-info {
+      margin-top: 12rpx;
       text-align: center;
+      font-size: 24rpx;
+
+      .sync-behind {
+        color: #e6a23c;
+        display: block;
+      }
+      .sync-ahead {
+        color: #2979ff;
+        display: block;
+      }
     }
+
+    .change-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20rpx 0 10rpx;
+
+      .change-count {
+        font-size: 24rpx;
+        color: #909399;
+      }
+    }
+
+    .change-scroll {
+      max-height: 40vh;
+      background: #f7f8fa;
+      border-radius: 12rpx;
+      padding: 12rpx 20rpx;
+      margin-bottom: 30rpx;
+    }
+
+    .change-item {
+      display: flex;
+      align-items: center;
+      padding: 12rpx 0;
+      border-bottom: 1rpx solid #eef0f3;
+
+      &:last-child {
+        border-bottom: none;
+      }
+
+      .change-path {
+        margin-left: 16rpx;
+        flex: 1;
+        min-width: 0;
+        font-size: 24rpx;
+        color: #303133;
+        word-break: break-all;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+    }
+
     .publish-actions {
       display: flex;
       margin-top: 40rpx;

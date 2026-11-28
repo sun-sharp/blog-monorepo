@@ -88,7 +88,24 @@ export function pushTag(repoId: string, data: { tag: string }): Promise<any> {
   });
 }
 
-// ---------- 仓库状态 ----------
+// ---------- 分支列表 ----------
+export function getBranches(repoId: string): Promise<any> {
+  return capitalRequest({
+    url: `${basic}/${repoId}/branches`,
+    method: 'GET',
+  });
+}
+
+// ---------- 切换分支 ----------
+export function checkout(repoId: string, data: { branch: string }): Promise<any> {
+  return capitalRequest({
+    url: `${basic}/${repoId}/checkout`,
+    method: 'POST',
+    data,
+  });
+}
+
+// ---------- 仓库状态（含变更文件） ----------
 export function getStatus(repoId: string): Promise<any> {
   return capitalRequest({
     url: `${basic}/${repoId}/status`,
