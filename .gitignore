@@ -45,3 +45,6 @@ packages/admin-mobile-x/node_modules
 packages/admin-mobile-x/unpackage
 packages/admin-mobile-x/.DS_Store
 packages/admin-mobile-x/.hbuilderx
+
+# 打包
+.build_*/
