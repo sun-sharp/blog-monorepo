@@ -22,15 +22,12 @@
       </template>
     </scroll-view>
 
-    <!-- 加载中 -->
     <view v-if="loading" class="center">
       <u-loading-icon mode="circle" />
     </view>
 
-    <!-- 空目录 -->
     <u-empty v-else-if="!list.length" mode="list" text="空目录" margin-top="80" />
 
-    <!-- 文件 / 文件夹列表 -->
     <view v-else class="list">
       <view v-for="item in list" :key="item.path" class="list-item" :class="{ 'is-dir': item.type === 'dir' }" @click="onItemClick(item)">
         <view class="item-left">
@@ -89,7 +86,7 @@
           {{ createType === 'file' ? '新建文件' : '新建目录' }}
         </view>
         <view class="create-sub">位置：{{ currentPath || '根目录' }}</view>
-        <u-input v-model="createName" :placeholder="createType === 'file' ? '例如：index.md' : '例如：docs'" border="surround" />
+        <u-input v-model="createName" :placeholder="createType === 'file' ? '例如：index.md' : '例如：docs'" />
         <view class="create-actions">
           <u-button text="取消" custom-style="flex:1;margin-right:20rpx" @click="createVisible = false" />
           <u-button type="primary" text="确认" :loading="creating" custom-style="flex:1" @click="confirmCreate" />
@@ -123,10 +120,10 @@
 
         <u-form :model="publishForm" label-position="top">
           <u-form-item label="提交说明" required>
-            <u-input v-model="publishForm.message" placeholder="例如：feat: 更新若干文章" maxlength="200" show-word-limit border="surround" />
+            <u-input v-model="publishForm.message" placeholder="例如：feat: 更新若干文章" maxlength="200" show-word-limit />
           </u-form-item>
           <u-form-item label="发布标签（可选）">
-            <u-input v-model="publishForm.tag" placeholder="例如：bm-blog-1，留空则不打标签" border="surround" />
+            <u-input v-model="publishForm.tag" placeholder="例如：bm-blog-1，留空则不打标签" />
           </u-form-item>
         </u-form>
 
@@ -144,20 +141,25 @@
         <view class="build-sub">仅 blog-monorepo 仓库支持</view>
 
         <view class="build-grid">
-          <view class="build-card" :class="{ disabled: buildRunning }" @click="startBuildTask('node-server')">
+          <view class="build-card" :class="{ disabled: buildRunning }" @click="onSelectNodeServer">
             <u-icon name="server-fill" size="36" color="#2979ff" />
             <text class="card-title">Node Server</text>
-            <text class="card-desc">打包并部署后端</text>
+            <text class="card-desc">打包 + 可选部署</text>
           </view>
-          <view class="build-card" :class="{ disabled: buildRunning }" @click="startBuildTask('admin-web')">
+          <view class="build-card" :class="{ disabled: buildRunning }" @click="onSelectSimpleBuild('admin-web')">
             <u-icon name="grid-fill" size="36" color="#19be6b" />
             <text class="card-title">Admin Web</text>
             <text class="card-desc">发布到 manage</text>
           </view>
-          <view class="build-card" :class="{ disabled: buildRunning }" @click="startBuildTask('website')">
+          <view class="build-card" :class="{ disabled: buildRunning }" @click="onSelectSimpleBuild('website')">
             <u-icon name="home-fill" size="36" color="#ff9900" />
             <text class="card-title">Website</text>
             <text class="card-desc">发布到 home</text>
+          </view>
+          <view class="build-card" :class="{ disabled: buildRunning }" @click="onSelectDeployOnly">
+            <u-icon name="rocket" size="36" color="#e54d42" />
+            <text class="card-title">仅部署</text>
+            <text class="card-desc">用已打包产物重启</text>
           </view>
           <view class="build-card disabled" @click="showComingSoon">
             <u-icon name="phone-fill" size="36" color="#c0c4cc" />
@@ -172,10 +174,64 @@
       </view>
     </u-popup>
 
+    <!-- 环境选择弹窗 -->
+    <u-popup v-model="envPickerVisible" mode="bottom" round="16" @close="envPickerVisible = false">
+      <view class="env-panel">
+        <view class="env-title">
+          {{ envPickerMode === 'deploy-only' ? '选择部署环境' : '选择打包方式' }}
+        </view>
+        <view class="env-sub">
+          {{ envPickerMode === 'deploy-only' ? '使用已打包产物直接重启对应环境' : 'Node Server 打包完成后将自动部署到所选环境' }}
+        </view>
+
+        <view class="env-options">
+          <view class="env-option" @click="confirmEnv('dev')">
+            <view class="env-icon dev">
+              <u-icon name="code" size="28" color="#19be6b" />
+            </view>
+            <view class="env-info">
+              <text class="env-name">开发环境</text>
+              <text class="env-desc">npm run update_pm2:nest_dev</text>
+            </view>
+            <u-icon name="arrow-right" size="14" color="#c0c4cc" />
+          </view>
+
+          <view class="env-option" @click="confirmEnv('prod')">
+            <view class="env-icon prod">
+              <u-icon name="rocket" size="28" color="#e54d42" />
+            </view>
+            <view class="env-info">
+              <text class="env-name">生产环境</text>
+              <text class="env-desc">npm run update_pm2:nest</text>
+            </view>
+            <u-icon name="arrow-right" size="14" color="#c0c4cc" />
+          </view>
+
+          <!-- 仅打包选项只在打包模式显示 -->
+          <view v-if="envPickerMode === 'build+deploy'" class="env-option" @click="confirmEnv(null)">
+            <view class="env-icon build">
+              <u-icon name="file-text" size="28" color="#2979ff" />
+            </view>
+            <view class="env-info">
+              <text class="env-name">仅打包（不部署）</text>
+              <text class="env-desc">之后可单独点部署</text>
+            </view>
+            <u-icon name="arrow-right" size="14" color="#c0c4cc" />
+          </view>
+        </view>
+
+        <view class="env-actions">
+          <u-button text="取消" @click="envPickerVisible = false" />
+        </view>
+      </view>
+    </u-popup>
+
     <!-- 打包进度弹窗 -->
     <u-popup v-model="progressVisible" mode="bottom" round="16" @close="onProgressClose">
       <view class="progress-panel">
-        <view class="progress-title">{{ taskTypeLabel }}{{ buildTask.status === 'success' ? '完成' : buildTask.status === 'failed' ? '失败' : '进行中' }}</view>
+        <view class="progress-title">
+          {{ taskTypeLabel }}{{ buildTask.status === 'success' ? ' · 完成' : buildTask.status === 'failed' ? ' · 失败' : ' · 进行中' }}
+        </view>
 
         <view class="progress-status" :class="buildTask.status">
           <u-icon :name="statusIcon(buildTask.status)" :color="statusColor(buildTask.status)" size="18" />
@@ -183,8 +239,8 @@
         </view>
 
         <view class="progress-tip">
-          <text v-if="buildTask.status === 'running'">打包过程中请勿关闭页面，完成后会自动返回结果</text>
-          <text v-else-if="buildTask.status === 'success'">打包完成</text>
+          <text v-if="buildTask.status === 'running'">任务执行中，请勿关闭页面，完成后会自动返回结果</text>
+          <text v-else-if="buildTask.status === 'success'">全部完成</text>
           <text v-else>任务失败，详见下方错误信息</text>
         </view>
 
@@ -195,9 +251,10 @@
           </view>
         </scroll-view>
 
-        <view v-if="buildTask.status === 'success' && buildTask.type === 'node-server' && !deploying" class="deploy-actions">
-          <u-button type="primary" text="开发环境更新" custom-style="flex:1;margin-right:20rpx" @click="handleDeploy('dev')" />
-          <u-button type="warning" text="生产环境更新" custom-style="flex:1" @click="handleDeploy('prod')" />
+        <!-- 仅打包完成后显示部署按钮 -->
+        <view v-if="buildTask.status === 'success' && buildTask.type === 'node-server' && !buildTask.deployEnv" class="deploy-actions">
+          <u-button type="primary" text="开发环境更新" custom-style="flex:1;margin-right:20rpx" @click="quickDeploy('dev')" />
+          <u-button type="warning" text="生产环境更新" custom-style="flex:1" @click="quickDeploy('prod')" />
         </view>
 
         <view v-if="buildTask.status === 'failed'" class="failed-tip">
@@ -205,7 +262,7 @@
         </view>
 
         <view class="progress-actions">
-          <u-button text="关闭" :disabled="buildTask.status === 'running' || deploying" @click="onProgressClose" />
+          <u-button text="关闭" :disabled="buildTask.status === 'running'" @click="onProgressClose" />
         </view>
       </view>
     </u-popup>
@@ -239,6 +296,7 @@
     currentStepIndex: number;
     totalSteps: number;
     error?: string;
+    deployEnv?: 'dev' | 'prod' | null;
   }
 
   const repoId = ref('');
@@ -278,9 +336,11 @@
 
   // ---- 打包 ----
   const buildPanelVisible = ref(false);
+  const envPickerVisible = ref(false);
+  const envPickerMode = ref<'build+deploy' | 'deploy-only'>('build+deploy');
   const progressVisible = ref(false);
   const buildRunning = ref(false);
-  const deploying = ref(false);
+
   const buildTask = reactive<BuildTaskState>({
     id: '',
     type: '',
@@ -289,16 +349,16 @@
     currentStep: '',
     currentStepIndex: 0,
     totalSteps: 0,
+    deployEnv: null,
   });
 
   const taskTypeLabel = computed(() => {
+    if (buildTask.type === 'node-server' && buildTask.deployEnv) {
+      return `Node Server → ${buildTask.deployEnv === 'dev' ? '开发环境' : '生产环境'}`;
+    }
     switch (buildTask.type) {
       case 'node-server':
         return 'Node Server';
-      case 'node-server-deploy-dev':
-        return '开发环境部署';
-      case 'node-server-deploy-prod':
-        return '生产环境部署';
       case 'admin-web':
         return 'Admin Web';
       case 'website':
@@ -378,11 +438,7 @@
           uni.hideLoading();
           const detail = e?.response?.data?.detail;
           const msg = e?.response?.data?.message || '切换分支失败';
-          uni.showModal({
-            title: '切换失败',
-            content: detail || msg,
-            showCancel: false,
-          });
+          uni.showModal({ title: '切换失败', content: detail || msg, showCancel: false });
         }
       },
     });
@@ -579,11 +635,7 @@
       console.error('发布失败', e);
       const detail = e?.response?.data?.detail;
       const msg = e?.response?.data?.message || '发布失败';
-      uni.showModal({
-        title: '发布失败',
-        content: detail || msg,
-        showCancel: false,
-      });
+      uni.showModal({ title: '发布失败', content: detail || msg, showCancel: false });
     } finally {
       publishing.value = false;
     }
@@ -643,7 +695,7 @@
     });
   }
 
-  // ============ 打包部署（阻塞式 await，取 res.result） ============
+  // ============ 打包 / 部署 ============
   function openBuildPanel() {
     if (buildRunning.value) {
       uni.showToast({ title: '已有任务执行中', icon: 'none' });
@@ -656,149 +708,245 @@
     uni.showToast({ title: '移动端打包暂未实现', icon: 'none' });
   }
 
-  async function startBuildTask(type: 'node-server' | 'admin-web' | 'website') {
-    if (buildRunning.value) {
-      uni.showToast({ title: '已有任务执行中', icon: 'none' });
+  /** Node Server 卡片：打开环境选择（打包 + 可选部署） */
+  function onSelectNodeServer() {
+    if (buildRunning.value) return;
+    buildPanelVisible.value = false;
+    envPickerMode.value = 'build+deploy';
+    envPickerVisible.value = true;
+  }
+
+  /** 仅部署卡片：打开环境选择（只部署） */
+  function onSelectDeployOnly() {
+    if (buildRunning.value) return;
+    buildPanelVisible.value = false;
+    envPickerMode.value = 'deploy-only';
+    envPickerVisible.value = true;
+  }
+
+  /** 环境选择确认 */
+  function confirmEnv(env: 'dev' | 'prod' | null) {
+    envPickerVisible.value = false;
+
+    if (envPickerMode.value === 'deploy-only') {
+      if (!env) return;
+      const envLabel = env === 'dev' ? '开发环境' : '生产环境';
+      uni.showModal({
+        title: `部署到${envLabel}`,
+        content: '使用已打包产物直接重启服务，通常 5~30 秒完成，确定继续？',
+        success: (r) => {
+          if (!r.confirm) return;
+          executeDeployOnly(env);
+        },
+      });
       return;
     }
-    const label = type === 'node-server' ? 'Node Server' : type === 'admin-web' ? 'Admin Web' : 'Website';
 
+    // build+deploy
+    const envLabel = env === 'dev' ? '开发环境' : env === 'prod' ? '生产环境' : '仅打包';
+    const extra = env ? `，并自动更新${envLabel}` : '';
     uni.showModal({
-      title: `打包 ${label}`,
-      content: '将执行打包并覆盖服务器目标目录，预计 2~10 分钟，期间请勿关闭页面。确定继续？',
-      success: async (r) => {
+      title: '打包 Node Server',
+      content: `将执行打包${extra}，预计 5~15 分钟，期间请勿关闭页面。确定继续？`,
+      success: (r) => {
         if (!r.confirm) return;
-        buildPanelVisible.value = false;
-        buildRunning.value = true;
-
-        Object.assign(buildTask, {
-          id: '',
-          type,
-          status: 'running',
-          logs: [`正在执行 ${label} 打包...`, '预计 2~10 分钟，期间请勿关闭页面', '（接口会阻塞直到打包完成）'],
-          currentStep: '执行中',
-          currentStepIndex: 0,
-          totalSteps: 4,
-          error: undefined,
-        });
-        progressVisible.value = true;
-
-        try {
-          const res = await reposApi.startBuild(repoId.value, type);
-          // 全局拦截器返回 { code, result, message }，取 result
-          const raw = res?.data ?? res;
-          const task = raw?.result ?? raw;
-
-          Object.assign(buildTask, {
-            id: task?.id || '',
-            status: task?.status || 'failed',
-            logs: task?.logs || [],
-            currentStep: task?.currentStep || '完成',
-            currentStepIndex: task?.currentStepIndex || 4,
-            totalSteps: task?.totalSteps || 4,
-            error: task?.error,
-          });
-
-          if (buildTask.status === 'success') {
-            uni.showToast({ title: `${label} 打包成功`, icon: 'success' });
-          } else {
-            uni.showModal({
-              title: `${label} 打包失败`,
-              content: buildTask.error || '任务失败',
-              showCancel: false,
-            });
-          }
-        } catch (e: any) {
-          const detail = e?.response?.data?.detail;
-          const msg = e?.response?.data?.message || e?.message || '打包失败';
-          Object.assign(buildTask, {
-            status: 'failed',
-            error: detail || msg,
-            logs: [...buildTask.logs, `✗ ${detail || msg}`],
-          });
-          uni.showModal({
-            title: '打包失败',
-            content: detail || msg,
-            showCancel: false,
-          });
-        } finally {
-          buildRunning.value = false;
-        }
+        executeBuild('node-server', env);
       },
     });
   }
 
-  async function handleDeploy(env: 'dev' | 'prod') {
-    if (deploying.value || buildRunning.value) return;
-    const envLabel = env === 'dev' ? '开发环境' : '生产环境';
-    const scriptName = env === 'dev' ? 'update_pm2:nest_dev' : 'update_pm2:nest';
-
+  /** Admin Web / Website 打包 */
+  function onSelectSimpleBuild(type: 'admin-web' | 'website') {
+    if (buildRunning.value) return;
+    const label = type === 'admin-web' ? 'Admin Web' : 'Website';
     uni.showModal({
-      title: `${envLabel}更新`,
-      content: `确定执行 ${scriptName}？通常 5~30 秒完成。`,
-      success: async (r) => {
+      title: `打包 ${label}`,
+      content: `将执行打包并覆盖服务器目标目录，预计 2~10 分钟，期间请勿关闭页面。确定继续？`,
+      success: (r) => {
         if (!r.confirm) return;
-        deploying.value = true;
-        buildRunning.value = true;
-
-        Object.assign(buildTask, {
-          id: '',
-          type: `node-server-deploy-${env}`,
-          status: 'running',
-          logs: [`正在执行 ${scriptName}...`, '通常 5~30 秒完成'],
-          currentStep: '部署中',
-          currentStepIndex: 0,
-          totalSteps: 1,
-          error: undefined,
-        });
-
-        try {
-          const res = await reposApi.deployBuild(repoId.value, 'node-server', { env });
-          const raw = res?.data ?? res;
-          const task = raw?.result ?? raw;
-
-          Object.assign(buildTask, {
-            id: task?.id || '',
-            status: task?.status || 'failed',
-            logs: task?.logs || [],
-            currentStep: task?.currentStep || '完成',
-            currentStepIndex: task?.currentStepIndex || 1,
-            totalSteps: task?.totalSteps || 1,
-            error: task?.error,
-          });
-
-          if (buildTask.status === 'success') {
-            uni.showToast({ title: `${envLabel}部署成功`, icon: 'success' });
-          } else {
-            uni.showModal({
-              title: `${envLabel}部署失败`,
-              content: buildTask.error || '任务失败',
-              showCancel: false,
-            });
-          }
-        } catch (e: any) {
-          const detail = e?.response?.data?.detail;
-          const msg = e?.response?.data?.message || e?.message || '部署失败';
-          Object.assign(buildTask, {
-            status: 'failed',
-            error: detail || msg,
-            logs: [...buildTask.logs, `✗ ${detail || msg}`],
-          });
-          uni.showModal({
-            title: '部署失败',
-            content: detail || msg,
-            showCancel: false,
-          });
-        } finally {
-          deploying.value = false;
-          buildRunning.value = false;
-        }
+        executeBuild(type, null);
       },
     });
+  }
+
+  /** 进度弹窗中的快捷部署（仅打包完成后出现） */
+  function quickDeploy(env: 'dev' | 'prod') {
+    const envLabel = env === 'dev' ? '开发环境' : '生产环境';
+    uni.showModal({
+      title: `部署到${envLabel}`,
+      content: `使用当前已打包产物重启${envLabel}，通常 5~30 秒完成，确定继续？`,
+      success: (r) => {
+        if (!r.confirm) return;
+        executeDeployOnly(env);
+      },
+    });
+  }
+
+  /** 打包 + 可选部署 */
+  async function executeBuild(type: 'node-server' | 'admin-web' | 'website', env: 'dev' | 'prod' | null) {
+    buildPanelVisible.value = false;
+    buildRunning.value = true;
+
+    const label =
+      type === 'node-server'
+        ? env
+          ? `Node Server → ${env === 'dev' ? '开发环境' : '生产环境'}`
+          : 'Node Server'
+        : type === 'admin-web'
+          ? 'Admin Web'
+          : 'Website';
+
+    const totalSteps = type === 'node-server' && env ? 5 : 4;
+
+    Object.assign(buildTask, {
+      id: '',
+      type,
+      status: 'running',
+      logs: [`正在执行 ${label}...`, '期间请勿关闭页面'],
+      currentStep: '执行中',
+      currentStepIndex: 0,
+      totalSteps,
+      error: undefined,
+      deployEnv: env,
+    });
+    progressVisible.value = true;
+
+    try {
+      const buildRes = await reposApi.startBuild(repoId.value, type);
+      const buildRaw = buildRes?.data ?? buildRes;
+      const buildData = buildRaw?.result ?? buildRaw;
+
+      Object.assign(buildTask, {
+        id: buildData?.id || '',
+        status: buildData?.status || 'failed',
+        logs: buildData?.logs || [],
+        currentStep: buildData?.currentStep || '完成',
+        currentStepIndex: buildData?.currentStepIndex || 4,
+        totalSteps: buildData?.totalSteps || 4,
+        error: buildData?.error,
+      });
+
+      if (buildTask.status === 'failed') {
+        uni.showModal({
+          title: '打包失败',
+          content: buildTask.error || '任务失败',
+          showCancel: false,
+        });
+        return;
+      }
+
+      // node-server + 有 env → 继续部署
+      if (type === 'node-server' && env) {
+        buildTask.currentStep = '正在部署...';
+        buildTask.currentStepIndex = 5;
+        buildTask.totalSteps = 5;
+        buildTask.logs = [...buildTask.logs, '=== 开始部署 ==='];
+
+        const deployRes = await reposApi.deployBuild(repoId.value, 'node-server', { env });
+        const deployRaw = deployRes?.data ?? deployRes;
+        const deployData = deployRaw?.result ?? deployRaw;
+
+        buildTask.status = deployData?.status || 'failed';
+        buildTask.logs = [...buildTask.logs, ...(deployData?.logs || [])];
+        buildTask.currentStep = deployData?.currentStep || '完成';
+        buildTask.error = deployData?.error;
+
+        if (buildTask.status === 'success') {
+          uni.showToast({ title: `${env === 'dev' ? '开发' : '生产'}环境部署成功`, icon: 'success' });
+        } else {
+          uni.showModal({
+            title: '部署失败',
+            content: buildTask.error || '部署失败',
+            showCancel: false,
+          });
+        }
+        return;
+      }
+
+      // 仅打包
+      if (buildTask.status === 'success') {
+        uni.showToast({ title: `${label} 打包成功`, icon: 'success' });
+      }
+    } catch (e: any) {
+      const detail = e?.response?.data?.detail;
+      const msg = e?.response?.data?.message || e?.message || '任务失败';
+      Object.assign(buildTask, {
+        status: 'failed',
+        error: detail || msg,
+        logs: [...buildTask.logs, `✗ ${detail || msg}`],
+      });
+      uni.showModal({
+        title: '任务失败',
+        content: detail || msg,
+        showCancel: false,
+      });
+    } finally {
+      buildRunning.value = false;
+    }
+  }
+
+  /** 仅部署：使用已打包产物重启 */
+  async function executeDeployOnly(env: 'dev' | 'prod') {
+    buildRunning.value = true;
+    const envLabel = env === 'dev' ? '开发环境' : '生产环境';
+
+    Object.assign(buildTask, {
+      id: '',
+      type: 'node-server',
+      status: 'running',
+      logs: [`正在部署到${envLabel}...`, '使用已打包产物，通常 5~30 秒完成'],
+      currentStep: '部署中',
+      currentStepIndex: 1,
+      totalSteps: 1,
+      error: undefined,
+      deployEnv: env,
+    });
+    progressVisible.value = true;
+
+    try {
+      const res = await reposApi.deployBuild(repoId.value, 'node-server', { env });
+      const raw = res?.data ?? res;
+      const task = raw?.result ?? raw;
+
+      Object.assign(buildTask, {
+        id: task?.id || '',
+        status: task?.status || 'failed',
+        logs: task?.logs || [],
+        currentStep: task?.currentStep || '完成',
+        currentStepIndex: task?.currentStepIndex || 1,
+        totalSteps: task?.totalSteps || 1,
+        error: task?.error,
+      });
+
+      if (buildTask.status === 'success') {
+        uni.showToast({ title: `${envLabel}部署成功`, icon: 'success' });
+      } else {
+        uni.showModal({
+          title: '部署失败',
+          content: buildTask.error || '部署失败',
+          showCancel: false,
+        });
+      }
+    } catch (e: any) {
+      const detail = e?.response?.data?.detail;
+      const msg = e?.response?.data?.message || e?.message || '部署失败';
+      Object.assign(buildTask, {
+        status: 'failed',
+        error: detail || msg,
+        logs: [...buildTask.logs, `✗ ${detail || msg}`],
+      });
+      uni.showModal({
+        title: '部署失败',
+        content: detail || msg,
+        showCancel: false,
+      });
+    } finally {
+      buildRunning.value = false;
+    }
   }
 
   function onProgressClose() {
-    if (buildTask.status === 'running' || deploying.value) {
+    if (buildTask.status === 'running') {
       uni.showToast({ title: '任务进行中，请稍候', icon: 'none' });
       return;
     }
@@ -843,7 +991,6 @@
     box-sizing: border-box;
   }
 
-  /* ====== 分支切换条 ====== */
   .branch-bar {
     display: flex;
     align-items: center;
@@ -888,7 +1035,6 @@
     }
   }
 
-  /* ====== 面包屑 ====== */
   .breadcrumb {
     display: flex;
     align-items: center;
@@ -955,7 +1101,6 @@
     }
   }
 
-  /* ====== 底部工具栏 ====== */
   .footer {
     position: fixed;
     left: 0;
@@ -969,7 +1114,6 @@
     z-index: 10;
   }
 
-  /* ====== 分支弹窗 ====== */
   .branch-panel {
     padding: 40rpx 30rpx;
     padding-bottom: calc(20rpx + env(safe-area-inset-bottom));
@@ -1038,7 +1182,6 @@
     }
   }
 
-  /* ====== 新建弹窗 ====== */
   .create-panel {
     width: 560rpx;
     padding: 40rpx 30rpx;
@@ -1062,7 +1205,6 @@
     }
   }
 
-  /* ====== 发布弹窗 ====== */
   .publish-panel {
     padding: 40rpx 30rpx;
     padding-bottom: calc(40rpx + env(safe-area-inset-bottom));
@@ -1159,7 +1301,6 @@
     }
   }
 
-  /* ====== 打包选择弹窗 ====== */
   .build-panel {
     padding: 40rpx 30rpx;
     padding-bottom: calc(20rpx + env(safe-area-inset-bottom));
@@ -1222,7 +1363,83 @@
     }
   }
 
-  /* ====== 打包进度弹窗 ====== */
+  .env-panel {
+    padding: 40rpx 30rpx;
+    padding-bottom: calc(20rpx + env(safe-area-inset-bottom));
+
+    .env-title {
+      font-size: 32rpx;
+      font-weight: 600;
+      text-align: center;
+      color: #303133;
+    }
+    .env-sub {
+      margin-top: 8rpx;
+      margin-bottom: 30rpx;
+      font-size: 24rpx;
+      color: #909399;
+      text-align: center;
+    }
+
+    .env-options {
+      .env-option {
+        display: flex;
+        align-items: center;
+        padding: 24rpx;
+        background: #fff;
+        border: 1rpx solid #f0f0f0;
+        border-radius: 12rpx;
+        margin-bottom: 16rpx;
+
+        &:active {
+          background: #f5f6f8;
+        }
+
+        .env-icon {
+          width: 72rpx;
+          height: 72rpx;
+          border-radius: 36rpx;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          flex-shrink: 0;
+
+          &.dev {
+            background: #e8f8ee;
+          }
+          &.prod {
+            background: #fef0f0;
+          }
+          &.build {
+            background: #e8f0fe;
+          }
+        }
+
+        .env-info {
+          flex: 1;
+          margin-left: 24rpx;
+          display: flex;
+          flex-direction: column;
+
+          .env-name {
+            font-size: 28rpx;
+            font-weight: 500;
+            color: #303133;
+          }
+          .env-desc {
+            margin-top: 4rpx;
+            font-size: 22rpx;
+            color: #909399;
+          }
+        }
+      }
+    }
+
+    .env-actions {
+      padding: 20rpx 0 0;
+    }
+  }
+
   .progress-panel {
     padding: 40rpx 30rpx;
     padding-bottom: calc(20rpx + env(safe-area-inset-bottom));
