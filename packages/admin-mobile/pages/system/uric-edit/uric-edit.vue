@@ -26,10 +26,10 @@
           <view class="uric-edit-card card" :class="{ dark: isDark }">
             <text class="uric-edit-section-title">测量数值</text>
             <u-form-item label="尿酸值 (umol/L)" prop="uricAcid">
-              <u-input v-model="form.uricAcid" type="number" placeholder="请输入尿酸测量值" :cursor-spacing="20" />
+              <u-input v-model.number="form.uricAcid" type="number" placeholder="请输入尿酸测量值" :cursor-spacing="20" />
             </u-form-item>
             <u-form-item label="血糖值 (mmol/L)" prop="bloodGlucose">
-              <u-input v-model="form.bloodGlucose" type="digit" placeholder="请输入血糖测量值" :cursor-spacing="20" />
+              <u-input v-model.number="form.bloodGlucose" type="digit" placeholder="请输入血糖测量值" :cursor-spacing="20" />
             </u-form-item>
             <u-form-item v-if="form.bloodGlucose" label="血糖检测时段" prop="bloodSugarPeriod">
               <view class="uric-edit-select" @click="showPeriodSelect = true">
