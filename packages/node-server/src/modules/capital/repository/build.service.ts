@@ -541,24 +541,24 @@ echo $R > ${this.escapeSh(exitFile)}
   }
 
   private async runNodeServerBuild(repo: Repository, task: BuildTask) {
-    task.currentStep = '清空 nestApi 旧产物';
-    task.currentStepIndex = 1;
-    this.appendLog(task, '=== 步骤1: 清空 nestApi ===');
-    this.removeDirSafely(task, path.join(NEST_API_PATH, 'src'));
-    this.removeDirSafely(task, path.join(NEST_API_PATH, 'package.json'));
-    this.removeDirSafely(task, path.join(NEST_API_PATH, 'tsconfig.build.tsbuildinfo'));
-    this.appendLog(task, '✓ nestApi 清理完成');
-
     task.currentStep = 'npm install（node-server）';
-    task.currentStepIndex = 2;
+    task.currentStepIndex = 1;
     this.appendLog(task, '=== 步骤2: npm install ===');
     const nodeServerDir = path.join(repo.localPath, 'packages/node-server');
     await this.npmInstall(task, nodeServerDir, 'node-server');
 
     task.currentStep = '打包 node-server';
-    task.currentStepIndex = 3;
+    task.currentStepIndex = 2;
     this.appendLog(task, '=== 步骤3: npm run build ===');
     await this.npmRunBuild(task, nodeServerDir, 'node-server');
+
+    task.currentStep = '清空 nestApi 旧产物';
+    task.currentStepIndex = 3;
+    this.appendLog(task, '=== 步骤1: 清空 nestApi ===');
+    this.removeDirSafely(task, path.join(NEST_API_PATH, 'src'));
+    this.removeDirSafely(task, path.join(NEST_API_PATH, 'package.json'));
+    this.removeDirSafely(task, path.join(NEST_API_PATH, 'tsconfig.build.tsbuildinfo'));
+    this.appendLog(task, '✓ nestApi 清理完成');
 
     task.currentStep = '复制 dist 到 nestApi';
     task.currentStepIndex = 4;

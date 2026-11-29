@@ -12,13 +12,11 @@ export class CreateUricDto {
 
   @ApiProperty({
     description: '尿酸测量值',
-    example: 1,
   })
   uricAcid: number;
 
   @ApiProperty({
     description: '血糖测量值',
-    example: 1,
   })
   bloodGlucose: number;
 
