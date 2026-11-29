@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, HttpException, HttpStatus, Param, Post, Put, Query, Req, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, HttpException, HttpStatus, Param, Post, Put, Query, Req, UseGuards } from '@nestjs/common';
 import { RepositoryService } from './repository.service';
 import { GitService } from './git.service';
 import { RepoFileService } from './repo-file.service';
@@ -63,12 +63,14 @@ export class RepoController {
   // ---------- 拉取 ----------
 
   @Post(':id/pull')
+  @HttpCode(HttpStatus.OK)
   async pull(@Req() req, @Param('id') id: string) {
     const repo = await this.repoService.findOwned(id, this.uid(req));
     return this.gitService.pull(repo);
   }
 
   @Post(':id/rebase-abort')
+  @HttpCode(HttpStatus.OK)
   async abortRebase(@Req() req, @Param('id') id: string) {
     const repo = await this.repoService.findOwned(id, this.uid(req));
     return this.gitService.abortRebase(repo);
@@ -77,6 +79,7 @@ export class RepoController {
   // ---------- 提交并推送 ----------
 
   @Post(':id/commit-push')
+  @HttpCode(HttpStatus.OK)
   async commitPush(@Req() req, @Param('id') id: string, @Body() dto: CommitPushDto) {
     const repo = await this.repoService.findOwned(id, this.uid(req));
     return this.gitService.commitAndPush(repo, dto.message, dto.files);
@@ -91,18 +94,21 @@ export class RepoController {
   }
 
   @Post(':id/tag')
+  @HttpCode(HttpStatus.OK)
   async addTag(@Req() req, @Param('id') id: string, @Body() dto: AddTagDto) {
     const repo = await this.repoService.findOwned(id, this.uid(req));
     return this.gitService.addTag(repo, dto.tag, dto.message);
   }
 
   @Post(':id/tag/push')
+  @HttpCode(HttpStatus.OK)
   async pushTag(@Req() req, @Param('id') id: string, @Body() dto: PushTagDto) {
     const repo = await this.repoService.findOwned(id, this.uid(req));
     return this.gitService.pushTag(repo, dto.tag);
   }
 
   @Post(':id/tags/push-all')
+  @HttpCode(HttpStatus.OK)
   async pushAllTags(@Req() req, @Param('id') id: string) {
     const repo = await this.repoService.findOwned(id, this.uid(req));
     return this.gitService.pushAllTags(repo);
@@ -141,6 +147,7 @@ export class RepoController {
   }
 
   @Post(':id/dir')
+  @HttpCode(HttpStatus.OK)
   async mkdir(@Req() req, @Param('id') id: string, @Body() body: { path: string }) {
     const repo = await this.repoService.findOwned(id, this.uid(req));
     return this.fileService.mkdir(repo, body.path);
@@ -153,6 +160,7 @@ export class RepoController {
   }
 
   @Post(':id/checkout')
+  @HttpCode(HttpStatus.OK)
   async checkout(@Req() req, @Param('id') id: string, @Body() body: { branch: string }) {
     if (!body?.branch) {
       throw new HttpException('分支名不能为空', HttpStatus.BAD_REQUEST);
@@ -182,6 +190,7 @@ export class RepoController {
   // ============ 构建 ============
 
   @Post(':id/build/:type')
+  @HttpCode(HttpStatus.OK)
   async startBuild(@Req() req, @Param('id') id: string, @Param('type') type: string) {
     const repo = await this.repoService.findOwned(id, this.uid(req));
     switch (type) {
@@ -197,6 +206,7 @@ export class RepoController {
   }
 
   @Post(':id/build/:type/deploy')
+  @HttpCode(HttpStatus.OK)
   async deployBuild(@Req() req, @Param('id') id: string, @Param('type') type: string, @Body() body: { env: 'dev' | 'prod' }) {
     if (type !== 'node-server') {
       throw new HttpException('仅 node-server 支持部署', HttpStatus.BAD_REQUEST);

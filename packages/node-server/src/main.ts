@@ -12,6 +12,7 @@ import { useCustomConfig } from './config';
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 
 import * as bodyParser from 'body-parser';
+import { ResponseInterceptor } from './common/exception/response.interceptor';
 
 const customConfig = useCustomConfig();
 
@@ -69,6 +70,11 @@ const desc = `我的测试博客API \n\n swagger的JSON文件：/${fileAccessPat
     // 设置全局前缀
     .then((app) => {
       app.setGlobalPrefix(globalPrefix);
+      return app;
+    })
+    // 设置全局响应拦截器
+    .then((app) => {
+      app.useGlobalInterceptors(new ResponseInterceptor());
       return app;
     })
     // 设置异常
