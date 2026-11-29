@@ -261,8 +261,7 @@
         {
           "path": "repo/files",
           "style": {
-            "navigationBarTitleText": "文件管理",
-            "enablePullDownRefresh": true
+            "navigationBarTitleText": "文件管理"
           }
         },
         {

@@ -7,9 +7,15 @@
         <text class="branch-label">分支</text>
         <text class="branch-name">{{ currentBranch || '加载中' }}</text>
       </view>
-      <view class="branch-action" @click="openBranchPicker">
-        <text>切换</text>
-        <u-icon name="arrow-down" size="12" color="#2979ff" />
+      <view class="branch-actions">
+        <view class="branch-action pull" @click="handlePull">
+          <u-icon name="reload" size="12" color="#19be6b" />
+          <text>拉取</text>
+        </view>
+        <view class="branch-action" @click="openBranchPicker">
+          <text>切换</text>
+          <u-icon name="arrow-down" size="12" color="#2979ff" />
+        </view>
       </view>
     </view>
 
@@ -22,23 +28,37 @@
       </template>
     </scroll-view>
 
-    <view v-if="loading" class="center">
-      <u-loading-icon mode="circle" />
-    </view>
-
-    <u-empty v-else-if="!list.length" mode="list" text="空目录" margin-top="80" />
-
-    <view v-else class="list">
-      <view v-for="item in list" :key="item.path" class="list-item" :class="{ 'is-dir': item.type === 'dir' }" @click="onItemClick(item)">
-        <view class="item-left">
-          <u-icon :name="item.type === 'dir' ? 'folder' : 'file-text'" :color="item.type === 'dir' ? '#ffb300' : '#909399'" size="22" />
-          <text class="item-name">{{ item.name }}</text>
-        </view>
-        <view class="item-right">
-          <u-icon v-if="item.type === 'dir'" name="arrow-right" size="14" color="#c0c4cc" />
-          <u-icon name="more-dot-fill" size="22" color="#909399" @click.stop="openActions(item)" />
-        </view>
+    <!-- 内容区（独立滚动） -->
+    <view class="content">
+      <view v-if="loading" class="center">
+        <u-loading-icon mode="circle" />
       </view>
+
+      <u-empty v-else-if="!list.length" mode="list" text="空目录" margin-top="80" />
+
+      <scroll-view
+        v-else
+        scroll-y
+        class="list-scroll"
+        :refresher-enabled="true"
+        :refresher-triggered="refreshing"
+        refresher-background="#f5f6f8"
+        @refresherrefresh="onRefresh">
+        <view class="list">
+          <view v-for="item in list" :key="item.path" class="list-item" :class="{ 'is-dir': item.type === 'dir' }" @click="onItemClick(item)">
+            <view class="item-left">
+              <u-icon :name="item.type === 'dir' ? 'folder' : 'file-text'" :color="item.type === 'dir' ? '#ffb300' : '#909399'" size="22" />
+              <text class="item-name">{{ item.name }}</text>
+            </view>
+            <view class="item-right">
+              <u-icon v-if="item.type === 'dir'" name="arrow-right" size="14" color="#c0c4cc" />
+              <view class="more-btn" @click.stop="openActions(item)">
+                <u-icon name="more-dot-fill" size="22" color="#909399" />
+              </view>
+            </view>
+          </view>
+        </view>
+      </scroll-view>
     </view>
 
     <!-- 底部工具栏 -->
@@ -73,7 +93,7 @@
           <view v-if="!branches.local.length && !branches.remote.length" class="branch-empty">暂无分支</view>
         </scroll-view>
 
-        <view class="branch-actions">
+        <view class="branch-actions-close">
           <u-button text="关闭" @click="branchVisible = false" />
         </view>
       </view>
@@ -207,7 +227,6 @@
             <u-icon name="arrow-right" size="14" color="#c0c4cc" />
           </view>
 
-          <!-- 仅打包选项只在打包模式显示 -->
           <view v-if="envPickerMode === 'build+deploy'" class="env-option" @click="confirmEnv(null)">
             <view class="env-icon build">
               <u-icon name="file-text" size="28" color="#2979ff" />
@@ -251,7 +270,6 @@
           </view>
         </scroll-view>
 
-        <!-- 仅打包完成后显示部署按钮 -->
         <view v-if="buildTask.status === 'success' && buildTask.type === 'node-server' && !buildTask.deployEnv" class="deploy-actions">
           <u-button type="primary" text="开发环境更新" custom-style="flex:1;margin-right:20rpx" @click="quickDeploy('dev')" />
           <u-button type="warning" text="生产环境更新" custom-style="flex:1" @click="quickDeploy('prod')" />
@@ -271,7 +289,7 @@
 
 <script setup lang="ts">
   import { ref, reactive, computed } from 'vue';
-  import { onLoad, onShow, onPullDownRefresh } from '@dcloudio/uni-app';
+  import { onLoad, onShow } from '@dcloudio/uni-app';
   import { reposApi } from '../../../api';
 
   interface TreeItem {
@@ -304,6 +322,10 @@
   const currentPath = ref('');
   const list = ref<TreeItem[]>([]);
   const loading = ref(false);
+  const refreshing = ref(false);
+
+  // ---- 拉取 ----
+  const pulling = ref(false);
 
   // ---- 分支 ----
   const currentBranch = ref('');
@@ -392,10 +414,15 @@
     }
   });
 
-  onPullDownRefresh(async () => {
-    await Promise.all([loadBranches(), loadDir()]);
-    uni.stopPullDownRefresh();
-  });
+  /** scroll-view 内部下拉刷新 */
+  async function onRefresh() {
+    refreshing.value = true;
+    try {
+      await Promise.all([loadBranches(), loadDir()]);
+    } finally {
+      refreshing.value = false;
+    }
+  }
 
   // ============ 分支 ============
   async function loadBranches() {
@@ -439,6 +466,35 @@
           const detail = e?.response?.data?.detail;
           const msg = e?.response?.data?.message || '切换分支失败';
           uni.showModal({ title: '切换失败', content: detail || msg, showCancel: false });
+        }
+      },
+    });
+  }
+
+  // ============ 拉取 ============
+  function handlePull() {
+    if (pulling.value) return;
+    uni.showModal({
+      title: '拉取远端',
+      content: '将从远端拉取最新代码。若本地存在未提交改动，拉取可能失败，是否继续？',
+      success: async (r) => {
+        if (!r.confirm) return;
+        pulling.value = true;
+        uni.showLoading({ title: '拉取中...', mask: true });
+        try {
+          const res = await reposApi.pull(repoId.value);
+          const data = res?.data ?? res ?? {};
+          uni.hideLoading();
+          const msg = data?.message || '拉取完成';
+          uni.showToast({ title: msg, icon: 'success' });
+          await Promise.all([loadBranches(), loadDir()]);
+        } catch (e: any) {
+          uni.hideLoading();
+          const detail = e?.response?.data?.detail;
+          const msg = e?.response?.data?.message || '拉取失败';
+          uni.showModal({ title: '拉取失败', content: detail || msg, showCancel: false });
+        } finally {
+          pulling.value = false;
         }
       },
     });
@@ -708,7 +764,6 @@
     uni.showToast({ title: '移动端打包暂未实现', icon: 'none' });
   }
 
-  /** Node Server 卡片：打开环境选择（打包 + 可选部署） */
   function onSelectNodeServer() {
     if (buildRunning.value) return;
     buildPanelVisible.value = false;
@@ -716,7 +771,6 @@
     envPickerVisible.value = true;
   }
 
-  /** 仅部署卡片：打开环境选择（只部署） */
   function onSelectDeployOnly() {
     if (buildRunning.value) return;
     buildPanelVisible.value = false;
@@ -724,7 +778,6 @@
     envPickerVisible.value = true;
   }
 
-  /** 环境选择确认 */
   function confirmEnv(env: 'dev' | 'prod' | null) {
     envPickerVisible.value = false;
 
@@ -742,7 +795,6 @@
       return;
     }
 
-    // build+deploy
     const envLabel = env === 'dev' ? '开发环境' : env === 'prod' ? '生产环境' : '仅打包';
     const extra = env ? `，并自动更新${envLabel}` : '';
     uni.showModal({
@@ -755,7 +807,6 @@
     });
   }
 
-  /** Admin Web / Website 打包 */
   function onSelectSimpleBuild(type: 'admin-web' | 'website') {
     if (buildRunning.value) return;
     const label = type === 'admin-web' ? 'Admin Web' : 'Website';
@@ -769,7 +820,6 @@
     });
   }
 
-  /** 进度弹窗中的快捷部署（仅打包完成后出现） */
   function quickDeploy(env: 'dev' | 'prod') {
     const envLabel = env === 'dev' ? '开发环境' : '生产环境';
     uni.showModal({
@@ -782,7 +832,6 @@
     });
   }
 
-  /** 打包 + 可选部署 */
   async function executeBuild(type: 'node-server' | 'admin-web' | 'website', env: 'dev' | 'prod' | null) {
     buildPanelVisible.value = false;
     buildRunning.value = true;
@@ -835,7 +884,6 @@
         return;
       }
 
-      // node-server + 有 env → 继续部署
       if (type === 'node-server' && env) {
         buildTask.currentStep = '正在部署...';
         buildTask.currentStepIndex = 5;
@@ -863,7 +911,6 @@
         return;
       }
 
-      // 仅打包
       if (buildTask.status === 'success') {
         uni.showToast({ title: `${label} 打包成功`, icon: 'success' });
       }
@@ -885,7 +932,6 @@
     }
   }
 
-  /** 仅部署：使用已打包产物重启 */
   async function executeDeployOnly(env: 'dev' | 'prod') {
     buildRunning.value = true;
     const envLabel = env === 'dev' ? '开发环境' : '生产环境';
@@ -985,9 +1031,11 @@
 
 <style lang="scss" scoped>
   .page {
-    min-height: 100vh;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
     background: #f5f6f8;
-    padding-bottom: 160rpx;
     box-sizing: border-box;
   }
 
@@ -998,6 +1046,7 @@
     padding: 20rpx 30rpx;
     background: #fff;
     border-bottom: 1rpx solid #f2f2f2;
+    flex-shrink: 0;
 
     .branch-left {
       display: flex;
@@ -1019,6 +1068,15 @@
       text-overflow: ellipsis;
       white-space: nowrap;
     }
+
+    .branch-actions {
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+      margin-left: 16rpx;
+      gap: 12rpx;
+    }
+
     .branch-action {
       display: flex;
       align-items: center;
@@ -1028,9 +1086,11 @@
       border-radius: 8rpx;
       font-size: 24rpx;
       color: #2979ff;
+      gap: 6rpx;
 
-      text {
-        margin-right: 6rpx;
+      &.pull {
+        background: #f0fdf4;
+        color: #19be6b;
       }
     }
   }
@@ -1042,6 +1102,7 @@
     padding: 20rpx 30rpx;
     background: #fff;
     border-bottom: 1rpx solid #eee;
+    flex-shrink: 0;
 
     .crumb {
       font-size: 26rpx;
@@ -1051,10 +1112,24 @@
     }
   }
 
+  .content {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
   .center {
+    flex: 1;
     display: flex;
     justify-content: center;
-    padding-top: 120rpx;
+    align-items: center;
+  }
+
+  .list-scroll {
+    flex: 1;
+    min-height: 0;
   }
 
   .list {
@@ -1095,17 +1170,27 @@
       flex-shrink: 0;
       margin-left: 20rpx;
 
-      .u-icon + .u-icon {
+      .u-icon + .more-btn {
         margin-left: 24rpx;
+      }
+    }
+
+    .more-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8rpx;
+      margin-left: 16rpx;
+      border-radius: 8rpx;
+
+      &:active {
+        background: #f0f2f5;
       }
     }
   }
 
   .footer {
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
+    flex-shrink: 0;
     display: flex;
     padding: 20rpx 30rpx;
     padding-bottom: calc(20rpx + env(safe-area-inset-bottom));
@@ -1114,6 +1199,7 @@
     z-index: 10;
   }
 
+  /* ---------- 分支弹窗 ---------- */
   .branch-panel {
     padding: 40rpx 30rpx;
     padding-bottom: calc(20rpx + env(safe-area-inset-bottom));
@@ -1177,11 +1263,12 @@
       color: #c0c4cc;
     }
 
-    .branch-actions {
+    .branch-actions-close {
       padding: 20rpx 0;
     }
   }
 
+  /* ---------- 新建弹窗 ---------- */
   .create-panel {
     width: 560rpx;
     padding: 40rpx 30rpx;
@@ -1205,6 +1292,7 @@
     }
   }
 
+  /* ---------- 发布弹窗 ---------- */
   .publish-panel {
     padding: 40rpx 30rpx;
     padding-bottom: calc(40rpx + env(safe-area-inset-bottom));
@@ -1301,6 +1389,7 @@
     }
   }
 
+  /* ---------- 打包面板 ---------- */
   .build-panel {
     padding: 40rpx 30rpx;
     padding-bottom: calc(20rpx + env(safe-area-inset-bottom));
@@ -1363,6 +1452,7 @@
     }
   }
 
+  /* ---------- 环境面板 ---------- */
   .env-panel {
     padding: 40rpx 30rpx;
     padding-bottom: calc(20rpx + env(safe-area-inset-bottom));
@@ -1440,6 +1530,7 @@
     }
   }
 
+  /* ---------- 进度面板 ---------- */
   .progress-panel {
     padding: 40rpx 30rpx;
     padding-bottom: calc(20rpx + env(safe-area-inset-bottom));

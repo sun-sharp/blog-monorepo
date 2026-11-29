@@ -1,4 +1,4 @@
-#node-server
+# node-server
 
 ## 简介
 
@@ -150,6 +150,244 @@ pm2 stop nest_dev
 pm2 delete nest_dev
 
 ```
+
+### Git 管理后台打包/部署
+`repo.controller.ts` 中的 `/repos/:id/build/:type` 接口依赖 `build.service.ts`。它把长命令（`npm install` / `npm run build` / 大目录 cp）写到本地队列，由系统级 build-worker 独立执行；短命令（test / mkdir / mv / 单文件 cp）由 spawnSync 同步执行
+
+*上线前必须完成下面所有前置，缺任何一项接口都会失败或卡死。*
+
+#### 一、架构概览
+
+```text
+POST /repos/:id/build/:type
+  ↓
+build.service.ts
+  ├─ execCommandSync  → spawnSync 执行短命令（test / mkdir / mv / cp 单文件）
+  └─ execCommandBg    → 写脚本到 .build_tmp/queue/，等 worker 执行
+         ↓
+      build-worker.service（systemd 常驻）
+         ├─ 每 5s 扫描 queue/
+         ├─ mv 脚本到 running/
+         └─ bash running/xxx.sh（完全脱离 PM2 cgroup）
+                ↓
+             脚本执行 npm install / npm run build / cp -r
+                ↓
+             写 log 文件 + exit 文件
+         ↓
+  build.service.ts 每 2s 轮询 log / exit，回填 task.logs
+         ↓
+  返回 { status, logs, error } 给前端（HTTP 阻塞到完成）
+```
+
+#### 二、固定路径常量
+build.service.ts 顶部定义了以下常量，必须与服务器实际目录一致：
+```ts
+const BLOG_MONOREPO_PATH = '/www/wwwroot/project/blog-monorepo';
+const NEST_API_PATH     = '/www/wwwroot/nestApi';
+const ADMIN_WEB_TARGET  = '/www/wwwroot/yangruirui/manage';
+const WEBSITE_TARGET    = '/www/wwwroot/yangruirui/home';
+
+const BUILD_TMP  = '/www/wwwroot/project/blog-monorepo/.build_tmp';
+const QUEUE_DIR  = `${BUILD_TMP}/queue`;
+const TRASH_DIR  = `${BUILD_TMP}/trash`;
+```
+如果服务器上路径不同，必须同步修改这些常量。
+
+#### 三、目录结构与权限
+```text
+/www/wwwroot/project/blog-monorepo/          # 主仓库
+  ├── packages/
+  │   ├── node-server/                       # 后端（产物输出到 dist/src/）
+  │   ├── admin-web/                         # PC 管理端（产物输出到 manage/）
+  │   ├── website/                           # 官网（产物输出到 home/）
+  │   └── shared/                            # 共享包（必须先构建）
+  └── .build_tmp/                            # 队列与临时文件（worker 自动创建）
+      ├── queue/                             # 待执行脚本
+      ├── running/                           # 执行中的脚本
+      ├── trash/                             # 清空目录时的回收站
+      ├── worker.log                         # worker 启动/调度日志
+      └── *.log / *.exit                     # 每个任务的输出与退出码
+
+/www/wwwroot/nestApi/                        # 后端部署目标
+  ├── src/                                   # dist/src/ 会复制到这里
+  ├── package.json
+  └── ecosystem.config.js
+
+/www/wwwroot/yangruirui/manage/              # admin-web 部署目标
+/www/wwwroot/yangruirui/home/                # website 部署目标
+```
+
+权限检查：
+
+```bash
+ls -ld /www/wwwroot/project/blog-monorepo \
+       /www/wwwroot/nestApi \
+       /www/wwwroot/yangruirui/manage \
+       /www/wwwroot/yangruirui/home
+# 期望 owner 是 root，权限至少 755
+
+chown -R root:root /www/wwwroot/project/blog-monorepo /www/wwwroot/nestApi
+chown -R root:root /www/wwwroot/yangruirui
+```
+
+#### 四、安装 build-worker（必须）
+NestJS 进程通过 spawn 启动的子命令会被 PM2 的 cgroup 清理机制杀掉，长任务无法在 PM2 进程内稳定执行。所以长命令都写到 `queue/`，由 systemd worker 独立执行。
+
+##### 1. 创建 worker 脚本
+```bash
+sudo tee /usr/local/bin/build-worker.sh > /dev/null << 'EOF'
+#!/bin/bash
+export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+export HOME=/root
+export LANG=en_US.UTF-8
+
+BASE=/www/wwwroot/project/blog-monorepo/.build_tmp
+QUEUE_DIR=$BASE/queue
+RUNNING_DIR=$BASE/running
+LOG=$BASE/worker.log
+
+mkdir -p "$QUEUE_DIR" "$RUNNING_DIR"
+echo "[worker] started at $(date)" >> "$LOG"
+
+while true; do
+  for script in "$QUEUE_DIR"/*.sh; do
+    [ -f "$script" ] || continue
+    name=$(basename "$script" .sh)
+    running="$RUNNING_DIR/$name.sh"
+    mv "$script" "$running" 2>/dev/null || continue
+    echo "[worker] launching $name at $(date)" >> "$LOG"
+    bash "$running" &
+  done
+  find "$RUNNING_DIR" -name "*.sh" -mmin +30 -exec rm -f {} \; 2>/dev/null
+  sleep 5
+done
+EOF
+sudo chmod 755 /usr/local/bin/build-worker.sh
+```
+##### 2. 创建 systemd 服务
+```bash
+sudo tee /etc/systemd/system/build-worker.service > /dev/null << 'EOF'
+[Unit]
+Description=Build Queue Worker
+After=network.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/build-worker.sh
+Restart=always
+RestartSec=3
+User=root
+StandardOutput=append:/www/wwwroot/project/blog-monorepo/.build_tmp/service.log
+StandardError=append:/www/wwwroot/project/blog-monorepo/.build_tmp/service.err.log
+
+[Install]
+WantedBy=multi-user.target
+EOF
+
+sudo systemctl daemon-reload
+sudo systemctl enable --now build-worker.service
+sudo systemctl status build-worker.service --no-pager
+```
+3. 验证
+```bash
+systemctl is-active build-worker.service
+# 期望：active
+
+tail -5 /www/wwwroot/project/blog-monorepo/.build_tmp/worker.log
+# 期望：[worker] started at ...
+```
+
+### 打包移动端uniapp的问题 （HBuilderX CLI）
+HBuilderX CLI 运行需要 Node.js 环境
+
+##### 下载 CLI
+```bash
+# 进入网站根目录（或其他你喜欢的目录）
+cd /www/wwwroot/
+# 创建并进入工具目录
+mkdir hx-cli && cd hx-cli
+# 下载正式版 CLI（示例链接，建议使用官方最新版）
+wget -c https://download1.dcloud.net.cn/download/HBuilderX.5.34.2026102909.linux_x64.full.tar.gz
+```
+
+##### 解压
+```bash
+tar -zxvf HBuilderX.*.linux_x64.full.tar.gz
+```
+
+#### 安装运行依赖（关键步骤）
+`./cli open` 命令需要一个图形化环境才能运行，即使是在 CLI 模式下。
+在纯净的服务器上，通常会因为缺少库文件而报错 `-1 :open: 操作超时`
+在宝塔终端执行以下命令安装必需的依赖库：
+```bash
+# 对于 CentOS / Alibaba Cloud Linux 等系统
+yum install -y mesa-libGL harfbuzz
+
+# 对于 Ubuntu / Debian 等系统
+apt-get update && apt-get install -y mesa-libGL harfbuzz
+
+# OpenCloudOS 9
+dnf install -y mesa-libGL harfbuzz
+```
+安装完成后，再次尝试启动 CLI。
+
+##### 手动离线安装 compile-typescript 插件
+1. 下载插件压缩包
+在浏览器中访问官方插件市场页面：[https://ext.dcloud.net.cn/plugin?name=compile-typescript](https://ext.dcloud.net.cn/plugin?name=compile-typescript)，找到并点击 “下载插件ZIP”，将压缩包保存到本地。
+
+2. 上传并解压到指定目录
+使用宝塔面板的文件管理功能，将下载的 ZIP 包上传到服务器的 HBuilderX 安装目录下的 plugins 文件夹中。
+- 你的插件目录路径是：`/www/wwwroot/hx-cli/HBuilderX/plugins/`
+- 重要：解压后，确保文件夹的名称就是 `compile-typescript`，不能带有任何版本号或后缀（例如 `compile-typescript-0.0.3` 是错误的）。
+
+3. 安装插件依赖（关键）
+compile-typescript 插件本身可能依赖 node_modules。解压完成后，进入该插件目录并安装依赖。
+```bash
+# 进入插件目录
+cd /www/wwwroot/hx-cli/HBuilderX/plugins/compile-typescript
+
+# 使用 HBuilderX 自带的 npm 安装依赖（推荐）
+../npm/npm install
+
+# 如果上述命令无效，可以尝试使用系统 npm
+# npm install
+```
+
+4. 重启 CLI 服务
+依赖安装完成后，需要重启 HBuilderX CLI 服务使插件生效。
+```bash
+# 先退出当前服务
+./cli app quit
+
+# 再重新启动
+./cli open
+```
+
+#### 启动与打包
+1. 启动 CLI 服务：
+```bash
+cd /www/wwwroot/hx-cli/HBuilderX
+./cli open
+```
+使用 `ps -ef | grep HBuilderX` 确认进程已启动。
+
+2. 登录账号（打包 H5 非必须，但建议登录以避免限制）：
+```
+./cli user login --username <你的DCloud账号> --password <你的密码>
+```
+
+3. 导入项目
+```
+./cli project open --path /www/wwwroot/project/blog-monorepo/packages/admin-mobile
+``` 
+建议使用绝对路径，可以减少路径错误
+
+4. 执行 H5 打包
+```
+./cli publish --platform h5 --project /www/wwwroot/project/blog-monorepo/packages/admin-mobile
+```
+如果 cli 不在环境变量中，可以使用绝对路径：`/www/wwwroot/hx-cli/HBuilderX/cli publish h5 --project /www/wwwroot/project/blog-monorepo/packages/admin-mobile`。
+打包产物默认位于项目目录下的 unpackage/dist/build/h5 中。
 
 ### 部署注意的问题
 

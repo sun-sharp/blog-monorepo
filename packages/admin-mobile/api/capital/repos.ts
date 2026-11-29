@@ -66,7 +66,7 @@ export function commitPush(repoId: string, data: { message: string }): Promise<a
   return capitalRequest({
     url: `${basic}/${repoId}/commit-push`,
     method: 'POST',
-    data, // 不传 files，后端默认 '.'
+    data,
   });
 }
 
@@ -102,6 +102,15 @@ export function checkout(repoId: string, data: { branch: string }): Promise<any>
     url: `${basic}/${repoId}/checkout`,
     method: 'POST',
     data,
+  });
+}
+
+// ---------- 拉取远端 ----------
+export function pull(repoId: string): Promise<any> {
+  return capitalRequest({
+    url: `${basic}/${repoId}/pull`,
+    method: 'POST',
+    timeout: 60 * 1000,
   });
 }
 

@@ -1,7 +1,7 @@
 <template>
   <u-config-provider :dark-mode="mode">
     <view class="run-log-page" :class="{ dark: isDark }">
-      <scroll-view scroll-y class="run-log-scroll" :refresher-enabled="true" :refresher-triggered="refreshing" @refresherrefresh="onRefresh">
+      <scroll-view scroll-y class="run-log-scroll" :refresher-triggered="refreshing" @refresherrefresh="onRefresh">
         <!-- 进程列表 -->
         <view class="run-log-process card" :class="{ dark: isDark }">
           <view class="run-log-header">
