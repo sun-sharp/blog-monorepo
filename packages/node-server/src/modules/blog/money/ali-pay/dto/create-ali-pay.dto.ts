@@ -1,107 +1,126 @@
-import { ApiProperty } from '@nestjs/swagger';
-import { Type } from 'class-transformer';
-import { IsArray, IsNotEmpty, ValidateNested } from 'class-validator';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { Transform, Type } from 'class-transformer';
+import { ArrayMinSize, IsArray, IsIn, IsNotEmpty, IsOptional, IsString, Matches, MaxLength, ValidateNested } from 'class-validator';
+import { IsDateFormat } from 'src/common/validator/is-date-format.validator';
+import { emptyToUndefined } from 'src/common/validator/trans-form';
 
-/**
- * @description: 单个创建微信账单验证
- */
+// ============ 枚举定义 ============
+export const INCOME_OR_PAY = ['收入', '支出', '不计收支'] as const;
+export const INFLOW_OR_OUTFLOW = [1, 2] as const; // 1 流入 / 2 流出
+export const BILL_TYPE = [1, 2, 3] as const; // 按你的业务调整
+export const BILL_METHOD = [1, 2, 3] as const; // 按你的业务调整
+
+/** 金额：仅接受数字字符串（最多两位小数），避免浮点精度问题 */
+const MONEY_REGEX = /^\d+(\.\d{1,2})?$/;
+
 export class CreateAliPayDto {
-  @ApiProperty({
-    description: '交易时间',
-  })
+  @ApiProperty({ description: '交易时间', example: '2026-11-30 10:00:00' })
+  @IsString({ message: '交易时间必须是字符串' })
   @IsNotEmpty({ message: '交易时间不能为空！' })
+  @IsDateFormat()
   tradeTime: string;
 
-  @ApiProperty({
-    description: '交易类型',
-  })
-  tradeType: string;
+  @ApiPropertyOptional({ description: '交易类型' })
+  @IsOptional()
+  @IsString({ message: '交易类型必须是字符串' })
+  @MaxLength(50)
+  @Transform(emptyToUndefined)
+  tradeType?: string;
 
-  @ApiProperty({
-    description: '交易对方',
-  })
-  tradeOtherPerson: string;
+  @ApiPropertyOptional({ description: '交易对方' })
+  @IsOptional()
+  @IsString({ message: '交易对方必须是字符串' })
+  @MaxLength(100)
+  @Transform(emptyToUndefined)
+  tradeOtherPerson?: string;
 
-  @ApiProperty({
-    description: '交易对方备注',
-  })
-  tradeOtherPersonRemarks: string;
+  @ApiPropertyOptional({ description: '交易对方备注' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  @Transform(emptyToUndefined)
+  tradeOtherPersonRemarks?: string;
 
-  @ApiProperty({
-    description: '商品说明',
-  })
-  productDescription: string;
+  @ApiPropertyOptional({ description: '商品说明' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  @Transform(emptyToUndefined)
+  productDescription?: string;
 
-  @ApiProperty({
-    description: '商品',
-  })
-  goods: string;
+  @ApiPropertyOptional({ description: '商品' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  @Transform(emptyToUndefined)
+  goods?: string;
 
-  @ApiProperty({
-    description: '收/支',
-  })
+  @ApiProperty({ description: '收/支', enum: INCOME_OR_PAY })
+  @IsIn(INCOME_OR_PAY, { message: '收/支值不合法' })
   incomeOrPay: string;
 
-  @ApiProperty({
-    description: '金额(元)',
-  })
+  @ApiProperty({ description: '金额（元，字符串）', example: '100.50' })
+  @IsString({ message: '金额必须是字符串' })
   @IsNotEmpty({ message: '金额(元)不能为空！' })
-  moneyAmount: number;
+  @Matches(MONEY_REGEX, { message: '金额格式必须是数字，最多两位小数' })
+  moneyAmount: string;
 
-  @ApiProperty({
-    description: '支付方式',
-  })
-  paymentMethod: string;
+  @ApiPropertyOptional({ description: '支付方式' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  @Transform(emptyToUndefined)
+  paymentMethod?: string;
 
-  @ApiProperty({
-    description: '当前状态',
-  })
-  currentStatus: string;
+  @ApiPropertyOptional({ description: '当前状态' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(50)
+  @Transform(emptyToUndefined)
+  currentStatus?: string;
 
-  @ApiProperty({
-    description: '备注',
-  })
-  remarks: string;
+  @ApiPropertyOptional({ description: '备注' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  @Transform(emptyToUndefined)
+  remarks?: string;
 
-  @ApiProperty({
-    description: '流入/流出',
-  })
-  @IsNotEmpty({ message: '流入/流出不能为空！' })
+  @ApiProperty({ description: '流入/流出', enum: INFLOW_OR_OUTFLOW })
+  @Type(() => Number)
+  @IsIn(INFLOW_OR_OUTFLOW as unknown as number[], { message: '流入/流出值不合法' })
   inflowOrOutflow: number;
 
-  @ApiProperty({
-    description: '账单说明',
-  })
-  explain: string;
+  @ApiPropertyOptional({ description: '账单说明' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  @Transform(emptyToUndefined)
+  explain?: string;
 
-  @ApiProperty({
-    description: '使用地点',
-  })
-  place: string;
+  @ApiPropertyOptional({ description: '使用地点' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  @Transform(emptyToUndefined)
+  place?: string;
 
-  @ApiProperty({
-    description: '账单类型',
-  })
-  @IsNotEmpty({ message: '账单类型不能为空！' })
-  readonly billType: number;
+  @ApiProperty({ description: '账单类型', enum: BILL_TYPE })
+  @Type(() => Number)
+  @IsIn(BILL_TYPE as unknown as number[], { message: '账单类型不合法' })
+  billType: number;
 
-  @ApiProperty({
-    description: '账单方式',
-  })
-  @IsNotEmpty({ message: '账单方式不能为空！' })
-  readonly billMethod: number;
+  @ApiProperty({ description: '账单方式', enum: BILL_METHOD })
+  @Type(() => Number)
+  @IsIn(BILL_METHOD as unknown as number[], { message: '账单方式不合法' })
+  billMethod: number;
 }
 
-/**
- * @description: 批量创建微信账单验证
- */
 export class CreateAliPayBatchDto {
-  @ApiProperty({
-    description: '批量导入',
-  })
-  @IsNotEmpty({ message: '批量导入数据不能为空！' })
+  @ApiProperty({ description: '批量导入', type: [CreateAliPayDto] })
   @IsArray({ message: '批量导入的数据必须是数组格式！' })
-  @ValidateNested({ each: true, message: '批量导入数据出错！' })
+  @ArrayMinSize(1, { message: '至少导入 1 条数据' })
+  @ValidateNested({ each: true })
   @Type(() => CreateAliPayDto)
-  readonly batches: CreateAliPayDto[];
+  batches: CreateAliPayDto[];
 }

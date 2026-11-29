@@ -1,63 +1,77 @@
-import { ApiProperty } from '@nestjs/swagger';
-import { IsNotEmpty, IsOptional, IsString } from 'class-validator';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { Transform, Type } from 'class-transformer';
+import { IsIn, IsMongoId, IsNotEmpty, IsOptional, IsString, Matches, MaxLength } from 'class-validator';
+import { IsDateFormat } from 'src/common/validator/is-date-format.validator';
+import { emptyToUndefined } from 'src/common/validator/trans-form';
 
-/**
- * @description: 修改银行卡片验证
- */
+// 与 CreateBankCardDto / CreateBankDto / PageBankCardDto / UploadBankDto 共用
+const BANK_TYPES = [1, 2, 3, 4, 5] as const;
+const VOUCHER_TYPES = [1, 2, 3] as const;
+const CARD_STATUS = [1, 2] as const;
+
+const CARD_NO_REGEX = /^\d{13,19}$/;
+
 export class UpdateBankCardDto {
-  @ApiProperty({
-    description: '银行卡片id',
-  })
-  @IsString({ message: '银行卡片id必须是字符串' })
+  @ApiProperty({ description: '银行卡片id' })
+  @IsMongoId({ message: '银行卡片id格式不正确' })
   @IsNotEmpty({ message: '银行卡片id不能为空' })
   readonly bankCardId: string;
 
-  @ApiProperty({
-    description: '银行类型',
-    required: false,
+  @ApiPropertyOptional({
+    description: '银行类型(1-工商 2-农业 3-建设 4-民生 5-招商)',
+    enum: BANK_TYPES,
   })
   @IsOptional()
-  bankType: number;
+  @Type(() => Number)
+  @IsIn(BANK_TYPES as unknown as number[], { message: '银行类型不合法' })
+  bankType?: number;
 
-  @ApiProperty({
+  @ApiPropertyOptional({
     description: '凭证类型(1存折/2储蓄卡/3信用卡)',
-    required: false,
+    enum: VOUCHER_TYPES,
   })
   @IsOptional()
-  voucherType: number;
+  @Type(() => Number)
+  @IsIn(VOUCHER_TYPES as unknown as number[], { message: '凭证类型不合法' })
+  voucherType?: number;
 
-  @ApiProperty({
+  @ApiPropertyOptional({
     description: '状态：1=在用, 2=已报废',
-    required: false,
+    enum: CARD_STATUS,
   })
   @IsOptional()
-  status: number;
+  @Type(() => Number)
+  @IsIn(CARD_STATUS as unknown as number[], { message: '状态不合法' })
+  status?: number;
 
-  @ApiProperty({
-    description: '说明/备注',
-    required: false,
-  })
+  @ApiPropertyOptional({ description: '说明/备注' })
   @IsOptional()
-  cardRemark: string;
+  @IsString({ message: '备注必须是字符串' })
+  @MaxLength(500, { message: '备注最多 500 字' })
+  @Transform(emptyToUndefined)
+  cardRemark?: string;
 
-  @ApiProperty({
-    description: '换卡后的新卡号',
-    required: false,
-  })
+  @ApiPropertyOptional({ description: '换卡后的新卡号' })
   @IsOptional()
-  replaceCardNo: string;
+  @IsString({ message: '新卡号必须是字符串' })
+  @Matches(CARD_NO_REGEX, { message: '新卡号必须是 13-19 位数字' })
+  @Transform(emptyToUndefined)
+  replaceCardNo?: string;
 
-  @ApiProperty({
-    description: '本卡由旧卡替换而来',
-    required: false,
-  })
+  @ApiPropertyOptional({ description: '本卡由旧卡替换而来' })
   @IsOptional()
-  oldCardNo: string;
+  @IsString({ message: '旧卡号必须是字符串' })
+  @Matches(CARD_NO_REGEX, { message: '旧卡号必须是 13-19 位数字' })
+  @Transform(emptyToUndefined)
+  oldCardNo?: string;
 
-  @ApiProperty({
+  @ApiPropertyOptional({
     description: '换卡/报废时间',
-    required: false,
+    example: '2026-11-30 10:00:00',
   })
   @IsOptional()
-  replaceTime: string;
+  @IsString({ message: '换卡时间必须是字符串' })
+  @IsDateFormat()
+  @Transform(emptyToUndefined)
+  replaceTime?: string;
 }

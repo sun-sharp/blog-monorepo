@@ -4,7 +4,7 @@ import { Model } from 'mongoose';
 import { ApiCode } from 'src/common/enums/api-code.enum';
 import { Menu } from 'src/schemas/capital/menu.schema';
 import { CreateMenuDto } from './dto/create-menu.dto';
-import { menuFindAllDto } from './dto/menu-find-all-dto';
+import { MenuFindAllDto } from './dto/menu-find-all-dto';
 import { UpdateMenuDto } from './dto/update-menu.dto';
 import { ApiMenuItem } from '/#/api/capital/menu';
 import { IResponse } from '/#/common/common';
@@ -49,10 +49,10 @@ export class MenuService {
 
   /**
    * @description: 查询全部系统菜单
-   * @param {menuFindAllDto} query
+   * @param {MenuFindAllDto} query
    * @return {Promise<IResponse>}
    */
-  public findAll(query?: menuFindAllDto): Promise<IResponse> {
+  public findAll(query?: MenuFindAllDto): Promise<IResponse> {
     return (
       Promise.resolve(query)
         // 查询
@@ -96,10 +96,10 @@ export class MenuService {
 
   /**
    * @description: 查询全部h5系统菜单
-   * @param {menuFindAllDto} query
+   * @param {MenuFindAllDto} query
    * @return {Promise<IResponse>}
    */
-  public findH5All(query?: menuFindAllDto): Promise<IResponse> {
+  public findH5All(query?: MenuFindAllDto): Promise<IResponse> {
     return (
       Promise.resolve(query)
         // 查询

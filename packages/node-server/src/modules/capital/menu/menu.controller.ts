@@ -3,7 +3,7 @@ import { MenuService } from './menu.service';
 import { CreateMenuDto } from './dto/create-menu.dto';
 import { UpdateMenuDto } from './dto/update-menu.dto';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { menuFindAllDto } from './dto/menu-find-all-dto';
+import { MenuFindAllDto } from './dto/menu-find-all-dto';
 import { JwtAuthGuard } from 'src/jwt/jwt-auth.guard';
 
 @Controller('menu')
@@ -21,7 +21,7 @@ export class MenuController {
 
   @Get('find_term')
   @ApiOperation({ summary: '条件查询获取管理系统全部菜单列表' })
-  findAll(@Query() query: menuFindAllDto) {
+  findAll(@Query() query: MenuFindAllDto) {
     return this.menuService.findAll(query);
   }
 
