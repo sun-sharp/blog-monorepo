@@ -1,11 +1,11 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsNotEmpty, IsString } from 'class-validator';
+import { IsMongoId, IsNotEmpty } from 'class-validator';
 
 export class IdWaitForDoDto {
   @ApiProperty({
     description: '待办id',
   })
-  @IsString({ message: '待办id必须是字符串' })
+  @IsMongoId({ message: '待办id格式不正确' })
   @IsNotEmpty({ message: '待办id不能为空' })
   readonly waitForDoId: string;
 }

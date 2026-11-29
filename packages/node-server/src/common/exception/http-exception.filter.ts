@@ -1,40 +1,28 @@
-import { ArgumentsHost, Catch, ExceptionFilter, HttpException, HttpStatus } from '@nestjs/common';
-import { checkCode, checkHttpLog, checkMessage } from './check-http';
-import { MongoServerError } from 'mongodb';
+import { ArgumentsHost, Catch, ExceptionFilter, HttpException } from '@nestjs/common';
+import { sendError } from './send-error';
 
-@Catch(MongoServerError)
+@Catch(HttpException)
 export class HttpExceptionFilter implements ExceptionFilter {
-  catch(exception: MongoServerError, host: ArgumentsHost) {
-    const ctx = host.switchToHttp();
-    const response = ctx.getResponse();
-    const request = ctx.getRequest();
+  catch(exception: HttpException, host: ArgumentsHost): void {
+    const status = exception.getStatus();
+    const res = exception.getResponse();
 
-    if (exception.code === 11000) {
-      // 提取重复字段
-      const fields = Object.keys(exception.keyPattern).join(', ');
-      return response.status(409).json({
-        code: 409,
-        message: `唯一约束冲突: ${fields} 组合已存在，重复为 ${JSON.stringify(exception.keyValue)}`,
-      });
+    // HttpException.getResponse() 可能是字符串，也可能是对象
+    // ValidationPipe 抛出的 BadRequestException 里 message 是 string[]
+    let rawMessage: string;
+    if (typeof res === 'string') {
+      rawMessage = res;
+    } else {
+      const msg = (res as any)?.message;
+      if (Array.isArray(msg)) {
+        rawMessage = msg.join('，');
+      } else if (typeof msg === 'string') {
+        rawMessage = msg;
+      } else {
+        rawMessage = exception.message;
+      }
     }
-    const status = exception instanceof HttpException ? exception.getStatus() : HttpStatus.INTERNAL_SERVER_ERROR;
-    const excRes: any = exception instanceof HttpException && exception.getResponse();
 
-    let excResMessage = '';
-    if (excRes.message instanceof Array) {
-      excResMessage = excRes.message.join('，');
-    } else if (typeof excRes.message === 'string') {
-      excResMessage = excRes.message;
-    } else if (typeof excRes === 'string') {
-      excResMessage = excRes;
-    }
-    const message = checkMessage(status, excResMessage);
-    const code = checkCode(status);
-    // @todo 记录日志
-    checkHttpLog(status, request.method, request.url, `${message} ${excResMessage}`);
-    response.status(status).json({
-      code,
-      message,
-    });
+    return sendError(host, status, rawMessage);
   }
 }

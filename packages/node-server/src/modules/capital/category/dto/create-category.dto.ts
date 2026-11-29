@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsNotEmpty } from 'class-validator';
+import { IsNotEmpty, IsNumber, IsString } from 'class-validator';
 
 export class CreateCategoryDto {
   @ApiProperty({
@@ -13,12 +13,14 @@ export class CreateCategoryDto {
     description: '全局类型标识',
     example: 1,
   })
+  @IsNumber({}, { message: '全局类型标识必须是数字' })
   value: number;
 
   @ApiProperty({
     description: '全局类型标识（字符串类型）',
     example: 'text',
   })
+  @IsString({ message: '全局类型标识（字符串类型）必须是字符串' })
   valueStr: string;
 
   @ApiProperty({

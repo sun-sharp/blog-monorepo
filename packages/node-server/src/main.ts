@@ -1,4 +1,4 @@
-import { ValidationPipe } from '@nestjs/common';
+import { BadRequestException, ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AppModule } from './app.module';
@@ -13,6 +13,8 @@ import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 
 import * as bodyParser from 'body-parser';
 import { ResponseInterceptor } from './common/exception/response.interceptor';
+import { MongoExceptionFilter } from './common/exception/mongo-exception.filter';
+import { AllExceptionsFilter } from './common/exception/all-exceptions.filter';
 
 const customConfig = useCustomConfig();
 
@@ -79,15 +81,28 @@ const desc = `我的测试博客API \n\n swagger的JSON文件：/${fileAccessPat
     })
     // 设置异常
     .then((app) => {
-      app.useGlobalFilters(new HttpExceptionFilter());
+      // 注意顺序：越专门的越靠后，@Catch() 兜底放最前，顺序是反的
+      // 记住一条铁律：@Catch() 无参的兜底 filter，永远放在 useGlobalFilters(...) 的第一个参数位置。
+      app.useGlobalFilters(
+        new AllExceptionsFilter(), // ← 挪到最前（执行时最后考虑）
+        new HttpExceptionFilter(),
+        new MongoExceptionFilter(),
+      );
       return app;
     })
     // 验证管道
     .then((app) => {
       app.useGlobalPipes(
         new ValidationPipe({
+          // 只保留有 class-validator 装饰器的字段，其他字段一律被剥离
           whitelist: true,
+          // 对保留下来的字段进行类型转换和实例化。
           transform: true,
+          exceptionFactory: (errors) => {
+            const messages = errors.flatMap((e) => Object.values(e.constraints ?? {})).join('，');
+            // ✅ 返回 BadRequestException，它是 HttpException 的子类
+            return new BadRequestException(messages);
+          },
         }),
       );
       return app;

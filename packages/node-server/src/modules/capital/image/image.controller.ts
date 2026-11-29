@@ -1,6 +1,19 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, Post, Req, UploadedFile, UseInterceptors } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  FileTypeValidator,
+  Get,
+  HttpCode,
+  MaxFileSizeValidator,
+  Param,
+  ParseFilePipe,
+  Post,
+  Req,
+  UploadedFile,
+  UseInterceptors,
+} from '@nestjs/common';
 import { ImageService } from './image.service';
-import { UploadImageDto } from './dto/upload-image.dto';
 import { ApiBody, ApiConsumes, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { ApiHttpStatus } from 'src/common/enums/api-code.enum';
@@ -17,13 +30,35 @@ export class ImageController {
   @ApiOperation({ summary: '单图片上传，接收 multipart/form-data 的数据' })
   @ApiConsumes('multipart/form-data')
   @ApiBody({
-    type: UploadImageDto,
+    schema: {
+      type: 'object',
+      required: ['image'],
+      properties: {
+        image: { type: 'string', format: 'binary' },
+      },
+    },
   })
   @UseInterceptors(FileInterceptor('image'))
   @Post('upload')
   @HttpCode(ApiHttpStatus.SUCCESS)
-  uploadImage(@UploadedFile() image: UploadedImage, @Req() req: Request) {
-    return this.imageService.uploadImage(image, req.headers.source);
+  uploadImage(
+    @UploadedFile(
+      new ParseFilePipe({
+        fileIsRequired: true, // 不传文件 → 400
+        validators: [
+          new MaxFileSizeValidator({ maxSize: 5 * 1024 * 1024 }), // 5MB
+          new FileTypeValidator({
+            fileType: /^image\/(jpeg|png|webp|gif)$/,
+            // 如果遇到某些客户端 mime 不准，可改成 magic bytes 校验
+          }),
+        ],
+      }),
+    )
+    image: UploadedImage,
+    @Req() req: Request,
+  ) {
+    const source = Array.isArray(req.headers.source) ? req.headers.source[0] : req.headers.source;
+    return this.imageService.uploadImage(image, source);
   }
 
   @ApiOperation({ summary: '获取图片目录' })

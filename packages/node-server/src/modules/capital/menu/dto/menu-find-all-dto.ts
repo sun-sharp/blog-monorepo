@@ -1,15 +1,18 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiPropertyOptional } from '@nestjs/swagger';
+import { IsOptional, IsString } from 'class-validator';
+import { Transform } from 'class-transformer';
+import { emptyToUndefined } from 'src/common/validator/trans-form';
 
-export class menuFindAllDto {
-  @ApiProperty({
-    description: '菜单的唯一标识',
-    required: false,
-  })
-  readonly name: string;
+export class MenuFindAllDto {
+  @ApiPropertyOptional({ description: '菜单的唯一标识' })
+  @IsOptional()
+  @IsString({ message: '菜单的唯一标识必须是字符串' })
+  @Transform(emptyToUndefined)
+  readonly name?: string;
 
-  @ApiProperty({
-    description: '菜单名称',
-    required: false,
-  })
-  readonly title: string;
+  @ApiPropertyOptional({ description: '菜单名称' })
+  @IsOptional()
+  @IsString({ message: '菜单名称必须是字符串' })
+  @Transform(emptyToUndefined)
+  readonly title?: string;
 }
