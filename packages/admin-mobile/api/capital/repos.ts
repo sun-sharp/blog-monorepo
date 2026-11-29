@@ -134,6 +134,7 @@ export function startBuild(repoId: string, type: string): Promise<any> {
   return capitalRequest({
     url: `${basic}/${repoId}/build/${type}`,
     method: 'POST',
+    timeout: 60 * 60 * 1000,
   });
 }
 
@@ -143,6 +144,7 @@ export function deployBuild(repoId: string, type: string, data: { env: 'dev' | '
     url: `${basic}/${repoId}/build/${type}/deploy`,
     method: 'POST',
     data,
+    timeout: 60 * 60 * 1000,
   });
 }
 

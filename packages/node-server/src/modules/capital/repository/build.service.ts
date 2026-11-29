@@ -1,21 +1,29 @@
 import { HttpException, HttpStatus, Injectable, Logger } from '@nestjs/common';
-import { spawn } from 'child_process';
+import { spawn, spawnSync } from 'child_process';
 import * as fs from 'fs/promises';
+import * as fsSync from 'fs';
 import * as path from 'path';
 import { randomUUID } from 'crypto';
 import { Repository } from 'src/schemas/capital/repository.schema';
 
-// 路径常量（按你服务器实际路径配置，建议后续挪到环境变量）
 const BLOG_MONOREPO_PATH = '/www/wwwroot/project/blog-monorepo';
 const NEST_API_PATH = '/www/wwwroot/nestApi';
 const ADMIN_WEB_TARGET = '/www/wwwroot/yangruirui/manage';
 const WEBSITE_TARGET = '/www/wwwroot/yangruirui/home';
 
-// 各类型命令超时（毫秒）
-const CLEAN_TIMEOUT = 2 * 60 * 1000; // 清空目录 2 分钟
-const BUILD_TIMEOUT = 20 * 60 * 1000; // npm run build 20 分钟
-const COPY_TIMEOUT = 5 * 60 * 1000; // 复制目录 5 分钟
-const DEPLOY_TIMEOUT = 3 * 60 * 1000; // pm2 部署 3 分钟
+const BUILD_TMP = '/www/wwwroot/project/blog-monorepo/.build_tmp';
+const QUEUE_DIR = `${BUILD_TMP}/queue`;
+const TRASH_DIR = `${BUILD_TMP}/trash`;
+
+const QUICK_TIMEOUT = 10 * 1000;
+const CLEAN_TIMEOUT = 60 * 1000;
+const INSTALL_TIMEOUT = 25 * 60 * 1000;
+const BUILD_TIMEOUT = 20 * 60 * 1000;
+const COPY_TIMEOUT = 10 * 60 * 1000;
+const DEPLOY_TIMEOUT = 5 * 60 * 1000;
+
+const TRASH_KEEP_COUNT = 2;
+const SAFE_PATH = '/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin';
 
 type TaskStatus = 'pending' | 'running' | 'success' | 'failed';
 
@@ -38,7 +46,21 @@ export class BuildService {
   private readonly logger = new Logger(BuildService.name);
   private readonly tasks = new Map<string, BuildTask>();
 
-  /** 只允许操作 blog-monorepo 这一个仓库 */
+  private runningTask: BuildTask | null = null;
+  private runningType: string | null = null;
+  private runningPromise: Promise<BuildTask> | null = null;
+
+  constructor() {
+    try {
+      fsSync.mkdirSync(QUEUE_DIR, { recursive: true });
+    } catch {}
+    try {
+      fsSync.mkdirSync(TRASH_DIR, { recursive: true });
+    } catch {}
+  }
+
+  // ============ 公共工具 ============
+
   private ensureBlogRepo(repo: Repository) {
     if (repo.localPath !== BLOG_MONOREPO_PATH) {
       throw new HttpException(`当前仅支持打包 ${BLOG_MONOREPO_PATH}，仓库路径为 ${repo.localPath}`, HttpStatus.FORBIDDEN);
@@ -72,285 +94,485 @@ export class BuildService {
   }
 
   private appendLog(task: BuildTask, text: string) {
+    if (!text) return;
     task.logs.push(text);
-    // 限制日志上限，避免内存爆掉
     if (task.logs.length > 500) {
       task.logs.splice(0, task.logs.length - 500);
     }
   }
 
-  /**
-   * 执行命令，流式写入日志 + 超时保护
-   * 统一使用 shell: true，兼容 rm / cp / npm 等命令在 PM2 环境下的查找
-   */
-  private execCommand(task: BuildTask, command: string, args: string[], cwd: string, stepLabel: string, timeoutMs: number): Promise<void> {
+  private escapeSh(s: string): string {
+    return `'${String(s).replace(/'/g, "'\\''")}'`;
+  }
+
+  // ============ 执行队列协调 ============
+
+  private getSharedPromise(type: string): Promise<BuildTask> | null {
+    if (this.runningPromise && this.runningType === type) {
+      return this.runningPromise;
+    }
+    return null;
+  }
+
+  private async acquireLock(type: string): Promise<void> {
+    while (this.runningPromise) {
+      if (this.runningType === type) return;
+      await this.runningPromise; // 不再 reject
+    }
+  }
+
+  private runAsShared(type: string, task: BuildTask, runner: () => Promise<void>): Promise<BuildTask> {
+    this.runningTask = task;
+    this.runningType = type;
+
+    this.runningPromise = (async () => {
+      task.status = 'running';
+      try {
+        await runner();
+        task.status = 'success';
+        task.finishedAt = Date.now();
+        this.appendLog(task, '🎉 全部完成');
+      } catch (e: any) {
+        task.status = 'failed';
+        task.error = e?.message || String(e);
+        task.finishedAt = Date.now();
+        this.appendLog(task, `✗ 失败: ${task.error}`);
+        // 不 throw，正常返回 task
+      } finally {
+        this.runningTask = null;
+        this.runningType = null;
+        this.runningPromise = null;
+      }
+      return task;
+    })();
+
+    return this.runningPromise;
+  }
+
+  // ============ 短命令同步执行 ============
+
+  private execCommandSync(
+    task: BuildTask,
+    command: string,
+    args: string[],
+    cwd: string,
+    stepLabel: string,
+    timeoutMs: number,
+    allowFail = false,
+  ): { code: number; stdout: string; stderr: string } {
+    const displayCmd = `${command} ${args.join(' ')}`;
+    this.appendLog(task, `$ ${displayCmd}   (cwd: ${cwd})`);
+
+    const result = spawnSync(command, args, {
+      cwd,
+      timeout: timeoutMs,
+      killSignal: 'SIGKILL',
+      encoding: 'utf8',
+      maxBuffer: 20 * 1024 * 1024,
+      env: {
+        ...process.env,
+        PATH: SAFE_PATH,
+        HOME: process.env.HOME || '/root',
+        LANG: 'en_US.UTF-8',
+      },
+    });
+
+    if (result.stdout) this.appendLog(task, result.stdout.trimEnd());
+    if (result.stderr) this.appendLog(task, result.stderr.trimEnd());
+    this.appendLog(task, `[sync] status=${result.status} signal=${result.signal}`);
+
+    if (result.error) {
+      if (allowFail) {
+        return { code: result.status ?? -1, stdout: result.stdout ?? '', stderr: result.stderr ?? '' };
+      }
+      throw new Error(`${stepLabel} 失败: ${result.error.message}`);
+    }
+
+    if (result.status !== 0) {
+      if (allowFail) {
+        return { code: result.status ?? -1, stdout: result.stdout ?? '', stderr: result.stderr ?? '' };
+      }
+      throw new Error(`${stepLabel} 失败 (code=${result.status}): ${(result.stderr || '').slice(-500)}`);
+    }
+
+    this.appendLog(task, `✓ ${stepLabel} 完成`);
+    return { code: 0, stdout: result.stdout ?? '', stderr: result.stderr ?? '' };
+  }
+
+  // ============ 长命令：写队列 + 轮询 ============
+
+  private execCommandBg(task: BuildTask, command: string, args: string[], cwd: string, stepLabel: string, timeoutMs: number): Promise<void> {
     return new Promise((resolve, reject) => {
-      this.appendLog(task, `$ ${command} ${args.join(' ')}   (cwd: ${cwd})`);
+      const id = `${task.id}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+      const scriptFile = path.join(QUEUE_DIR, `${id}.sh`);
+      const logFile = path.join(BUILD_TMP, `${id}.log`);
+      const exitFile = path.join(BUILD_TMP, `${id}.exit`);
 
-      // PM2 环境下 PATH 可能不完整，显式补上常见目录
-      const basePath = process.env.PATH || '';
-      const fullPath = `${basePath}:/usr/local/bin:/usr/bin:/bin`.replace(/^:/, '').replace(/::+/g, ':');
+      this.appendLog(task, `$ ${command} ${args.join(' ')}   (cwd: ${cwd}, queue)`);
 
-      const child = spawn(command, args, {
-        cwd,
-        shell: true,
-        env: {
-          ...process.env,
-          PATH: fullPath,
-        },
-      });
+      const escapedArgs = args.map((a) => this.escapeSh(a)).join(' ');
+      const scriptContent = `#!/bin/bash
+export PATH=${SAFE_PATH}
+export HOME=/root
+export LANG=en_US.UTF-8
+echo "[inner] start $(date)" > ${this.escapeSh(logFile)}
+cd ${this.escapeSh(cwd)} || { echo "[inner] cd failed" >> ${this.escapeSh(logFile)}; echo 1 > ${this.escapeSh(exitFile)}; exit 1; }
+echo "[inner] cwd: $(pwd)" >> ${this.escapeSh(logFile)}
+${command} ${escapedArgs} >> ${this.escapeSh(logFile)} 2>&1
+R=$?
+echo "[inner] done, code=$R" >> ${this.escapeSh(logFile)}
+echo $R > ${this.escapeSh(exitFile)}
+`;
 
-      let finished = false;
-      const timer = setTimeout(() => {
-        if (finished) return;
-        finished = true;
+      try {
+        fsSync.mkdirSync(QUEUE_DIR, { recursive: true });
+        fsSync.writeFileSync(scriptFile, scriptContent, { mode: 0o755 });
+      } catch (e: any) {
+        reject(new Error(`写队列脚本失败: ${e.message}`));
+        return;
+      }
+
+      this.appendLog(task, `[queue] 已入队 ${path.basename(scriptFile)}，worker 5 秒内执行`);
+
+      let lastSize = 0;
+      let settled = false;
+      const startTime = Date.now();
+
+      const readNewLog = () => {
         try {
-          child.kill('SIGKILL');
+          const stat = fsSync.statSync(logFile);
+          if (stat.size > lastSize) {
+            const fd = fsSync.openSync(logFile, 'r');
+            const buf = Buffer.alloc(stat.size - lastSize);
+            fsSync.readSync(fd, buf, 0, buf.length, lastSize);
+            fsSync.closeSync(fd);
+            lastSize = stat.size;
+            const text = buf.toString('utf8').trimEnd();
+            if (text) this.appendLog(task, text);
+          }
         } catch {}
-        reject(new Error(`${stepLabel} 超时（${Math.round(timeoutMs / 1000)}s），已强制终止`));
-      }, timeoutMs);
+      };
 
-      child.stdout?.on('data', (d) => this.appendLog(task, d.toString()));
-      child.stderr?.on('data', (d) => this.appendLog(task, d.toString()));
+      const tick = () => {
+        if (settled) return;
+        readNewLog();
 
-      child.on('error', (err) => {
-        if (finished) return;
-        finished = true;
-        clearTimeout(timer);
-        reject(new Error(`启动命令失败: ${err.message}`));
-      });
+        try {
+          const exitContent = fsSync.readFileSync(exitFile, 'utf8').trim();
+          if (exitContent) {
+            settled = true;
+            readNewLog();
+            const code = parseInt(exitContent, 10);
+            this.appendLog(task, `[exit] code=${code}`);
 
-      child.on('close', (code) => {
-        if (finished) return;
-        finished = true;
-        clearTimeout(timer);
-        if (code === 0) {
-          this.appendLog(task, `✓ ${stepLabel} 完成`);
-          resolve();
-        } else if (code === 127) {
-          reject(new Error(`${stepLabel}: 命令未找到 (${command})`));
-        } else if (code === null) {
-          reject(new Error(`${stepLabel} 被强制终止（可能超时或进程被杀）`));
-        } else {
-          reject(new Error(`${stepLabel} 失败，退出码 ${code}`));
+            try {
+              fsSync.unlinkSync(logFile);
+            } catch {}
+            try {
+              fsSync.unlinkSync(exitFile);
+            } catch {}
+
+            if (code === 0) {
+              this.appendLog(task, `✓ ${stepLabel} 完成`);
+              resolve();
+            } else {
+              reject(new Error(`${stepLabel} 失败 (code=${code})`));
+            }
+            return;
+          }
+        } catch {}
+
+        if (Date.now() - startTime > timeoutMs) {
+          settled = true;
+          reject(new Error(`${stepLabel} 超时（${Math.round(timeoutMs / 1000)}s）`));
+          return;
         }
-      });
+
+        setTimeout(tick, 2000);
+      };
+
+      setTimeout(tick, 2000);
     });
   }
 
-  /** 用 rm -rf 清空目录并重建 */
-  private async cleanDir(task: BuildTask, target: string) {
+  // ============ 文件操作 ============
+
+  private pathExists(task: BuildTask, p: string): boolean {
+    const r = this.execCommandSync(task, 'test', ['-e', p], '/', `检查 ${p}`, QUICK_TIMEOUT, true);
+    return r.code === 0;
+  }
+
+  private isDirectory(task: BuildTask, p: string): boolean {
+    const r = this.execCommandSync(task, 'test', ['-d', p], '/', `检查 ${p} 是否目录`, QUICK_TIMEOUT, true);
+    return r.code === 0;
+  }
+
+  private ensureDir(task: BuildTask, p: string) {
+    this.execCommandSync(task, 'mkdir', ['-p', p], '/', `创建 ${p}`, QUICK_TIMEOUT);
+  }
+
+  private removeDirSafely(task: BuildTask, target: string) {
+    this.appendLog(task, `[removeDirSafely] 进入，target=${target}`);
+    this.ensureDir(task, TRASH_DIR);
+
+    if (!this.pathExists(task, target)) {
+      this.appendLog(task, `- ${target} 不存在，跳过`);
+      return;
+    }
+
+    const ts = Date.now();
+    const rand = Math.random().toString(36).slice(2, 6);
+    const trashPath = path.join(TRASH_DIR, `${path.basename(target)}_${ts}_${rand}`);
+
+    this.appendLog(task, `移走 ${target} -> ${trashPath}`);
+    this.execCommandSync(task, 'mv', [target, trashPath], path.dirname(target), `移走 ${path.basename(target)}`, CLEAN_TIMEOUT);
+    this.appendLog(task, `✓ 已移走 ${path.basename(target)}`);
+
+    this.backgroundCleanup(trashPath);
+    this.cleanOldTrash();
+  }
+
+  private backgroundCleanup(p: string) {
+    try {
+      const child = spawn('rm', ['-rf', p], { detached: true, stdio: 'ignore', env: { ...process.env, PATH: SAFE_PATH } });
+      child.unref();
+    } catch (e: any) {
+      this.logger.warn(`后台清理启动失败: ${p} - ${e.message}`);
+    }
+  }
+
+  private cleanOldTrash() {
+    fs.readdir(TRASH_DIR)
+      .then((entries) => {
+        const withTs = entries
+          .map((name) => {
+            const tsPart = name.split('_').find((p) => /^\d{13}$/.test(p));
+            const ts = tsPart ? parseInt(tsPart, 10) : 0;
+            return { name, ts };
+          })
+          .filter((x) => x.ts > 0)
+          .sort((a, b) => b.ts - a.ts);
+
+        for (const item of withTs.slice(TRASH_KEEP_COUNT)) {
+          this.backgroundCleanup(path.join(TRASH_DIR, item.name));
+        }
+      })
+      .catch(() => {});
+  }
+
+  private cleanDir(task: BuildTask, target: string) {
     this.appendLog(task, `清理目录: ${target}`);
-    await this.execCommand(task, 'rm', ['-rf', target], path.dirname(target), `清理 ${target}`, CLEAN_TIMEOUT);
-    await fs.mkdir(target, { recursive: true });
+    this.removeDirSafely(task, target);
+    this.ensureDir(task, target);
     this.appendLog(task, `✓ 已清空 ${target}`);
   }
 
-  /** 用 cp -r 复制目录/文件到目标 */
   private async copyItem(task: BuildTask, src: string, dest: string) {
-    const stat = await fs.stat(src).catch(() => null);
-    if (!stat) {
+    if (!this.pathExists(task, src)) {
       throw new Error(`源不存在: ${src}`);
     }
+    const isDir = this.isDirectory(task, src);
+
     this.appendLog(task, `复制 ${src} -> ${dest}`);
-    if (stat.isDirectory()) {
-      await fs.mkdir(dest, { recursive: true });
-      // cp -r src/. dest 表示复制 src 下的所有内容到 dest
-      await this.execCommand(task, 'cp', ['-r', `${src}/.`, dest], path.dirname(src), `复制 ${path.basename(src)}`, COPY_TIMEOUT);
+    if (isDir) {
+      this.ensureDir(task, dest);
+      await this.execCommandBg(task, 'cp', ['-r', `${src}/.`, dest], path.dirname(src), `复制 ${path.basename(src)}`, COPY_TIMEOUT);
     } else {
-      await fs.mkdir(path.dirname(dest), { recursive: true });
-      await fs.copyFile(src, dest);
+      this.ensureDir(task, path.dirname(dest));
+      this.execCommandSync(task, 'cp', [src, dest], '/', `复制 ${path.basename(src)}`, QUICK_TIMEOUT);
     }
     this.appendLog(task, `✓ 已复制 ${path.basename(src)}`);
   }
 
-  // ============ node-server 构建 ============
-  startNodeServerBuild(repo: Repository): BuildTask {
-    this.ensureBlogRepo(repo);
-    const task = this.createTask(repo, 'node-server', 3);
-    this.runNodeServerBuild(repo, task).catch((e) => {
-      task.status = 'failed';
-      task.error = e.message;
-      task.finishedAt = Date.now();
-      this.appendLog(task, `✗ 失败: ${e.message}`);
-    });
-    return task;
+  private copyFileCmd(task: BuildTask, src: string, dest: string, label: string, optional = false) {
+    if (!this.pathExists(task, src)) {
+      if (optional) {
+        this.appendLog(task, `⚠ ${label} 不存在，跳过`);
+        return;
+      }
+      throw new Error(`${label} 不存在: ${src}`);
+    }
+    this.execCommandSync(task, 'cp', [src, dest], '/', label, QUICK_TIMEOUT);
+    this.appendLog(task, `✓ ${label}`);
   }
+
+  // ============ install + build 辅助 ============
+
+  private async npmInstall(task: BuildTask, pkgDir: string, label: string) {
+    if (!this.pathExists(task, path.join(pkgDir, 'package.json'))) {
+      throw new Error(`${label} 缺少 package.json: ${pkgDir}`);
+    }
+    await this.execCommandBg(
+      task,
+      'npm',
+      ['install', '--prefer-offline', '--no-audit', '--no-fund', '--no-progress', '--no-color', '--loglevel=error'],
+      pkgDir,
+      `${label} npm install`,
+      INSTALL_TIMEOUT,
+    );
+  }
+
+  private async npmRunBuild(task: BuildTask, pkgDir: string, label: string) {
+    await this.execCommandBg(task, 'npm', ['run', 'build'], pkgDir, `${label} npm run build`, BUILD_TIMEOUT);
+  }
+
+  // ============ 对外入口 ============
+
+  async startNodeServerBuild(repo: Repository): Promise<BuildTask> {
+    this.ensureBlogRepo(repo);
+
+    const shared = this.getSharedPromise('node-server');
+    if (shared) return shared;
+
+    await this.acquireLock('node-server');
+
+    const task = this.createTask(repo, 'node-server', 4);
+    return this.runAsShared('node-server', task, () => this.runNodeServerBuild(repo, task));
+  }
+
+  async startAdminWebBuild(repo: Repository): Promise<BuildTask> {
+    this.ensureBlogRepo(repo);
+
+    const shared = this.getSharedPromise('admin-web');
+    if (shared) return shared;
+
+    await this.acquireLock('admin-web');
+
+    const task = this.createTask(repo, 'admin-web', 4);
+    return this.runAsShared('admin-web', task, () => this.runAdminWebBuild(repo, task));
+  }
+
+  async startWebsiteBuild(repo: Repository): Promise<BuildTask> {
+    this.ensureBlogRepo(repo);
+
+    const shared = this.getSharedPromise('website');
+    if (shared) return shared;
+
+    await this.acquireLock('website');
+
+    const task = this.createTask(repo, 'website', 4);
+    return this.runAsShared('website', task, () => this.runWebsiteBuild(repo, task));
+  }
+
+  async startNodeServerDeploy(repo: Repository, env: 'dev' | 'prod'): Promise<BuildTask> {
+    this.ensureBlogRepo(repo);
+    const type = `node-server-deploy-${env}`;
+
+    const shared = this.getSharedPromise(type);
+    if (shared) return shared;
+
+    await this.acquireLock(type);
+
+    const task = this.createTask(repo, type, 1);
+    return this.runAsShared(type, task, () => this.runNodeServerDeploy(task, env));
+  }
+
+  // ============ 任务实现 ============
 
   private async runNodeServerBuild(repo: Repository, task: BuildTask) {
-    task.status = 'running';
-    try {
-      // 步骤1：清空 nestApi 的 src / package.json / tsconfig.build.tsbuildinfo
-      task.currentStep = '清空 nestApi 旧产物';
-      task.currentStepIndex = 1;
-      this.appendLog(task, '=== 步骤1: 清空 nestApi ===');
+    task.currentStep = '清空 nestApi 旧产物';
+    task.currentStepIndex = 1;
+    this.appendLog(task, '=== 步骤1: 清空 nestApi ===');
+    this.removeDirSafely(task, path.join(NEST_API_PATH, 'src'));
+    this.removeDirSafely(task, path.join(NEST_API_PATH, 'package.json'));
+    this.removeDirSafely(task, path.join(NEST_API_PATH, 'tsconfig.build.tsbuildinfo'));
+    this.appendLog(task, '✓ nestApi 清理完成');
 
-      await this.execCommand(
-        task,
-        'rm',
-        ['-rf', path.join(NEST_API_PATH, 'src'), path.join(NEST_API_PATH, 'package.json'), path.join(NEST_API_PATH, 'tsconfig.build.tsbuildinfo')],
-        NEST_API_PATH,
-        '清理 nestApi',
-        CLEAN_TIMEOUT,
-      );
-      this.appendLog(task, '✓ nestApi 清理完成');
+    task.currentStep = 'npm install（node-server）';
+    task.currentStepIndex = 2;
+    this.appendLog(task, '=== 步骤2: npm install ===');
+    const nodeServerDir = path.join(repo.localPath, 'packages/node-server');
+    await this.npmInstall(task, nodeServerDir, 'node-server');
 
-      // 步骤2：npm run build
-      task.currentStep = '打包 node-server';
-      task.currentStepIndex = 2;
-      this.appendLog(task, '=== 步骤2: npm run build ===');
-      const nodeServerDir = path.join(repo.localPath, 'packages/node-server');
-      await this.execCommand(task, 'npm', ['run', 'build'], nodeServerDir, 'npm build', BUILD_TIMEOUT);
+    task.currentStep = '打包 node-server';
+    task.currentStepIndex = 3;
+    this.appendLog(task, '=== 步骤3: npm run build ===');
+    await this.npmRunBuild(task, nodeServerDir, 'node-server');
 
-      // 步骤3：复制 dist 产物到 nestApi
-      task.currentStep = '复制 dist 到 nestApi';
-      task.currentStepIndex = 3;
-      this.appendLog(task, '=== 步骤3: 复制产物 ===');
-      const distDir = path.join(nodeServerDir, 'dist');
+    task.currentStep = '复制 dist 到 nestApi';
+    task.currentStepIndex = 4;
+    this.appendLog(task, '=== 步骤4: 复制产物 ===');
+    const distDir = path.join(nodeServerDir, 'dist');
 
-      // dist/src -> nestApi/src
-      await this.execCommand(
-        task,
-        'cp',
-        ['-r', `${path.join(distDir, 'src')}/.`, path.join(NEST_API_PATH, 'src')],
-        NEST_API_PATH,
-        '复制 dist/src',
-        COPY_TIMEOUT,
-      );
-      this.appendLog(task, '✓ src');
+    this.ensureDir(task, path.join(NEST_API_PATH, 'src'));
+    await this.execCommandBg(
+      task,
+      'cp',
+      ['-r', `${path.join(distDir, 'src')}/.`, path.join(NEST_API_PATH, 'src')],
+      NEST_API_PATH,
+      '复制 dist/src',
+      COPY_TIMEOUT,
+    );
+    this.appendLog(task, '✓ src');
 
-      // dist/package.json -> nestApi/package.json
-      await fs.copyFile(path.join(distDir, 'package.json'), path.join(NEST_API_PATH, 'package.json'));
-      this.appendLog(task, '✓ package.json');
+    this.copyFileCmd(task, path.join(distDir, 'package.json'), path.join(NEST_API_PATH, 'package.json'), 'package.json');
+    this.copyFileCmd(
+      task,
+      path.join(distDir, 'tsconfig.build.tsbuildinfo'),
+      path.join(NEST_API_PATH, 'tsconfig.build.tsbuildinfo'),
+      'tsconfig.build.tsbuildinfo',
+      true,
+    );
 
-      // dist/tsconfig.build.tsbuildinfo -> nestApi/tsconfig.build.tsbuildinfo（可选）
-      try {
-        await fs.copyFile(path.join(distDir, 'tsconfig.build.tsbuildinfo'), path.join(NEST_API_PATH, 'tsconfig.build.tsbuildinfo'));
-        this.appendLog(task, '✓ tsconfig.build.tsbuildinfo');
-      } catch {
-        this.appendLog(task, '⚠ tsconfig.build.tsbuildinfo 不存在，跳过');
-      }
-
-      task.currentStep = '构建完成，等待部署';
-      task.status = 'success';
-      task.finishedAt = Date.now();
-      this.appendLog(task, '🎉 Node Server 构建完成，请选择开发/生产环境进行更新');
-    } catch (e: any) {
-      task.status = 'failed';
-      task.error = e.message;
-      task.finishedAt = Date.now();
-      throw e;
-    }
-  }
-
-  // ============ node-server 部署 ============
-  startNodeServerDeploy(repo: Repository, env: 'dev' | 'prod'): BuildTask {
-    this.ensureBlogRepo(repo);
-    const task = this.createTask(repo, `node-server-deploy-${env}`, 1);
-    this.runNodeServerDeploy(task, env).catch((e) => {
-      task.status = 'failed';
-      task.error = e.message;
-      task.finishedAt = Date.now();
-      this.appendLog(task, `✗ 失败: ${e.message}`);
-    });
-    return task;
+    task.currentStep = '构建完成';
   }
 
   private async runNodeServerDeploy(task: BuildTask, env: 'dev' | 'prod') {
-    task.status = 'running';
-    try {
-      const script = env === 'dev' ? 'update_pm2:nest_dev' : 'update_pm2:nest';
-      task.currentStep = `执行 ${script}`;
-      task.currentStepIndex = 1;
-      this.appendLog(task, `=== 执行 npm run ${script} ===`);
-      await this.execCommand(task, 'npm', ['run', script], NEST_API_PATH, `npm ${script}`, DEPLOY_TIMEOUT);
-      task.status = 'success';
-      task.finishedAt = Date.now();
-      this.appendLog(task, `🎉 ${env === 'dev' ? '开发' : '生产'}环境更新完成`);
-    } catch (e: any) {
-      task.status = 'failed';
-      task.error = e.message;
-      task.finishedAt = Date.now();
-      throw e;
-    }
-  }
-
-  // ============ admin-web ============
-  startAdminWebBuild(repo: Repository): BuildTask {
-    this.ensureBlogRepo(repo);
-    const task = this.createTask(repo, 'admin-web', 2);
-    this.runAdminWebBuild(repo, task).catch((e) => {
-      task.status = 'failed';
-      task.error = e.message;
-      task.finishedAt = Date.now();
-      this.appendLog(task, `✗ 失败: ${e.message}`);
-    });
-    return task;
+    const script = env === 'dev' ? 'update_pm2:nest_dev' : 'update_pm2:nest';
+    task.currentStep = `执行 ${script}`;
+    task.currentStepIndex = 1;
+    this.appendLog(task, `=== 执行 npm run ${script} ===`);
+    await this.execCommandBg(task, 'npm', ['run', script], NEST_API_PATH, `npm ${script}`, DEPLOY_TIMEOUT);
   }
 
   private async runAdminWebBuild(repo: Repository, task: BuildTask) {
-    task.status = 'running';
-    try {
-      task.currentStep = '清空目标目录';
-      task.currentStepIndex = 1;
-      this.appendLog(task, '=== 步骤1: 清空 manage ===');
-      await this.cleanDir(task, ADMIN_WEB_TARGET);
+    const adminWebDir = path.join(repo.localPath, 'packages/admin-web');
 
-      task.currentStep = '复制 manage 产物';
-      task.currentStepIndex = 2;
-      this.appendLog(task, '=== 步骤2: 复制 manage ===');
-      const src = path.join(repo.localPath, 'packages/admin-web/manage');
-      await this.copyItem(task, src, ADMIN_WEB_TARGET);
+    task.currentStep = 'npm install（admin-web）';
+    task.currentStepIndex = 1;
+    this.appendLog(task, '=== 步骤1: npm install ===');
+    await this.npmInstall(task, adminWebDir, 'admin-web');
 
-      task.status = 'success';
-      task.finishedAt = Date.now();
-      task.currentStep = '完成';
-      this.appendLog(task, '🎉 Admin Web 部署完成');
-    } catch (e: any) {
-      task.status = 'failed';
-      task.error = e.message;
-      task.finishedAt = Date.now();
-      throw e;
-    }
-  }
+    task.currentStep = '打包 admin-web';
+    task.currentStepIndex = 2;
+    this.appendLog(task, '=== 步骤2: npm run build ===');
+    await this.npmRunBuild(task, adminWebDir, 'admin-web');
 
-  // ============ website ============
-  startWebsiteBuild(repo: Repository): BuildTask {
-    this.ensureBlogRepo(repo);
-    const task = this.createTask(repo, 'website', 2);
-    this.runWebsiteBuild(repo, task).catch((e) => {
-      task.status = 'failed';
-      task.error = e.message;
-      task.finishedAt = Date.now();
-      this.appendLog(task, `✗ 失败: ${e.message}`);
-    });
-    return task;
+    task.currentStep = '清空目标目录';
+    task.currentStepIndex = 3;
+    this.appendLog(task, '=== 步骤3: 清空 manage ===');
+    this.cleanDir(task, ADMIN_WEB_TARGET);
+
+    task.currentStep = '复制 manage 产物';
+    task.currentStepIndex = 4;
+    this.appendLog(task, '=== 步骤4: 复制 manage ===');
+    const src = path.join(adminWebDir, 'manage');
+    await this.copyItem(task, src, ADMIN_WEB_TARGET);
   }
 
   private async runWebsiteBuild(repo: Repository, task: BuildTask) {
-    task.status = 'running';
-    try {
-      task.currentStep = '清空目标目录';
-      task.currentStepIndex = 1;
-      this.appendLog(task, '=== 步骤1: 清空 home ===');
-      await this.cleanDir(task, WEBSITE_TARGET);
+    const websiteDir = path.join(repo.localPath, 'packages/website');
 
-      task.currentStep = '复制 home 产物';
-      task.currentStepIndex = 2;
-      this.appendLog(task, '=== 步骤2: 复制 home ===');
-      const src = path.join(repo.localPath, 'packages/website/home');
-      await this.copyItem(task, src, WEBSITE_TARGET);
+    task.currentStep = 'npm install（website）';
+    task.currentStepIndex = 1;
+    this.appendLog(task, '=== 步骤1: npm install ===');
+    await this.npmInstall(task, websiteDir, 'website');
 
-      task.status = 'success';
-      task.finishedAt = Date.now();
-      task.currentStep = '完成';
-      this.appendLog(task, '🎉 Website 部署完成');
-    } catch (e: any) {
-      task.status = 'failed';
-      task.error = e.message;
-      task.finishedAt = Date.now();
-      throw e;
-    }
+    task.currentStep = '打包 website';
+    task.currentStepIndex = 2;
+    this.appendLog(task, '=== 步骤2: npm run build ===');
+    await this.npmRunBuild(task, websiteDir, 'website');
+
+    task.currentStep = '清空目标目录';
+    task.currentStepIndex = 3;
+    this.appendLog(task, '=== 步骤3: 清空 home ===');
+    this.cleanDir(task, WEBSITE_TARGET);
+
+    task.currentStep = '复制 home 产物';
+    task.currentStepIndex = 4;
+    this.appendLog(task, '=== 步骤4: 复制 home ===');
+    const src = path.join(websiteDir, 'home');
+    await this.copyItem(task, src, WEBSITE_TARGET);
   }
 
   getTask(taskId: string): BuildTask | null {

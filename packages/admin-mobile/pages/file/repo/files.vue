@@ -48,7 +48,7 @@
     <view class="footer">
       <u-button text="新建" size="normal" custom-style="flex:1;margin-right:12rpx" @click="openCreate('file')" />
       <u-button text="发布" size="normal" custom-style="flex:1;margin-right:12rpx" @click="openPublish" />
-      <u-button type="primary" text="打包部署" size="normal" custom-style="flex:1" @click="openBuildPanel" />
+      <u-button type="primary" text="打包部署" size="normal" custom-style="flex:1" :disabled="buildRunning" @click="openBuildPanel" />
     </view>
 
     <!-- 分支选择弹窗 -->
@@ -144,17 +144,17 @@
         <view class="build-sub">仅 blog-monorepo 仓库支持</view>
 
         <view class="build-grid">
-          <view class="build-card" @click="startBuildTask('node-server')">
+          <view class="build-card" :class="{ disabled: buildRunning }" @click="startBuildTask('node-server')">
             <u-icon name="server-fill" size="36" color="#2979ff" />
             <text class="card-title">Node Server</text>
             <text class="card-desc">打包并部署后端</text>
           </view>
-          <view class="build-card" @click="startBuildTask('admin-web')">
+          <view class="build-card" :class="{ disabled: buildRunning }" @click="startBuildTask('admin-web')">
             <u-icon name="grid-fill" size="36" color="#19be6b" />
             <text class="card-title">Admin Web</text>
             <text class="card-desc">发布到 manage</text>
           </view>
-          <view class="build-card" @click="startBuildTask('website')">
+          <view class="build-card" :class="{ disabled: buildRunning }" @click="startBuildTask('website')">
             <u-icon name="home-fill" size="36" color="#ff9900" />
             <text class="card-title">Website</text>
             <text class="card-desc">发布到 home</text>
@@ -173,40 +173,39 @@
     </u-popup>
 
     <!-- 打包进度弹窗 -->
-    <u-popup v-model="progressVisible" mode="bottom" round="16" :close-on-click-overlay="false" @close="onProgressClose">
+    <u-popup v-model="progressVisible" mode="bottom" round="16" @close="onProgressClose">
       <view class="progress-panel">
-        <view class="progress-title">{{ taskTypeLabel }}{{ buildTask.status === 'success' ? '完成' : '进度' }}</view>
+        <view class="progress-title">{{ taskTypeLabel }}{{ buildTask.status === 'success' ? '完成' : buildTask.status === 'failed' ? '失败' : '进行中' }}</view>
 
-        <!-- 状态条 -->
         <view class="progress-status" :class="buildTask.status">
           <u-icon :name="statusIcon(buildTask.status)" :color="statusColor(buildTask.status)" size="18" />
-          <text class="status-text">
-            {{ buildTask.currentStep || '准备中' }}
-            <text v-if="buildTask.totalSteps > 1" class="step-counter">（{{ buildTask.currentStepIndex }}/{{ buildTask.totalSteps }}）</text>
-          </text>
+          <text class="status-text">{{ buildTask.currentStep || '准备中' }}</text>
         </view>
 
-        <!-- 日志 -->
-        <scroll-view scroll-y class="log-scroll" :scroll-top="logScrollTop" :scroll-with-animation="true">
+        <view class="progress-tip">
+          <text v-if="buildTask.status === 'running'">打包过程中请勿关闭页面，完成后会自动返回结果</text>
+          <text v-else-if="buildTask.status === 'success'">打包完成</text>
+          <text v-else>任务失败，详见下方错误信息</text>
+        </view>
+
+        <scroll-view scroll-y class="log-scroll">
           <view class="log-content">
             <text v-for="(line, i) in buildTask.logs" :key="i" class="log-line">{{ line }}</text>
             <view v-if="!buildTask.logs.length" class="log-empty">等待输出...</view>
           </view>
         </scroll-view>
 
-        <!-- 完成后 node-server 的部署按钮 -->
-        <view v-if="buildTask.status === 'success' && buildTask.type === 'node-server'" class="deploy-actions">
-          <u-button type="primary" text="开发环境更新" :loading="deploying" custom-style="flex:1;margin-right:20rpx" @click="handleDeploy('dev')" />
-          <u-button type="warning" text="生产环境更新" :loading="deploying" custom-style="flex:1" @click="handleDeploy('prod')" />
+        <view v-if="buildTask.status === 'success' && buildTask.type === 'node-server' && !deploying" class="deploy-actions">
+          <u-button type="primary" text="开发环境更新" custom-style="flex:1;margin-right:20rpx" @click="handleDeploy('dev')" />
+          <u-button type="warning" text="生产环境更新" custom-style="flex:1" @click="handleDeploy('prod')" />
         </view>
 
-        <!-- 失败提示 -->
         <view v-if="buildTask.status === 'failed'" class="failed-tip">
           {{ buildTask.error || '任务失败' }}
         </view>
 
         <view class="progress-actions">
-          <u-button text="关闭" :disabled="deploying" @click="onProgressClose" />
+          <u-button text="关闭" :disabled="buildTask.status === 'running' || deploying" @click="onProgressClose" />
         </view>
       </view>
     </u-popup>
@@ -214,7 +213,7 @@
 </template>
 
 <script setup lang="ts">
-  import { ref, reactive, computed, onUnmounted } from 'vue';
+  import { ref, reactive, computed } from 'vue';
   import { onLoad, onShow, onPullDownRefresh } from '@dcloudio/uni-app';
   import { reposApi } from '../../../api';
 
@@ -280,6 +279,7 @@
   // ---- 打包 ----
   const buildPanelVisible = ref(false);
   const progressVisible = ref(false);
+  const buildRunning = ref(false);
   const deploying = ref(false);
   const buildTask = reactive<BuildTaskState>({
     id: '',
@@ -290,8 +290,6 @@
     currentStepIndex: 0,
     totalSteps: 0,
   });
-
-  const logScrollTop = ref(0);
 
   const taskTypeLabel = computed(() => {
     switch (buildTask.type) {
@@ -311,7 +309,6 @@
   });
 
   let inited = false;
-  let pollTimer: any = null;
 
   onLoad((options) => {
     repoId.value = options?.repoId || '';
@@ -340,10 +337,6 @@
     uni.stopPullDownRefresh();
   });
 
-  onUnmounted(() => {
-    stopPolling();
-  });
-
   // ============ 分支 ============
   async function loadBranches() {
     try {
@@ -366,7 +359,6 @@
       branchVisible.value = false;
       return;
     }
-
     uni.showModal({
       title: '切换分支',
       content: `确定切换到「${target}」？当前目录层级会重置到根目录。`,
@@ -400,9 +392,7 @@
   async function loadDir() {
     loading.value = true;
     try {
-      const res = await reposApi.getTree(repoId.value, {
-        path: currentPath.value,
-      });
+      const res = await reposApi.getTree(repoId.value, { path: currentPath.value });
       list.value = res?.data ?? res ?? [];
     } catch (e) {
       console.error('加载目录失败', e);
@@ -653,8 +643,12 @@
     });
   }
 
-  // ============ 打包部署 ============
+  // ============ 打包部署（阻塞式 await，取 res.result） ============
   function openBuildPanel() {
+    if (buildRunning.value) {
+      uni.showToast({ title: '已有任务执行中', icon: 'none' });
+      return;
+    }
     buildPanelVisible.value = true;
   }
 
@@ -663,118 +657,133 @@
   }
 
   async function startBuildTask(type: 'node-server' | 'admin-web' | 'website') {
+    if (buildRunning.value) {
+      uni.showToast({ title: '已有任务执行中', icon: 'none' });
+      return;
+    }
     const label = type === 'node-server' ? 'Node Server' : type === 'admin-web' ? 'Admin Web' : 'Website';
 
     uni.showModal({
       title: `打包 ${label}`,
-      content: '将执行打包并覆盖服务器目标目录，确定继续？',
+      content: '将执行打包并覆盖服务器目标目录，预计 2~10 分钟，期间请勿关闭页面。确定继续？',
       success: async (r) => {
         if (!r.confirm) return;
         buildPanelVisible.value = false;
-        uni.showLoading({ title: '启动中...', mask: true });
+        buildRunning.value = true;
+
+        Object.assign(buildTask, {
+          id: '',
+          type,
+          status: 'running',
+          logs: [`正在执行 ${label} 打包...`, '预计 2~10 分钟，期间请勿关闭页面', '（接口会阻塞直到打包完成）'],
+          currentStep: '执行中',
+          currentStepIndex: 0,
+          totalSteps: 4,
+          error: undefined,
+        });
+        progressVisible.value = true;
+
         try {
           const res = await reposApi.startBuild(repoId.value, type);
-          const task = res?.data ?? res;
-          if (!task?.id) {
-            throw new Error('任务创建失败');
-          }
-          // 重置任务状态
+          // 全局拦截器返回 { code, result, message }，取 result
+          const raw = res?.data ?? res;
+          const task = raw?.result ?? raw;
+
           Object.assign(buildTask, {
-            id: task.id,
-            type: task.type,
-            status: task.status,
-            logs: task.logs || [],
-            currentStep: task.currentStep,
-            currentStepIndex: task.currentStepIndex,
-            totalSteps: task.totalSteps,
-            error: task.error,
+            id: task?.id || '',
+            status: task?.status || 'failed',
+            logs: task?.logs || [],
+            currentStep: task?.currentStep || '完成',
+            currentStepIndex: task?.currentStepIndex || 4,
+            totalSteps: task?.totalSteps || 4,
+            error: task?.error,
           });
-          uni.hideLoading();
-          progressVisible.value = true;
-          startPolling();
+
+          if (buildTask.status === 'success') {
+            uni.showToast({ title: `${label} 打包成功`, icon: 'success' });
+          } else {
+            uni.showModal({
+              title: `${label} 打包失败`,
+              content: buildTask.error || '任务失败',
+              showCancel: false,
+            });
+          }
         } catch (e: any) {
-          uni.hideLoading();
           const detail = e?.response?.data?.detail;
-          const msg = e?.response?.data?.message || '启动失败';
+          const msg = e?.response?.data?.message || e?.message || '打包失败';
+          Object.assign(buildTask, {
+            status: 'failed',
+            error: detail || msg,
+            logs: [...buildTask.logs, `✗ ${detail || msg}`],
+          });
           uni.showModal({
-            title: '启动失败',
+            title: '打包失败',
             content: detail || msg,
             showCancel: false,
           });
+        } finally {
+          buildRunning.value = false;
         }
       },
     });
   }
 
-  function startPolling() {
-    stopPolling();
-    pollTimer = setInterval(async () => {
-      try {
-        const res = await reposApi.getBuildTask(repoId.value, buildTask.id);
-        const task = res?.data ?? res;
-        if (!task) return;
-
-        Object.assign(buildTask, {
-          status: task.status,
-          logs: task.logs || [],
-          currentStep: task.currentStep,
-          currentStepIndex: task.currentStepIndex,
-          totalSteps: task.totalSteps,
-          error: task.error,
-        });
-
-        // 自动滚动到底部
-        setTimeout(() => {
-          logScrollTop.value = logScrollTop.value === 999999 ? 999998 : 999999;
-        }, 100);
-
-        if (task.status === 'success' || task.status === 'failed') {
-          stopPolling();
-        }
-      } catch (e) {
-        console.error('轮询失败', e);
-      }
-    }, 1000);
-  }
-
-  function stopPolling() {
-    if (pollTimer) {
-      clearInterval(pollTimer);
-      pollTimer = null;
-    }
-  }
-
   async function handleDeploy(env: 'dev' | 'prod') {
-    if (deploying.value) return;
+    if (deploying.value || buildRunning.value) return;
     const envLabel = env === 'dev' ? '开发环境' : '生产环境';
+    const scriptName = env === 'dev' ? 'update_pm2:nest_dev' : 'update_pm2:nest';
 
     uni.showModal({
       title: `${envLabel}更新`,
-      content: `确定执行 ${env === 'dev' ? 'update_pm2:nest_dev' : 'update_pm2:nest'}？`,
+      content: `确定执行 ${scriptName}？通常 5~30 秒完成。`,
       success: async (r) => {
         if (!r.confirm) return;
         deploying.value = true;
+        buildRunning.value = true;
+
+        Object.assign(buildTask, {
+          id: '',
+          type: `node-server-deploy-${env}`,
+          status: 'running',
+          logs: [`正在执行 ${scriptName}...`, '通常 5~30 秒完成'],
+          currentStep: '部署中',
+          currentStepIndex: 0,
+          totalSteps: 1,
+          error: undefined,
+        });
+
         try {
           const res = await reposApi.deployBuild(repoId.value, 'node-server', { env });
-          const task = res?.data ?? res;
-          if (!task?.id) {
-            throw new Error('部署任务创建失败');
-          }
-          // 切换到部署任务视图
+          const raw = res?.data ?? res;
+          const task = raw?.result ?? raw;
+
           Object.assign(buildTask, {
-            id: task.id,
-            type: task.type,
-            status: task.status,
-            logs: task.logs || [],
-            currentStep: task.currentStep,
-            currentStepIndex: task.currentStepIndex,
-            totalSteps: task.totalSteps,
-            error: task.error,
+            id: task?.id || '',
+            status: task?.status || 'failed',
+            logs: task?.logs || [],
+            currentStep: task?.currentStep || '完成',
+            currentStepIndex: task?.currentStepIndex || 1,
+            totalSteps: task?.totalSteps || 1,
+            error: task?.error,
           });
-          startPolling();
+
+          if (buildTask.status === 'success') {
+            uni.showToast({ title: `${envLabel}部署成功`, icon: 'success' });
+          } else {
+            uni.showModal({
+              title: `${envLabel}部署失败`,
+              content: buildTask.error || '任务失败',
+              showCancel: false,
+            });
+          }
         } catch (e: any) {
           const detail = e?.response?.data?.detail;
-          const msg = e?.response?.data?.message || '部署失败';
+          const msg = e?.response?.data?.message || e?.message || '部署失败';
+          Object.assign(buildTask, {
+            status: 'failed',
+            error: detail || msg,
+            logs: [...buildTask.logs, `✗ ${detail || msg}`],
+          });
           uni.showModal({
             title: '部署失败',
             content: detail || msg,
@@ -782,18 +791,18 @@
           });
         } finally {
           deploying.value = false;
+          buildRunning.value = false;
         }
       },
     });
   }
 
   function onProgressClose() {
-    if (buildTask.status === 'running' || buildTask.status === 'pending') {
+    if (buildTask.status === 'running' || deploying.value) {
       uni.showToast({ title: '任务进行中，请稍候', icon: 'none' });
       return;
     }
     progressVisible.value = false;
-    stopPolling();
   }
 
   // ============ 辅助 ============
@@ -1232,7 +1241,7 @@
       padding: 20rpx 24rpx;
       background: #f7f8fa;
       border-radius: 12rpx;
-      margin-bottom: 20rpx;
+      margin-bottom: 16rpx;
 
       &.running {
         background: #f0f7ff;
@@ -1249,17 +1258,17 @@
         font-size: 26rpx;
         color: #303133;
         flex: 1;
-
-        .step-counter {
-          margin-left: 6rpx;
-          color: #909399;
-          font-size: 22rpx;
-        }
       }
     }
 
+    .progress-tip {
+      padding: 0 24rpx 16rpx;
+      font-size: 24rpx;
+      color: #909399;
+    }
+
     .log-scroll {
-      height: 45vh;
+      height: 40vh;
       background: #1e1e1e;
       border-radius: 12rpx;
       padding: 20rpx;

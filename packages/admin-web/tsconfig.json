@@ -49,8 +49,6 @@
     "src/**/*.d.ts",
     "src/**/*.vue",
     "../shared/types/**/*.d.ts",
-    "../shared/src/**/*.ts",
-    "../shared/src/**/*.d.ts",
     "build/**/*.ts",
     "build/**/*.d.ts",
     "mock/**/*.ts"

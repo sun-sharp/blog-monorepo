@@ -138,6 +138,12 @@ pm2 restart ecosystem.config.js --update-env
 # npm install && pm2 list && pm2 reload ecosystem.config.js
 npm run update_pm2
 
+# 只是dev
+npm run update_pm2:nest_dev
+
+# 只是生产
+npm run update_pm2:nest
+
 # pm2 暂停
 pm2 stop nest_dev
 # pm2 删除
