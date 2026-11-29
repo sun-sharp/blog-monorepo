@@ -200,6 +200,8 @@ export class RepoController {
         return this.buildService.startAdminWebBuild(repo);
       case 'website':
         return this.buildService.startWebsiteBuild(repo);
+      case 'admin-mobile': // ← 新增
+        return this.buildService.startAdminMobileBuild(repo);
       default:
         throw new HttpException('不支持的构建类型', HttpStatus.BAD_REQUEST);
     }

@@ -188,14 +188,29 @@ export class GitService {
     });
   }
 
-  /** 分支列表：当前分支 + 本地分支 + 远程分支 */
+  /** 分支列表：当前分支 + 本地分支 + 远程分支 + 标签 */
   async listBranches(repo: Repository) {
     return this.run(repo, async (git) => {
-      const [local, remote] = await Promise.all([git.branchLocal(), git.branch(['-r'])]);
+      const [local, remote, allTags] = await Promise.all([git.branchLocal(), git.branch(['-r']), git.tags()]);
+
+      // 当前 HEAD 指向的 tag（可能为空/多个）
+      let tagsAtHead: string[] = [];
+      try {
+        const out = await git.tag(['--points-at', 'HEAD']);
+        tagsAtHead = String(out || '')
+          .split('\n')
+          .map((s) => s.trim())
+          .filter(Boolean);
+      } catch {
+        tagsAtHead = [];
+      }
+
       return {
         current: local.current,
+        currentTag: tagsAtHead[0] || '',
+        tagsAtHead,
+        tags: allTags.all,
         local: local.all,
-        // 过滤掉 origin/HEAD -> origin/main 这类符号引用
         remote: remote.all.filter((b) => !b.includes('->')),
       };
     });

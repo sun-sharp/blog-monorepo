@@ -6,6 +6,11 @@
         <u-icon name="apartment" size="16" color="#2979ff" />
         <text class="branch-label">分支</text>
         <text class="branch-name">{{ currentBranch || '加载中' }}</text>
+
+        <view v-if="currentTag" class="tag-badge">
+          <u-icon name="bookmark" size="10" color="#fff" />
+          <text class="tag-text">{{ currentTag }}</text>
+        </view>
       </view>
       <view class="branch-actions">
         <view class="branch-action pull" @click="handlePull">
@@ -90,7 +95,16 @@
             </view>
           </view>
 
-          <view v-if="!branches.local.length && !branches.remote.length" class="branch-empty">暂无分支</view>
+          <view v-if="branches.tags.length" class="group">
+            <view class="group-label">标签 ({{ branches.tags.length }})</view>
+            <view v-for="t in branches.tags" :key="'t-' + t" class="tag-item">
+              <u-icon name="bookmark" size="14" color="#ff9800" />
+              <text class="tag-text">{{ t }}</text>
+              <text v-if="t === currentTag" class="tag-current">当前</text>
+            </view>
+          </view>
+
+          <view v-if="!branches.local.length && !branches.remote.length && !branches.tags.length" class="branch-empty">暂无分支或标签</view>
         </scroll-view>
 
         <view class="branch-actions-close">
@@ -181,10 +195,10 @@
             <text class="card-title">仅部署</text>
             <text class="card-desc">用已打包产物重启</text>
           </view>
-          <view class="build-card disabled" @click="showComingSoon">
-            <u-icon name="phone-fill" size="36" color="#c0c4cc" />
-            <text class="card-title">移动端</text>
-            <text class="card-desc">暂未实现</text>
+          <view class="build-card" :class="{ disabled: buildRunning }" @click="onSelectAdminMobile">
+            <u-icon name="phone-fill" size="36" color="#2979ff" />
+            <text class="card-title">移动端 H5</text>
+            <text class="card-desc">发布到 /h5</text>
           </view>
         </view>
 
@@ -329,8 +343,13 @@
 
   // ---- 分支 ----
   const currentBranch = ref('');
+  const currentTag = ref('');
   const branchVisible = ref(false);
-  const branches = reactive({ local: [] as string[], remote: [] as string[] });
+  const branches = reactive({
+    local: [] as string[],
+    remote: [] as string[],
+    tags: [] as string[],
+  });
 
   const pathSegments = computed(() => (currentPath.value ? currentPath.value.split('/').filter(Boolean) : []));
 
@@ -385,6 +404,8 @@
         return 'Admin Web';
       case 'website':
         return 'Website';
+      case 'admin-mobile':
+        return '移动端 H5'; // ← 新增
       default:
         return '打包';
     }
@@ -430,8 +451,10 @@
       const res = await reposApi.getBranches(repoId.value);
       const data = res?.data ?? res ?? {};
       currentBranch.value = data.current || '';
+      currentTag.value = data.currentTag || '';
       branches.local = Array.isArray(data.local) ? data.local : [];
       branches.remote = Array.isArray(data.remote) ? data.remote : [];
+      branches.tags = Array.isArray(data.tags) ? data.tags : [];
     } catch (e) {
       console.error('加载分支失败', e);
     }
@@ -760,10 +783,6 @@
     buildPanelVisible.value = true;
   }
 
-  function showComingSoon() {
-    uni.showToast({ title: '移动端打包暂未实现', icon: 'none' });
-  }
-
   function onSelectNodeServer() {
     if (buildRunning.value) return;
     buildPanelVisible.value = false;
@@ -818,6 +837,74 @@
         executeBuild(type, null);
       },
     });
+  }
+
+  /** 移动端 H5 打包 */
+  function onSelectAdminMobile() {
+    if (buildRunning.value) return;
+    buildPanelVisible.value = false;
+    uni.showModal({
+      title: '打包移动端 H5',
+      content: '将调用 HBuilderX CLI 编译 admin-mobile，并将产物复制到 /www/wwwroot/yangruirui/h5，预计 5~15 分钟，期间请勿关闭页面。确定继续？',
+      success: (r) => {
+        if (!r.confirm) return;
+        executeAdminMobileBuild();
+      },
+    });
+  }
+
+  async function executeAdminMobileBuild() {
+    buildRunning.value = true;
+
+    Object.assign(buildTask, {
+      id: '',
+      type: 'admin-mobile',
+      status: 'running',
+      logs: ['正在打包 admin-mobile H5...', '期间请勿关闭页面'],
+      currentStep: '执行中',
+      currentStepIndex: 0,
+      totalSteps: 4,
+      error: undefined,
+      deployEnv: null,
+    });
+    progressVisible.value = true;
+
+    try {
+      const res = await reposApi.startAdminMobileBuild(repoId.value);
+      const raw = res?.data ?? res;
+      const task = raw?.result ?? raw;
+
+      Object.assign(buildTask, {
+        id: task?.id || '',
+        status: task?.status || 'failed',
+        logs: task?.logs || [],
+        currentStep: task?.currentStep || '完成',
+        currentStepIndex: task?.currentStepIndex || 4,
+        totalSteps: task?.totalSteps || 4,
+        error: task?.error,
+      });
+
+      if (buildTask.status === 'success') {
+        uni.showToast({ title: 'admin-mobile H5 打包部署成功', icon: 'success' });
+      } else {
+        uni.showModal({
+          title: '打包失败',
+          content: buildTask.error || '任务失败',
+          showCancel: false,
+        });
+      }
+    } catch (e: any) {
+      const detail = e?.response?.data?.detail;
+      const msg = e?.response?.data?.message || e?.message || '任务失败';
+      Object.assign(buildTask, {
+        status: 'failed',
+        error: detail || msg,
+        logs: [...buildTask.logs, `✗ ${detail || msg}`],
+      });
+      uni.showModal({ title: '任务失败', content: detail || msg, showCancel: false });
+    } finally {
+      buildRunning.value = false;
+    }
   }
 
   function quickDeploy(env: 'dev' | 'prod') {
@@ -1093,6 +1180,27 @@
         color: #19be6b;
       }
     }
+
+    .tag-badge {
+      display: flex;
+      align-items: center;
+      margin-left: 12rpx;
+      padding: 2rpx 12rpx;
+      background: #ff9800;
+      border-radius: 20rpx;
+      flex-shrink: 0;
+
+      .tag-text {
+        margin-left: 4rpx;
+        font-size: 20rpx;
+        color: #fff;
+        line-height: 1.4;
+        max-width: 200rpx;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+    }
   }
 
   .breadcrumb {
@@ -1265,6 +1373,34 @@
 
     .branch-actions-close {
       padding: 20rpx 0;
+    }
+
+    .tag-item {
+      display: flex;
+      align-items: center;
+      padding: 22rpx 24rpx;
+      background: #fff;
+      border-bottom: 1rpx solid #f2f2f2;
+
+      .tag-text {
+        margin-left: 12rpx;
+        flex: 1;
+        min-width: 0;
+        font-size: 26rpx;
+        color: #303133;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .tag-current {
+        flex-shrink: 0;
+        padding: 2rpx 10rpx;
+        font-size: 20rpx;
+        color: #ff9800;
+        border: 1rpx solid #ff9800;
+        border-radius: 4rpx;
+      }
     }
   }
 

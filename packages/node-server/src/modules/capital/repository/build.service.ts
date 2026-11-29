@@ -11,6 +11,12 @@ const NEST_API_PATH = '/www/wwwroot/nestApi';
 const ADMIN_WEB_TARGET = '/www/wwwroot/yangruirui/manage';
 const WEBSITE_TARGET = '/www/wwwroot/yangruirui/home';
 
+// ---- 新增：admin-mobile ----
+const ADMIN_MOBILE_DIR = '/www/wwwroot/project/blog-monorepo/packages/admin-mobile';
+const ADMIN_MOBILE_H5_SRC = '/www/wwwroot/project/blog-monorepo/packages/admin-mobile/unpackage/dist/build/web';
+const ADMIN_MOBILE_H5_TARGET = '/www/wwwroot/yangruirui/h5';
+const HBUILDERX_CLI = '/www/wwwroot/hx-cli/HBuilderX/cli';
+
 const BUILD_TMP = '/www/wwwroot/project/blog-monorepo/.build_tmp';
 const QUEUE_DIR = `${BUILD_TMP}/queue`;
 const TRASH_DIR = `${BUILD_TMP}/trash`;
@@ -21,6 +27,7 @@ const INSTALL_TIMEOUT = 25 * 60 * 1000;
 const BUILD_TIMEOUT = 20 * 60 * 1000;
 const COPY_TIMEOUT = 10 * 60 * 1000;
 const DEPLOY_TIMEOUT = 5 * 60 * 1000;
+const MOBILE_BUILD_TIMEOUT = 15 * 60 * 1000; // admin-mobile 预留 15 分钟
 
 const TRASH_KEEP_COUNT = 2;
 const SAFE_PATH = '/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin';
@@ -87,18 +94,14 @@ export class BuildService {
   private cleanupOldTasks() {
     const oneHourAgo = Date.now() - 60 * 60 * 1000;
     for (const [id, t] of this.tasks) {
-      if (t.startedAt < oneHourAgo && t.status !== 'running') {
-        this.tasks.delete(id);
-      }
+      if (t.startedAt < oneHourAgo && t.status !== 'running') this.tasks.delete(id);
     }
   }
 
   private appendLog(task: BuildTask, text: string) {
     if (!text) return;
     task.logs.push(text);
-    if (task.logs.length > 500) {
-      task.logs.splice(0, task.logs.length - 500);
-    }
+    if (task.logs.length > 500) task.logs.splice(0, task.logs.length - 500);
   }
 
   private escapeSh(s: string): string {
@@ -467,7 +470,75 @@ echo $R > ${this.escapeSh(exitFile)}
     return this.runAsShared(type, task, () => this.runNodeServerDeploy(task, env));
   }
 
+  /** 新增：admin-mobile H5 打包 */
+  async startAdminMobileBuild(repo: Repository): Promise<BuildTask> {
+    this.ensureBlogRepo(repo);
+
+    const type = 'admin-mobile';
+    const shared = this.getSharedPromise(type);
+    if (shared) return shared;
+
+    await this.acquireLock(type);
+
+    const task = this.createTask(repo, type, 4);
+    return this.runAsShared(type, task, () => this.runAdminMobileBuild(repo, task));
+  }
+
   // ============ 任务实现 ============
+
+  /**
+   * admin-mobile H5 打包：
+   *   1. 调用 HBuilderX CLI 编译 H5
+   *   2. 清理目标目录
+   *   3. 复制产物到 /www/wwwroot/yangruirui/h5
+   *   4. 完成
+   */
+  private async runAdminMobileBuild(repo: Repository, task: BuildTask) {
+    // 步骤1: HBuilderX CLI 编译 H5
+    task.currentStep = 'HBuilderX 编译 H5';
+    task.currentStepIndex = 1;
+    this.appendLog(task, '=== 步骤1: HBuilderX CLI 编译 H5 ===');
+
+    if (!this.pathExists(task, HBUILDERX_CLI)) {
+      throw new Error(`HBuilderX CLI 不存在: ${HBUILDERX_CLI}`);
+    }
+    if (!this.pathExists(task, ADMIN_MOBILE_DIR)) {
+      throw new Error(`admin-mobile 项目目录不存在: ${ADMIN_MOBILE_DIR}`);
+    }
+
+    await this.execCommandBg(
+      task,
+      HBUILDERX_CLI,
+      ['publish', '--platform', 'h5', '--project', ADMIN_MOBILE_DIR],
+      '/',
+      'HBuilderX publish h5',
+      MOBILE_BUILD_TIMEOUT,
+    );
+    this.appendLog(task, '✓ HBuilderX 编译完成');
+
+    // 步骤2: 校验产物目录
+    task.currentStep = '校验 H5 产物';
+    task.currentStepIndex = 2;
+    this.appendLog(task, '=== 步骤2: 校验产物 ===');
+    if (!this.pathExists(task, ADMIN_MOBILE_H5_SRC)) {
+      throw new Error(`H5 产物目录不存在: ${ADMIN_MOBILE_H5_SRC}`);
+    }
+    this.appendLog(task, `✓ 产物目录: ${ADMIN_MOBILE_H5_SRC}`);
+
+    // 步骤3: 清空目标目录
+    task.currentStep = '清空 /www/wwwroot/yangruirui/h5';
+    task.currentStepIndex = 3;
+    this.appendLog(task, '=== 步骤3: 清空目标目录 ===');
+    this.cleanDir(task, ADMIN_MOBILE_H5_TARGET);
+
+    // 步骤4: 复制产物
+    task.currentStep = '复制 H5 产物';
+    task.currentStepIndex = 4;
+    this.appendLog(task, '=== 步骤4: 复制产物 ===');
+    await this.copyItem(task, ADMIN_MOBILE_H5_SRC, ADMIN_MOBILE_H5_TARGET);
+
+    task.currentStep = 'admin-mobile H5 打包部署完成';
+  }
 
   private async runNodeServerBuild(repo: Repository, task: BuildTask) {
     task.currentStep = '清空 nestApi 旧产物';
@@ -575,6 +646,7 @@ echo $R > ${this.escapeSh(exitFile)}
     await this.copyItem(task, src, WEBSITE_TARGET);
   }
 
+  // getTask
   getTask(taskId: string): BuildTask | null {
     return this.tasks.get(taskId) || null;
   }

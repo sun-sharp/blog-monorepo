@@ -164,3 +164,12 @@ export function getBuildTask(repoId: string, taskId: string): Promise<any> {
     method: 'GET',
   });
 }
+
+// ---------- admin-mobile H5 打包 ----------
+export function startAdminMobileBuild(repoId: string): Promise<any> {
+  return capitalRequest({
+    url: `${basic}/${repoId}/build/admin-mobile`,
+    method: 'POST',
+    timeout: 15 * 60 * 1000, // 15 分钟
+  });
+}
