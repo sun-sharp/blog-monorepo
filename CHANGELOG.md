@@ -7,6 +7,14 @@
 - bm-am-xxx 表示修改了子项目admin-mobile的代码
 - bm-ns-www-aw-am-xxx 表示修改了子项目node-server、website、admin-web、admin-mobile的代码
 
+## bm-ns-am-4.5.18 (2016-11-29)
+- server 端
+  1. 移动端 代码仓库 添加 拉取功能
+  2. 移动端 uniapp web端 打包功能
+- 移动管理端
+  1. 移动端 代码仓库 添加 拉取功能
+  2. 移动端 uniapp web端 打包功能
+
 ## bm-ns-am-4.5.17 (2016-11-29)
 - server 端
   1. 修改 打包配置接口的内容
