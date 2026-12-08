@@ -173,10 +173,10 @@
   onLoad((options) => {
     if (options?.id) {
       editId.value = options.id;
-      uni.setNavigationBarTitle({ title: '编辑记录' });
+      uni.setNavigationBarTitle({ title: '编辑尿酸血糖' });
       loadDetail(options.id);
     } else {
-      uni.setNavigationBarTitle({ title: '新建记录' });
+      uni.setNavigationBarTitle({ title: '新建尿酸血糖' });
     }
     currentTime.value = (() => {
       const now = new Date();

@@ -1,322 +1,322 @@
 {
-  "easycom": {
-    "autoscan": true,
-    "custom": {
-      "^share-(.*)": "@/components/share/share-$1.vue"
-    }
-  },
-  "pages": [
-    {
-      "path": "pages/main/main",
-      "style": {
-        "navigationBarTitleText": "管理后台",
-        "navigationStyle": "custom",
-        "softinputMode": "adjustResize"
-      }
-    },
-    {
-      "path": "pages/login/login",
-      "style": {
-        "navigationBarTitleText": "登录",
-        "navigationStyle": "custom"
-      }
-    }
-  ],
-  "subPackages": [
-    {
-      "root": "pages/blog",
-      "pages": [
-        {
-          "path": "article-edit/article-edit",
-          "style": {
-            "navigationBarTitleText": "文章编辑",
-            "softinputMode": "adjustResize"
-          }
-        },
-        {
-          "path": "article-detail/article-detail",
-          "style": {
-            "navigationBarTitleText": "文章详情"
-          }
-        },
-        {
-          "path": "schedule/schedule",
-          "style": {
-            "navigationBarTitleText": "日程管理"
-          }
-        },
-        {
-          "path": "medicine/medicine-box",
-          "style": {
-            "navigationBarTitleText": "我的药箱"
-          }
-        },
-        {
-          "path":"medicine/medicine-edit",
-          "style": {
-            "navigationBarTitleText": "药品编辑"
-          }
-        },
-        {
-          "path":"medicine/medicine-plan-edit",
-          "style": {
-            "navigationBarTitleText": "用药计划编辑"
-          }
-        },
-        {
-          "path": "schedule-edit/schedule-edit",
-          "style": {
-            "navigationBarTitleText": "日程编辑",
-            "softinputMode": "adjustResize"
-          }
-        },
-        {
-          "path": "web/full",
-          "style": {
-            "navigationBarTitleText": "web全屏"
-          }
-        }
-      ]
-    },
-    {
-      "root": "pages/finance",
-      "pages": [
-        {
-          "path": "bill-detail/bill-detail",
-          "style": {
-            "navigationBarTitleText": "账单详情"
-          }
-        },
-        {
-          "path": "bill-edit/bill-edit",
-          "style": {
-            "navigationBarTitleText": "编辑账单",
-            "softinputMode": "adjustResize"
-          }
-        },
-        {
-          "path": "upload/upload",
-          "style": {
-            "navigationBarTitleText": "导入账单"
-          }
-        },
-        {
-          "path": "bill-upload/bill-upload",
-          "style": {
-            "navigationBarTitleText": "上传规则"
-          }
-        },
-        {
-          "path": "bill-upload-edit/bill-upload-edit",
-          "style": {
-            "navigationBarTitleText": "编辑上传规则",
-            "softinputMode": "adjustResize"
-          }
-        },
-        {
-          "path": "manual-edit/manual-edit",
-          "style": {
-            "navigationBarTitleText": "录入账单",
-            "softinputMode": "adjustResize"
-          }
-        },
-        {
-          "path": "summary/summary",
-          "style": {
-            "navigationBarTitleText": "财务汇总"
-          }
-        }
-      ]
-    },
-    {
-      "root": "pages/system",
-      "pages": [
-        {
-          "path": "user/user",
-          "style": {
-            "navigationBarTitleText": "用户管理"
-          }
-        },
-        {
-          "path": "user-edit/user-edit",
-          "style": {
-            "navigationBarTitleText": "编辑用户",
-            "softinputMode": "adjustResize"
-          }
-        },
-        {
-          "path": "role/role",
-          "style": {
-            "navigationBarTitleText": "角色管理"
-          }
-        },
-        {
-          "path": "role-edit/role-edit",
-          "style": {
-            "navigationBarTitleText": "编辑角色",
-            "softinputMode": "adjustResize"
-          }
-        },
-        {
-          "path": "category/category",
-          "style": {
-            "navigationBarTitleText": "分类管理"
-          }
-        },
-        {
-          "path": "category-edit/category-edit",
-          "style": {
-            "navigationBarTitleText": "编辑分类",
-            "softinputMode": "adjustResize"
-          }
-        },
-        {
-          "path": "backup/backup",
-          "style": {
-            "navigationBarTitleText": "数据备份"
-          }
-        },
-        {
-          "path": "run-log/run-log",
-          "style": {
-            "navigationBarTitleText": "运行日志"
-          }
-        },
-        {
-          "path": "statistics/statistics",
-          "style": {
-            "navigationBarTitleText": "数据统计"
-          }
-        },
-        {
-          "path": "uric/uric",
-          "style": {
-            "navigationBarTitleText": "尿酸血糖管理"
-          }
-        },
-        {
-          "path": "uric-edit/uric-edit",
-          "style": {
-            "navigationBarTitleText": "编辑尿酸血糖",
-            "softinputMode": "adjustResize"
-          }
-        }
-      ]
-    },
-    {
-      "root": "pages/setting",
-      "pages": [
-        {
-          "path": "account/account",
-          "style": {
-            "navigationBarTitleText": "账号设置",
-            "softinputMode": "adjustResize"
-          }
-        },
-        {
-          "path": "password/password",
-          "style": {
-            "navigationBarTitleText": "修改密码",
-            "softinputMode": "adjustResize"
-          }
-        },
-        {
-          "path": "setting/setting",
-          "style": {
-            "navigationBarTitleText": "设置",
-            "softinputMode": "adjustResize"
-          }
-        },
-        {
-          "path": "account-manage/account-manage",
-          "style": {
-            "navigationBarTitleText": "账号管理",
-            "softinputMode": "adjustResize"
-          }
-        },
-        {
-          "path": "about/about",
-          "style": {
-            "navigationBarTitleText": "关于我们"
-          }
-        },
-        {
-          "path": "group-blog/group-blog",
-          "style": {
-            "navigationBarTitleText": "博客"
-          }
-        },
-        {
-          "path": "group-finance/group-finance",
-          "style": {
-            "navigationBarTitleText": "财务"
-          }
-        },
-        {
-          "path": "group-file/group-file",
-          "style": {
-            "navigationBarTitleText": "文件"
-          }
-        },
-        {
-          "path": "group-system/group-system",
-          "style": {
-            "navigationBarTitleText": "系统"
-          }
-        },
-        {
-          "path": "env/env",
-          "style": {
-            "navigationBarTitleText": "环境切换"
-          }
-        }
-      ]
-    },
-    {
-      "root": "pages/file",
-      "pages": [
-        {
-          "path": "image/image",
-          "style": {
-            "navigationBarTitleText": "图片管理"
-          }
-        },
-        {
-          "path": "repo/list",
-          "style": {
-            "navigationBarTitleText": "我的仓库",
-            "enablePullDownRefresh": true
-          }
-        },
-        {
-          "path": "repo/files",
-          "style": {
-            "navigationBarTitleText": "文件管理"
-          }
-        },
-        {
-          "path": "repo/edit",
-          "style": {
-            "navigationBarTitleText": "编辑文件"
-          }
-        }
-      ]
-    }
-  ],
-  "preloadRule": {
-    "pages/main/main": {
-      "network": "all",
-      "packages": [
-        "pages/blog",
-        "pages/finance"
-      ]
-    }
-  },
-  "globalStyle": {
-    "navigationBarTextStyle": "black",
-    "navigationBarTitleText": "管理后台",
-    "navigationBarBackgroundColor": "#ffffff",
-    "backgroundColor": "#f8f8f8"
-  },
-  "uniIdRouter": {}
+	"easycom": {
+		"autoscan": true,
+		"custom": {
+			"^share-(.*)": "@/components/share/share-$1.vue"
+		}
+	},
+	"pages": [
+		{
+			"path": "pages/main/main",
+			"style": {
+				"navigationBarTitleText": "管理后台",
+				"navigationStyle": "custom",
+				"softinputMode": "adjustResize"
+			}
+		},
+		{
+			"path": "pages/login/login",
+			"style": {
+				"navigationBarTitleText": "登录",
+				"navigationStyle": "custom"
+			}
+		}
+	],
+	"subPackages": [
+		{
+			"root": "pages/blog",
+			"pages": [
+				{
+					"path": "article-edit/article-edit",
+					"style": {
+						"navigationBarTitleText": "文章编辑",
+						"softinputMode": "adjustResize"
+					}
+				},
+				{
+					"path": "article-detail/article-detail",
+					"style": {
+						"navigationBarTitleText": "文章详情"
+					}
+				},
+				{
+					"path": "schedule/schedule",
+					"style": {
+						"navigationBarTitleText": "日程管理"
+					}
+				},
+				{
+					"path": "medicine/medicine-box",
+					"style": {
+						"navigationBarTitleText": "我的药箱"
+					}
+				},
+				{
+					"path": "medicine/medicine-edit",
+					"style": {
+						"navigationBarTitleText": "药品编辑"
+					}
+				},
+				{
+					"path": "medicine/medicine-plan-edit",
+					"style": {
+						"navigationBarTitleText": "用药计划编辑"
+					}
+				},
+				{
+					"path": "schedule-edit/schedule-edit",
+					"style": {
+						"navigationBarTitleText": "日程编辑",
+						"softinputMode": "adjustResize"
+					}
+				},
+				{
+					"path": "web/full",
+					"style": {
+						"navigationBarTitleText": "web全屏"
+					}
+				}
+			]
+		},
+		{
+			"root": "pages/finance",
+			"pages": [
+				{
+					"path": "bill-detail/bill-detail",
+					"style": {
+						"navigationBarTitleText": "账单详情"
+					}
+				},
+				{
+					"path": "bill-edit/bill-edit",
+					"style": {
+						"navigationBarTitleText": "编辑账单",
+						"softinputMode": "adjustResize"
+					}
+				},
+				{
+					"path": "upload/upload",
+					"style": {
+						"navigationBarTitleText": "导入账单"
+					}
+				},
+				{
+					"path": "bill-upload/bill-upload",
+					"style": {
+						"navigationBarTitleText": "上传规则"
+					}
+				},
+				{
+					"path": "bill-upload-edit/bill-upload-edit",
+					"style": {
+						"navigationBarTitleText": "编辑上传规则",
+						"softinputMode": "adjustResize"
+					}
+				},
+				{
+					"path": "manual-edit/manual-edit",
+					"style": {
+						"navigationBarTitleText": "录入账单",
+						"softinputMode": "adjustResize"
+					}
+				},
+				{
+					"path": "summary/summary",
+					"style": {
+						"navigationBarTitleText": "财务汇总"
+					}
+				}
+			]
+		},
+		{
+			"root": "pages/system",
+			"pages": [
+				{
+					"path": "user/user",
+					"style": {
+						"navigationBarTitleText": "用户管理"
+					}
+				},
+				{
+					"path": "user-edit/user-edit",
+					"style": {
+						"navigationBarTitleText": "编辑用户",
+						"softinputMode": "adjustResize"
+					}
+				},
+				{
+					"path": "role/role",
+					"style": {
+						"navigationBarTitleText": "角色管理"
+					}
+				},
+				{
+					"path": "role-edit/role-edit",
+					"style": {
+						"navigationBarTitleText": "编辑角色",
+						"softinputMode": "adjustResize"
+					}
+				},
+				{
+					"path": "category/category",
+					"style": {
+						"navigationBarTitleText": "分类管理"
+					}
+				},
+				{
+					"path": "category-edit/category-edit",
+					"style": {
+						"navigationBarTitleText": "编辑分类",
+						"softinputMode": "adjustResize"
+					}
+				},
+				{
+					"path": "backup/backup",
+					"style": {
+						"navigationBarTitleText": "数据备份"
+					}
+				},
+				{
+					"path": "run-log/run-log",
+					"style": {
+						"navigationBarTitleText": "运行日志"
+					}
+				},
+				{
+					"path": "statistics/statistics",
+					"style": {
+						"navigationBarTitleText": "数据统计"
+					}
+				},
+				{
+					"path": "uric/uric",
+					"style": {
+						"navigationBarTitleText": "尿酸血糖管理"
+					}
+				},
+				{
+					"path": "uric-edit/uric-edit",
+					"style": {
+						"navigationBarTitleText": "编辑尿酸血糖",
+						"softinputMode": "adjustResize"
+					}
+				}
+			]
+		},
+		{
+			"root": "pages/setting",
+			"pages": [
+				{
+					"path": "account/account",
+					"style": {
+						"navigationBarTitleText": "账号设置",
+						"softinputMode": "adjustResize"
+					}
+				},
+				{
+					"path": "password/password",
+					"style": {
+						"navigationBarTitleText": "修改密码",
+						"softinputMode": "adjustResize"
+					}
+				},
+				{
+					"path": "setting/setting",
+					"style": {
+						"navigationBarTitleText": "设置",
+						"softinputMode": "adjustResize"
+					}
+				},
+				{
+					"path": "account-manage/account-manage",
+					"style": {
+						"navigationBarTitleText": "账号管理",
+						"softinputMode": "adjustResize"
+					}
+				},
+				{
+					"path": "about/about",
+					"style": {
+						"navigationBarTitleText": "关于我们"
+					}
+				},
+				{
+					"path": "group-blog/group-blog",
+					"style": {
+						"navigationBarTitleText": "博客"
+					}
+				},
+				{
+					"path": "group-finance/group-finance",
+					"style": {
+						"navigationBarTitleText": "财务"
+					}
+				},
+				{
+					"path": "group-file/group-file",
+					"style": {
+						"navigationBarTitleText": "文件"
+					}
+				},
+				{
+					"path": "group-system/group-system",
+					"style": {
+						"navigationBarTitleText": "系统"
+					}
+				},
+				{
+					"path": "env/env",
+					"style": {
+						"navigationBarTitleText": "环境切换"
+					}
+				}
+			]
+		},
+		{
+			"root": "pages/file",
+			"pages": [
+				{
+					"path": "image/image",
+					"style": {
+						"navigationBarTitleText": "图片管理"
+					}
+				},
+				{
+					"path": "repo/list",
+					"style": {
+						"navigationBarTitleText": "我的仓库",
+						"enablePullDownRefresh": true
+					}
+				},
+				{
+					"path": "repo/files",
+					"style": {
+						"navigationBarTitleText": "文件管理"
+					}
+				},
+				{
+					"path": "repo/edit",
+					"style": {
+						"navigationBarTitleText": "编辑文件"
+					}
+				}
+			]
+		}
+	],
+	"preloadRule": {
+		"pages/main/main": {
+			"network": "all",
+			"packages": [
+				"pages/blog",
+				"pages/finance"
+			]
+		}
+	},
+	"globalStyle": {
+		"navigationBarTextStyle": "black",
+		"navigationBarTitleText": "管理后台",
+		"navigationBarBackgroundColor": "#ffffff",
+		"backgroundColor": "#f8f8f8"
+	},
+	"uniIdRouter": {}
 }

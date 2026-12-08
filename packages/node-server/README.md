@@ -94,7 +94,7 @@ module.exports = {
   apps: [
     {
       name: 'nest_dev', // 进程名称，用于 pm2 管理[reference:1]
-      script: 'src/main.js',  // 入口文件，NestJS 打包后是 main.js[reference:2]
+      script: 'src_dev/main.js',  // 入口文件，NestJS 打包后是 main.js[reference:2]
       cwd: '/www/wwwroot/nestApi',  // 【重要】必须修改为你的项目绝对路径[reference:3]
       exec_mode: 'fork',  // 单进程模式
       instances: 1, // 只启动一个实例
