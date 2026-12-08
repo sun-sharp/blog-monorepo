@@ -21,38 +21,55 @@
       </text>
     </view>
 
-    <!-- 环境选择 -->
-    <u-cell-group title="选择环境" :border="false">
-      <u-cell
-        v-for="item in envList"
-        :key="item.key"
-        :title="item.name"
-        :label="item.desc"
-        :border="true"
-        @click="handleSelect(item.key)"
-      >
-        <template #icon>
-          <view class="env-dot" :style="{ background: item.theme }" />
-        </template>
-        <template #value>
-          <u-icon
-            v-if="envKey === item.key"
-            name="checkmark-circle-fill"
-            :color="item.theme"
-            size="22"
-          />
-        </template>
-      </u-cell>
-    </u-cell-group>
+    <!-- 环境选择：手写列表，不依赖 uview 插槽 -->
+    <view class="env-section">
+      <view class="env-section__title">选择环境</view>
+      <view class="env-list">
+        <view
+          v-for="item in envList"
+          :key="item.key"
+          class="env-item"
+          :class="{ 'env-item--active': envKey === item.key }"
+          @click="handleSelect(item.key)"
+        >
+          <view class="env-item__dot" :style="{ background: item.theme }" />
+          <view class="env-item__content">
+            <view class="env-item__name">{{ item.name }}</view>
+            <view class="env-item__desc">{{ item.desc }}</view>
+          </view>
+          <view v-if="envKey === item.key" class="env-item__check">
+            <u-icon name="checkmark-circle-fill" :color="item.theme" size="22" />
+          </view>
+        </view>
+      </view>
+    </view>
 
     <!-- 接口地址详情 -->
-    <u-cell-group title="接口地址" :border="false">
-      <u-cell title="后端基础地址" :value="config.baseUrl" />
-      <u-cell title="Capital 接口" :value="config.capitalApiUrl" />
-      <u-cell title="Blog 接口" :value="config.blogApiUrl" />
-      <u-cell title="Backup 接口" :value="config.backupApiUrl" />
-      <u-cell title="PM2 日志接口" :value="config.pm2LogApiUrl" />
-    </u-cell-group>
+    <view class="env-section">
+      <view class="env-section__title">接口地址</view>
+      <view class="env-detail">
+        <view class="env-detail__row">
+          <text class="env-detail__label">后端基础地址</text>
+          <text class="env-detail__value">{{ config.baseUrl }}</text>
+        </view>
+        <view class="env-detail__row">
+          <text class="env-detail__label">Capital 接口</text>
+          <text class="env-detail__value">{{ config.capitalApiUrl }}</text>
+        </view>
+        <view class="env-detail__row">
+          <text class="env-detail__label">Blog 接口</text>
+          <text class="env-detail__value">{{ config.blogApiUrl }}</text>
+        </view>
+        <view class="env-detail__row">
+          <text class="env-detail__label">Backup 接口</text>
+          <text class="env-detail__value">{{ config.backupApiUrl }}</text>
+        </view>
+        <view class="env-detail__row">
+          <text class="env-detail__label">PM2 日志接口</text>
+          <text class="env-detail__value">{{ config.pm2LogApiUrl }}</text>
+        </view>
+      </view>
+    </view>
 
     <!-- 提示 -->
     <view class="env-tip">
@@ -78,15 +95,20 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useEnvStore } from '../../../store/modules/env'
 import { useUserStore } from '../../../store/modules/user'
-import type { EnvKey } from '../../../utils/env'
+import { BUILTIN_ENV_KEY, ENV_LIST, type EnvKey } from '../../../utils/env'
 
 const envStore = useEnvStore()
-const { envKey, config, builtinConfig, envList, isCustom } = envStore
 
-/** 防抖：切换后到 reLaunch 完成前禁止再次操作 */
+// 直接引常量，不走 storeToRefs，彻底避开数组解构的坑
+const envList = computed(() => ENV_LIST)
+const envKey = computed(() => envStore.envKey)
+const config = computed(() => envStore.config)
+const builtinConfig = computed(() => envStore.builtinConfig)
+const isCustom = computed(() => envStore.isCustom)
+
 const switching = ref(false)
 
 const envNameMap: Record<EnvKey, string> = {
@@ -94,6 +116,14 @@ const envNameMap: Record<EnvKey, string> = {
   development: '开发环境',
   local: '本地环境',
 }
+
+onMounted(() => {
+  console.log('[env] ENV_LIST =', ENV_LIST)
+  console.log('[env] envList.length =', envList.value.length)
+  console.log('[env] envKey =', envKey.value)
+  console.log('[env] BUILTIN_ENV_KEY =', BUILTIN_ENV_KEY)
+  console.log('[env] VITE_APP_ENV =', (import.meta as any).env?.VITE_APP_ENV)
+})
 
 function handleSelect(key: EnvKey) {
   if (switching.value || key === envKey.value) return
@@ -131,13 +161,10 @@ function handleReset() {
   })
 }
 
-/** 环境已变更：重置内存态 → 提示 → 回登录页 */
 function afterEnvChanged() {
   if (switching.value) return
   switching.value = true
 
-  // storage 已在 setEnv/resetEnv 中被清空，
-  // $reset() 重新执行 state() 时会读到空 storage，自然回到默认值
   try {
     const userStore = useUserStore()
     userStore.$reset()
@@ -223,18 +250,110 @@ function afterEnvChanged() {
   }
 }
 
-.env-dot {
-  width: 16rpx;
-  height: 16rpx;
-  margin-right: 16rpx;
-  border-radius: 50%;
+.env-section {
+  margin-bottom: 24rpx;
+
+  &__title {
+    padding: 16rpx 12rpx 12rpx;
+    font-size: 26rpx;
+    color: #909399;
+  }
+}
+
+.env-list {
+  border-radius: 16rpx;
+  background: #fff;
+  overflow: hidden;
+}
+
+.env-item {
+  display: flex;
+  align-items: center;
+  padding: 28rpx 24rpx;
+  border-bottom: 1rpx solid #f2f3f5;
+  transition: background 0.15s;
+
+  &:last-child {
+    border-bottom: none;
+  }
+
+  &:active {
+    background: #f7f8fa;
+  }
+
+  &--active {
+    background: #f0f7ff;
+  }
+
+  &__dot {
+    width: 16rpx;
+    height: 16rpx;
+    margin-right: 20rpx;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  &__content {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__name {
+    font-size: 30rpx;
+    color: #303133;
+    font-weight: 500;
+  }
+
+  &__desc {
+    margin-top: 6rpx;
+    font-size: 24rpx;
+    color: #909399;
+    word-break: break-all;
+  }
+
+  &__check {
+    margin-left: 12rpx;
+    flex-shrink: 0;
+  }
+}
+
+.env-detail {
+  padding: 0 24rpx;
+  border-radius: 16rpx;
+  background: #fff;
+
+  &__row {
+    display: flex;
+    align-items: flex-start;
+    padding: 22rpx 0;
+    border-bottom: 1rpx solid #f2f3f5;
+
+    &:last-child {
+      border-bottom: none;
+    }
+  }
+
+  &__label {
+    width: 200rpx;
+    font-size: 26rpx;
+    color: #606266;
+    flex-shrink: 0;
+  }
+
+  &__value {
+    flex: 1;
+    font-size: 26rpx;
+    color: #303133;
+    text-align: right;
+    word-break: break-all;
+  }
 }
 
 .env-tip {
   display: flex;
   align-items: flex-start;
   padding: 20rpx 24rpx;
-  margin-top: 24rpx;
+  margin-top: 8rpx;
 
   &__text {
     margin-left: 10rpx;
@@ -245,6 +364,6 @@ function afterEnvChanged() {
 }
 
 .env-footer {
-  margin-top: 40rpx;
+  margin-top: 32rpx;
 }
 </style>
