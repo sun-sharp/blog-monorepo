@@ -1,59 +1,66 @@
 <template>
-  <view class="statistics-page" :class="{ dark: isDark }">
-    <view class="home-stats card" :class="{ dark: isDark }">
-      <view class="home-stats-header">
-        <view class="home-section-title-row">
-          <u-icon name="trending-up" size="32" color="#007aff" />
-          <text class="home-section-title" :class="{ dark: isDark }">数据统计</text>
-        </view>
-      </view>
-      
-      <view v-if="statLoading" class="home-stats-center">
-        <u-loading mode="circle" />
-      </view>
-      <view v-else-if="statItems.length === 0" class="home-stats-center">
-        <u-empty mode="data" text="暂无统计数据" icon-size="120" />
-      </view>
-      
-      <view v-else class="home-stats-list">
-        <view v-for="item in statItems" :key="item.label" class="home-stat-card">
-          <view 
-            class="home-stat-main" 
-            :class="{ 'home-stat-main-clickable': item.url || item.tab !== undefined, dark: isDark }" 
-            @click="onStatClick(item)"
-          >
-            <view :class="['home-stat-icon', item.theme]">
-              <u-icon v-if="item.iconType === 'sharp-icon'" :name="item.icon" size="36" color="#fff" custom-prefix="sharp-icon" />
-              <u-icon v-else :name="item.icon" size="36" color="#fff" />
+  <!-- 最外层增加 u-config-provider，对齐 summary 页面 -->
+  <u-config-provider :dark-mode="mode">
+    <view class="statistics-page-wrap" :class="{ dark: isDark }">
+      <scroll-view scroll-y class="statistics-scroll">
+        
+        <view class="home-stats card" :class="{ dark: isDark }">
+          <view class="home-stats-header">
+            <view class="home-section-title-row">
+              <u-icon name="trending-up" size="32" color="#007aff" />
+              <text class="home-section-title" :class="{ dark: isDark }">数据统计</text>
             </view>
-            <view class="home-stat-meta">
-              <text class="home-stat-value" :class="{ dark: isDark }">{{ item.value }}</text>
-              <text class="home-stat-label" :class="{ dark: isDark }">{{ item.label }}</text>
-            </view>
-            <u-icon v-if="item.url || item.tab !== undefined" name="arrow-right" size="28" :color="isDark ? '#7d8085' : '#ccc'" />
           </view>
           
-          <view v-if="item.children && item.children.length > 0" class="home-stat-children" :class="{ dark: isDark }">
-            <u-grid :col="item.gridCol || 2" :border="false">
-              <u-grid-item 
-                v-for="child in item.children" 
-                :key="child.label" 
-                :bg-color="isDark ? '#303030' : ''" 
-                @click="onStatChildrenClick(child)"
+          <view v-if="statLoading" class="home-stats-center">
+            <u-loading mode="circle" />
+          </view>
+          <view v-else-if="statItems.length === 0" class="home-stats-center">
+            <u-empty mode="data" text="暂无统计数据" icon-size="120" />
+          </view>
+          
+          <view v-else class="home-stats-list">
+            <view v-for="item in statItems" :key="item.label" class="home-stat-card">
+              <view 
+                class="home-stat-main" 
+                :class="{ 'home-stat-main-clickable': item.url || item.tab !== undefined, dark: isDark }" 
+                @click="onStatClick(item)"
               >
-                <view class="home-stat-child-icon" :class="child.theme || 'nav-icon-green'">
-                  <u-icon v-if="child.iconType === 'sharp-icon'" :name="child.icon" size="36" color="#fff" custom-prefix="sharp-icon" />
-                  <u-icon v-else :name="child.icon" size="36" color="#fff" />
+                <view :class="['home-stat-icon', item.theme]">
+                  <u-icon v-if="item.iconType === 'sharp-icon'" :name="item.icon" size="36" color="#fff" custom-prefix="sharp-icon" />
+                  <u-icon v-else :name="item.icon" size="36" color="#fff" />
                 </view>
-                <text class="home-stat-child-label" :class="{ dark: isDark }">{{ child.label }}</text>
-                <text class="home-stat-child-value" :class="{ dark: isDark }">{{ child.count }}</text>
-              </u-grid-item>
-            </u-grid>
+                <view class="home-stat-meta">
+                  <text class="home-stat-value" :class="{ dark: isDark }">{{ item.value }}</text>
+                  <text class="home-stat-label" :class="{ dark: isDark }">{{ item.label }}</text>
+                </view>
+                <u-icon v-if="item.url || item.tab !== undefined" name="arrow-right" size="28" :color="isDark ? '#7d8085' : '#ccc'" />
+              </view>
+              
+              <view v-if="item.children && item.children.length > 0" class="home-stat-children" :class="{ dark: isDark }">
+                <u-grid :col="item.gridCol || 2" :border="false">
+                  <u-grid-item 
+                    v-for="child in item.children" 
+                    :key="child.label" 
+                    :bg-color="isDark ? '#303030' : ''" 
+                    @click="onStatChildrenClick(child)"
+                  >
+                    <view class="home-stat-child-icon" :class="child.theme || 'nav-icon-green'">
+                      <u-icon v-if="child.iconType === 'sharp-icon'" :name="child.icon" size="36" color="#fff" custom-prefix="sharp-icon" />
+                      <u-icon v-else :name="child.icon" size="36" color="#fff" />
+                    </view>
+                    <text class="home-stat-child-label" :class="{ dark: isDark }">{{ child.label }}</text>
+                    <text class="home-stat-child-value" :class="{ dark: isDark }">{{ child.count }}</text>
+                  </u-grid-item>
+                </u-grid>
+              </view>
+            </view>
           </view>
         </view>
-      </view>
+        
+      </scroll-view>
     </view>
-  </view>
+  </u-config-provider>
 </template>
 
 <script lang="ts" setup>
@@ -91,7 +98,8 @@ interface StatCardItem {
 }
 
 const userStore = useUserStore();
-const { isDark } = useAppTheme();
+// 补充解构出 mode 变量
+const { isDark, mode } = useAppTheme();
 const userInfo = computed(() => userStore.getUserInfo);
 
 const statData = ref<ApiHomeStatistics | null>(null);
@@ -215,8 +223,6 @@ const statItems = computed<StatCardItem[]>(() => {
 
 function onStatClick(item: StatCardItem) {
   if (item.tab !== undefined) {
-    // 如果是 Tab 切换，可能需要返回到首页并切换 Tab (视你的业务逻辑而定)
-    // 这里建议使用 uni.switchTab 或者重新跳转首页
     uni.navigateBack(); 
     setTimeout(() => {
       emitSwitchTab(item.tab!);
@@ -253,7 +259,6 @@ async function loadStatistics() {
   }
 }
 
-// 图标映射辅助函数
 function financialSourceIcon(source: string): { icon: string; iconType?: string; theme: string } {
   const bankMap: Record<string, { icon: string; iconType?: string; theme: string }> = {
     '1': { icon: 'gongshangyinhang', iconType: 'sharp-icon', theme: 'theme-orange' },
@@ -275,9 +280,7 @@ function financialSourceIcon(source: string): { icon: string; iconType?: string;
   }
 }
 
-function childSourceIcon(source: string): { icon: string; iconType?: string; theme: string } {
-  return financialSourceIcon(source);
-}
+function childSourceIcon(source: string) { return financialSourceIcon(source); }
 
 function imageSourceIcon(source: string): { icon: string; iconType?: string; theme: string } {
   switch (source) {
@@ -298,33 +301,42 @@ onMounted(() => {
   loadStatistics();
 });
 
-// 每次进入页面时刷新数据
 onShow(() => {
   loadStatistics();
 });
 </script>
 
 <style lang="scss" scoped>
-.statistics-page {
-  min-height: 100vh;
-  padding: 20rpx;
-  box-sizing: border-box;
-  background-color: #f4f8fb; /* 与首页保持一致的背景 */
+/* 1. 外层容器：包裹 u-config-provider 下的 view，确保 flex 高度生效 */
+.statistics-page-wrap {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+  /* #ifdef H5 */
+  height: 100%;
+  /* #endif */
+  background-color: #f4f8fb;
 
   &.dark {
-    background-color: #1a1a1a; /* 假设暗黑模式背景 */
+    background-color: $dark-page-bg;
   }
 }
 
-/* --- 从原首页拷贝过来的样式 --- */
+/* 2. 滚动区域 */
+.statistics-scroll {
+  flex: 1;
+  height: 0;
+  padding: 20rpx;
+  padding-bottom: calc(20rpx + env(safe-area-inset-bottom));
+  box-sizing: border-box;
+}
+
 .home-section-title {
   font-size: 30rpx;
   font-weight: 700;
   color: #1f2937;
-
-  &.dark {
-    color: $dark-text-color;
-  }
+  &.dark { color: $dark-text-color; }
 }
 
 .home-section-title-row {
@@ -357,9 +369,9 @@ onShow(() => {
   align-items: center;
   border-radius: 16rpx;
   padding: 24rpx;
-  background-color: #ffffff; /* 改为白色更贴合卡片感 */
+  background-color: #ffffff;
   transition: background-color 0.2s;
-  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.03); /* 增加一点阴影 */
+  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.03);
 
   &.dark {
     background-color: $dark-chip-bg;
@@ -380,7 +392,6 @@ onShow(() => {
   flex-shrink: 0;
 }
 
-/* 主题颜色 */
 .theme-blue { background: linear-gradient(135deg, #4facfe, #007aff); }
 .theme-green { background: linear-gradient(135deg, #43e97b, #38f9d7); }
 .theme-orange { background: linear-gradient(135deg, #fa709a, #fee140); }
@@ -398,10 +409,7 @@ onShow(() => {
   font-size: 36rpx;
   font-weight: 700;
   color: $uni-text-color;
-
-  &.dark {
-    color: $dark-text-color;
-  }
+  &.dark { color: $dark-text-color; }
 }
 
 .home-stat-label {
@@ -409,17 +417,14 @@ onShow(() => {
   font-weight: 500;
   color: #6b7280;
   margin-top: 6rpx;
-
-  &.dark {
-    color: $dark-text-color-3;
-  }
+  &.dark { color: $dark-text-color-3; }
 }
 
 .home-stat-children {
   margin-top: 16rpx;
   padding: 16rpx 24rpx;
   border-top: 1rpx solid #e5e5e5;
-  background-color: #ffffff; /* 补充白色背景 */
+  background-color: #ffffff;
   border-radius: 16rpx;
 
   &.dark {
@@ -444,10 +449,7 @@ onShow(() => {
   color: #6b7280;
   margin-top: 12rpx;
   text-align: center;
-
-  &.dark {
-    color: $dark-text-color-3;
-  }
+  &.dark { color: $dark-text-color-3; }
 }
 
 .home-stat-child-value {
@@ -456,9 +458,6 @@ onShow(() => {
   color: $uni-text-color;
   margin-top: 2rpx;
   text-align: center;
-
-  &.dark {
-    color: $dark-text-color;
-  }
+  &.dark { color: $dark-text-color; }
 }
 </style>
