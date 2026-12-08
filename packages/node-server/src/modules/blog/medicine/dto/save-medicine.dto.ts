@@ -1,6 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { IsArray, IsNotEmpty, IsNumber, IsOptional, IsString } from 'class-validator';
-
+import { Type } from 'class-transformer';
 export class SaveMedicineDto {
   @ApiPropertyOptional({ description: '药品ID（编辑时传）' })
   @IsOptional()
@@ -28,6 +28,7 @@ export class SaveMedicineDto {
   images?: string[];
 
   @ApiProperty({ description: '当前余量' })
+  @Type(() => Number)
   @IsNumber()
   stock: number;
 
@@ -36,6 +37,7 @@ export class SaveMedicineDto {
   unit: string;
 
   @ApiProperty({ description: '余量阈值' })
+  @Type(() => Number)
   @IsNumber()
   stockThreshold: number;
 

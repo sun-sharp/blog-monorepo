@@ -11,7 +11,7 @@
     </view>
 
     <view v-else class="editor">
-      <u-textarea v-model="content" placeholder="请输入文件内容" :maxlength="-1" count height="800rpx" border="none" />
+      <u-textarea v-model="content" placeholder="请输入文件内容" :maxlength="-1" count height="1200rpx" confirm-type="return" />
     </view>
 
     <view class="footer">

@@ -9,7 +9,7 @@
     </view>
 
     <view class="main-content">
-      <!-- 左侧分类 (静态展示，可动态生成) -->
+      <!-- 左侧分类 -->
       <scroll-view scroll-y class="sidebar">
         <view 
           v-for="(cat, index) in categories" 
@@ -63,16 +63,17 @@
   </view>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref, computed, onMounted } from 'vue';
-import { request } from '@/utils/request'; // 假设你封装了请求
+// 修复：正确的相对路径引入 api
+import { getMedicineBox } from '../../../api/blog/medicine';
+import type { ApiMedicineBoxItem } from '/#/api/blog/medicine';
 
 const keyword = ref('');
 const currentCategory = ref('all');
 const defaultImg = 'https://via.placeholder.com/120?text=无图';
 
-// 从后端获取的真实数据列表
-const medList = ref([]);
+const medList = ref<ApiMedicineBoxItem[]>([]);
 
 const categories = ref([
   { id: 'all', name: '全部' },
@@ -82,9 +83,12 @@ const categories = ref([
 ]);
 
 const fetchData = async () => {
-  const res = await request.get('/medication/medicine/box');
-  if (res.code === 200) {
-    medList.value = res.result;
+  try {
+    // 直接调用 API 方法
+    const res: any = await getMedicineBox();
+    medList.value = res || [];
+  } catch (error) {
+    console.error('获取药箱失败', error);
   }
 };
 
@@ -98,13 +102,12 @@ const filteredList = computed(() => {
   });
 });
 
-const goToEdit = (id) => {
-  uni.navigateTo({ url: `/pages/medicine/edit${id ? '?id=' + id : ''}` });
+const goToEdit = (id?: string) => {
+  uni.navigateTo({ url: `/pages/blog/medicine/medicine-edit${id ? '?id=' + id : ''}` });
 };
 </script>
 
 <style lang="scss" scoped>
-/* 上一轮回复中的样式代码，可直接粘贴 */
 .medicine-box-wrapper { height: 100vh; display: flex; flex-direction: column; background-color: #f5f7fa; }
 .header-search { padding: 20rpx; background-color: #fff; }
 .search-input { background: #f3f4f6; border-radius: 30rpx; padding: 10rpx 20rpx; display: flex; align-items: center; }

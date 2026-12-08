@@ -52,9 +52,15 @@
           }
         },
         {
-          "path:"medicine/medicine-edit",
+          "path":"medicine/medicine-edit",
           "style": {
             "navigationBarTitleText": "药品编辑"
+          }
+        },
+        {
+          "path":"medicine/medicine-plan-edit",
+          "style": {
+            "navigationBarTitleText": "用药计划编辑"
           }
         },
         {
