@@ -53,8 +53,8 @@
         <view class="create-sub">位置：{{ currentPath || '根目录' }}</view>
         <u-input v-model="createName" :placeholder="createType === 'file' ? '例如：index.md' : '例如：docs'" />
         <view class="create-actions">
-          <u-button text="取消" custom-style="flex:1;margin-right:20rpx" @click="createVisible = false" />
-          <u-button type="primary" text="确认" :loading="creating" custom-style="flex:1" @click="confirmCreate" />
+          <u-button plain size="medium" text="取消" @click="createVisible = false" />
+          <u-button size="medium" type="primary" text="确认" :loading="creating" @click="confirmCreate" />
         </view>
       </view>
     </u-popup>
