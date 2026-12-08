@@ -7,6 +7,19 @@
 - bm-am-xxx 表示修改了子项目admin-mobile的代码
 - bm-ns-www-aw-am-xxx 表示修改了子项目node-server、website、admin-web、admin-mobile的代码
 
+## bm-ns-am-4.5.20 (2026-12-09)
+- server 端
+  1. 添加打卡表和对应接口
+  2. 添加用药计划接口
+- 移动管理端
+  1. 优化代码仓库模块样式
+  2. 新增环境切换页面
+  3. 新增数据统计页面，修改首页展示
+  4. 添加我的药箱打卡
+  5. 添加用药计划新增编辑页面
+  6. 修改 尿酸血糖管理 标题问题
+  7. 更新 uview-pro组件 和 修改主题切换问题
+
 ## bm-ns-am-4.5.19 (2026-11-30)
 - server 端
   1. 加上 whitelist 之后的问题修复
