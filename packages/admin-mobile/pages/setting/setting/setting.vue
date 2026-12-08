@@ -5,7 +5,8 @@
         <view class="setting-list card" :class="{ dark: isDark }">
           <u-cell-group :border="false">
             <u-cell-item title="账号管理" icon="account" @click="navigateTo('/pages/setting/account-manage/account-manage')" />
-            <u-cell-item title="关于我们" icon="info-circle" @click="navigateTo('/pages/setting/about/about')" />   <u-cell-item title="环境切换" icon="info-circle" @click="navigateTo('/pages/setting/env/env')" />
+            <u-cell-item title="环境切换" icon="info-circle" @click="navigateTo('/pages/setting/env/env')" />
+            <u-cell-item title="关于我们" icon="info-circle" @click="navigateTo('/pages/setting/about/about')" />
           </u-cell-group>
         </view>
       </scroll-view>
@@ -45,6 +46,9 @@
 <style lang="scss" scoped>
   .setting-page {
     height: 100vh;
+    /* #ifdef H5 */
+    height: 100%;
+    /* #endif */
     display: flex;
     flex-direction: column;
     background-color: $uni-bg-color-grey;
