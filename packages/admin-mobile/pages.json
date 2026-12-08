@@ -165,6 +165,12 @@
           }
         },
         {
+          "path": "statistics/statistics",
+          "style": {
+            "navigationBarTitleText": "数据统计"
+          }
+        },
+        {
           "path": "uric/uric",
           "style": {
             "navigationBarTitleText": "尿酸血糖管理"

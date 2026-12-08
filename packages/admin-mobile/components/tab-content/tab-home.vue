@@ -1,8 +1,9 @@
 <template>
   <scroll-view scroll-y class="home-page" :class="{ dark: isDark }">
+    <!-- 快捷功能区 (增加至4列) -->
     <view class="home-quick-nav card" :class="{ dark: isDark }">
       <text class="home-section-title" :class="{ dark: isDark }">快捷功能</text>
-      <u-grid :col="3" :border="false">
+      <u-grid :col="4" :border="false">
         <u-grid-item :bg-color="isDark ? '#303030' : ''" @click="navigateTo('/pages/blog/schedule/schedule')">
           <view class="nav-icon-wrap nav-icon-green">
             <u-icon name="calendar" size="40" color="#fff" />
@@ -21,535 +22,410 @@
           </view>
           <text class="nav-label" :class="{ dark: isDark }">汇总</text>
         </u-grid-item>
+        <!-- 新增：统计图标（路径已更新） -->
+        <u-grid-item :bg-color="isDark ? '#303030' : ''" @click="navigateTo('/pages/system/statistics/statistics')">
+          <view class="nav-icon-wrap nav-icon-purple">
+            <u-icon name="trending-up" size="40" color="#fff" />
+          </view>
+          <text class="nav-label" :class="{ dark: isDark }">统计</text>
+        </u-grid-item>
       </u-grid>
     </view>
 
-    <view class="home-stats card" :class="{ dark: isDark }">
-      <view class="home-stats-header">
-        <view class="home-section-title-row">
-          <u-icon name="trending-up" size="32" color="#007aff" />
-          <text class="home-section-title" :class="{ dark: isDark }">数据统计</text>
-        </view>
-      </view>
-      <view v-if="statLoading" class="home-stats-center">
-        <u-loading mode="circle" />
-      </view>
-      <view v-else-if="statItems.length === 0" class="home-stats-center">
-        <u-empty mode="data" text="暂无统计数据" icon-size="120" />
-      </view>
-      <view v-else class="home-stats-list">
-        <view v-for="item in statItems" :key="item.label" class="home-stat-card">
-          <view class="home-stat-main" :class="{ 'home-stat-main-clickable': item.url || item.tab !== undefined, dark: isDark }" @click="onStatClick(item)">
-            <view :class="['home-stat-icon', item.theme]">
-              <u-icon v-if="item.iconType === 'sharp-icon'" :name="item.icon" size="36" color="#fff" custom-prefix="sharp-icon" />
-              <u-icon v-else :name="item.icon" size="36" color="#fff" />
-            </view>
-            <view class="home-stat-meta">
-              <text class="home-stat-value" :class="{ dark: isDark }">{{ item.value }}</text>
-              <text class="home-stat-label" :class="{ dark: isDark }">{{ item.label }}</text>
-            </view>
-            <u-icon v-if="item.url || item.tab !== undefined" name="arrow-right" size="28" :color="isDark ? '#7d8085' : '#ccc'" />
-          </view>
-          <view v-if="item.children && item.children.length > 0" class="home-stat-children" :class="{ dark: isDark }">
-            <u-grid :col="item.gridCol || 2" :border="false">
-              <u-grid-item v-for="child in item.children" :key="child.label" :bg-color="isDark ? '#303030' : ''" @click="onStatChildrenClick(child)">
-                <view class="home-stat-child-icon" :class="child.theme || 'nav-icon-green'">
-                  <u-icon v-if="child.iconType === 'sharp-icon'" :name="child.icon" size="36" color="#fff" custom-prefix="sharp-icon" />
-                  <u-icon v-else :name="child.icon" size="36" color="#fff" />
-                </view>
-                <text class="home-stat-child-label" :class="{ dark: isDark }">{{ child.label }}</text>
-                <text class="home-stat-child-value" :class="{ dark: isDark }">{{ child.count }}</text>
-              </u-grid-item>
-            </u-grid>
+    <!-- 根据图片还原的打卡 UI 区域 -->
+    <view class="record-container">
+      <!-- 顶部日期滑动条 -->
+      <scroll-view scroll-x class="date-scroll" :show-scrollbar="false">
+        <view class="date-list">
+          <view 
+            v-for="(day, index) in dateList" 
+            :key="index" 
+            class="date-item" 
+            :class="{ active: currentDate === index, 'today': day.date === '今' }"
+            @click="currentDate = index"
+          >
+            <text class="date-num">{{ day.date }}</text>
+            <view v-if="currentDate === index" class="date-indicator"></view>
           </view>
         </view>
+      </scroll-view>
+
+      <!-- 用药/喝水 Tab -->
+      <view class="record-tabs">
+        <view class="tab-btn" :class="{ active: activeTab === 0 }" @click="activeTab = 0">用药(4)</view>
+        <view class="tab-btn" :class="{ active: activeTab === 1 }" @click="activeTab = 1">喝水(0)</view>
+      </view>
+
+      <!-- 列表内容 -->
+      <view class="record-list" v-if="activeTab === 0">
+        <view v-for="(group, gIndex) in recordData" :key="gIndex" class="time-group">
+          <!-- 时间与一键打卡 -->
+          <view class="time-header">
+            <text class="time-text">{{ group.time }}</text>
+            <view v-if="group.showOneClick" class="one-click-btn">
+              <text>一键打卡</text>
+            </view>
+          </view>
+
+          <!-- 药品卡片 -->
+          <view class="med-card" v-for="(item, iIndex) in group.items" :key="iIndex">
+            <view class="med-image">
+              <image class="med-img" :src="item.image" mode="aspectFill"></image>
+            </view>
+            <view class="med-info">
+              <text class="med-name">{{ item.name }}</text>
+              <view class="med-desc">
+                <text class="tag">本人</text>
+                <text class="dosage">{{ item.dosage }}</text>
+              </view>
+            </view>
+            <!-- 打卡圆圈 -->
+            <view class="check-btn">
+              <view class="circle"></view>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 右下角悬浮按钮 -->
+    <view class="fab-container">
+      <view class="fab-tooltip">
+        <u-icon name="edit-pen" size="32" color="#4b5563" />
+        <text class="tooltip-text">记一下</text>
+      </view>
+      <view class="fab-btn">
+        <u-icon name="plus" size="48" color="#fff" />
       </view>
     </view>
   </scroll-view>
 </template>
 
 <script lang="ts" setup>
-  import { ref, computed, watch, onMounted } from 'vue';
-  import { useUserStore } from '../../store';
-  import { homeStatisticsApi } from '../../api';
-  import { emitSwitchTab } from '../../composables/useTabBus';
-  import { useAppTheme } from '../../composables/useAppTheme';
-  import type { ApiHomeStatistics, ApiHomeStatFinancialTypeCount, ApiHomeStatImageSourceCount } from '/#/api/blog/home-statistics';
-  import { consumeRefreshFlag } from '../../composables/useRefreshFlag';
+import { ref, watch, onMounted } from 'vue';
+import { useUserStore } from '../../store';
+import { useAppTheme } from '../../composables/useAppTheme';
+import { consumeRefreshFlag } from '../../composables/useRefreshFlag';
 
-  interface StatCardChildItem {
-    label: string;
-    count: number;
-    icon?: string;
-    iconType?: string;
-    theme?: string;
-    url?: string;
-    tab?: number;
-    source?: string;
-    bankType?: number;
-    query?: string;
+const props = defineProps<{ active: boolean }>();
+
+const userStore = useUserStore();
+const { isDark } = useAppTheme();
+const inited = ref(false);
+
+// --- 页面打卡 UI 逻辑与数据 ---
+const activeTab = ref(0);
+const currentDate = ref(1); // 默认选中“今”
+
+const dateList = ref([
+  { date: '7' },
+  { date: '今' }, 
+  { date: '9' },
+  { date: '10' },
+  { date: '11' },
+  { date: '12' },
+  { date: '13' }
+]);
+
+// 模拟图片上的用药数据
+const recordData = ref([
+  {
+    time: '21:00',
+    showOneClick: true,
+    items: [
+      { name: '尿酸测试条', dosage: '本次1片', image: 'https://via.placeholder.com/80?text=Uric' },
+      { name: '非布司他片', dosage: '本次1片', image: 'https://via.placeholder.com/80?text=Febu' }
+    ]
+  },
+  {
+    time: '21:30',
+    showOneClick: false,
+    items: [
+      { name: '布地奈德福莫特罗粉吸...', dosage: '本次1吸', image: 'https://via.placeholder.com/80?text=Bud' }
+    ]
+  },
+  {
+    time: '22:30',
+    showOneClick: false,
+    items: [
+      { name: '阿达帕林凝胶', dosage: '本次适量', image: 'https://via.placeholder.com/80?text=Ada' }
+    ]
   }
+]);
 
-  interface StatCardItem {
-    icon: string;
-    iconType?: string;
-    label: string;
-    value: number;
-    theme: string;
-    url?: string;
-    tab?: number;
-    gridCol?: number;
-    children?: StatCardChildItem[];
+function navigateTo(url: string) {
+  uni.navigateTo({ url });
+}
+
+function checkRefresh() {
+  if (inited.value && consumeRefreshFlag('bill')) {
+    // 后续有实际业务刷新需求可加在这里
   }
+}
 
-  const props = defineProps<{ active: boolean }>();
+onMounted(() => {
+  inited.value = true;
+});
 
-  const userStore = useUserStore();
-  const { isDark } = useAppTheme();
-
-  const userInfo = computed(() => userStore.getUserInfo);
-  const statData = ref<ApiHomeStatistics | null>(null);
-  const statLoading = ref(false);
-  const inited = ref(false);
-
-  const statItems = computed<StatCardItem[]>(() => {
-    const d = statData.value;
-    if (!d) return [];
-
-    const financialChildren: StatCardItem['children'] = [];
-    const financialTypeCount = d.financialTypeCount || [];
-    financialTypeCount.forEach((item: ApiHomeStatFinancialTypeCount) => {
-      const typeIcon = financialSourceIcon(item.source);
-      const typeItem: StatCardChildItem = {
-        label: item.label,
-        count: item.count,
-        ...typeIcon,
-        tab: 2,
-        source: item.source,
-      };
-      financialChildren.push(typeItem);
-      (item.children || []).forEach((child: ApiHomeStatFinancialTypeCount) => {
-        const bankType = Number(child.source.replace('bank_', ''));
-        financialChildren.push({
-          label: child.label,
-          count: child.count,
-          ...childSourceIcon(child.source),
-          tab: 2,
-          source: 'bank',
-          bankType: Number.isNaN(bankType) ? undefined : bankType,
-        });
-      });
-    });
-
-    const imageCount = (d.imageTypeCount || []).reduce((sum, m) => sum + m.count, 0);
-    const imageChildren: StatCardItem['children'] = (d.imageSourceCount || []).map((item: ApiHomeStatImageSourceCount) => ({
-      label: item.label,
-      count: item.count,
-      ...imageSourceIcon(item.source),
-      url: '/pages/file/image/image',
-      query: `source=${item.source}`,
-    }));
-
-    const uricChildren: StatCardItem['children'] = (d.uricTypeCount || []).map((item) => ({
-      label: item.type === 'uricAcid' ? '尿酸' : '血糖',
-      count: item.count,
-      ...uricSourceIcon(item.type),
-      url: '/pages/system/uric/uric',
-    }));
-
-    return [
-      {
-        icon: 'red-packet',
-        iconType: 'sharp-icon',
-        label: '财务账单',
-        value: d.financialCount,
-        theme: 'theme-blue',
-        tab: 2,
-        gridCol: 4,
-        children: financialChildren,
-      },
-      {
-        icon: 'book',
-        iconType: 'sharp-icon',
-        label: '文章',
-        value: d.articleCount,
-        theme: 'theme-green',
-        tab: 1,
-      },
-      {
-        icon: 'tupian',
-        iconType: 'sharp-icon',
-        label: '图片',
-        value: imageCount,
-        theme: 'theme-orange',
-        url: '/pages/file/image/image',
-        gridCol: 2,
-        children: imageChildren,
-      },
-      {
-        icon: 'blood-sugar',
-        iconType: 'sharp-icon',
-        label: '尿酸血糖测量',
-        value: d.uricCount,
-        theme: 'theme-purple',
-        url: '/pages/system/uric/uric',
-        gridCol: 2,
-        children: uricChildren,
-      },
-      {
-        icon: 'account',
-        label: '用户',
-        value: d.userCount,
-        theme: 'theme-cyan',
-        url: '/pages/system/user/user',
-      },
-      {
-        icon: 'role',
-        iconType: 'sharp-icon',
-        label: '角色',
-        value: d.roleCount,
-        theme: 'theme-purple',
-        url: '/pages/system/role/role',
-      },
-      {
-        icon: 'caidanguanli',
-        iconType: 'sharp-icon',
-        label: '菜单',
-        value: d.menuCount,
-        theme: 'theme-blue',
-      },
-      {
-        icon: 'API',
-        iconType: 'sharp-icon',
-        label: '接口',
-        value: d.apiCount,
-        theme: 'theme-green',
-      },
-    ];
-  });
-
-  function onStatClick(item: StatCardItem) {
-    if (item.tab !== undefined) {
-      emitSwitchTab(item.tab);
-      return;
-    }
-    if (item.url) {
-      navigateTo(item.url);
+watch(
+  () => props.active,
+  (val) => {
+    if (val && inited.value && userStore.getUserInfo.userId) {
+      // 刷新逻辑
     }
   }
+);
 
-  function onStatChildrenClick(child: StatCardChildItem) {
-    if (child.tab !== undefined) {
-      emitSwitchTab({ target: child.tab, source: child.source, bankType: child.bankType });
-      return;
-    }
-    if (child.url) {
-      navigateTo(child.query ? `${child.url}?${child.query}` : child.url);
-    }
-  }
-
-  async function loadStatistics() {
-    if (!userInfo.value.userId) return;
-    statLoading.value = true;
-    try {
-      statData.value = await homeStatisticsApi.homeStatistics();
-    } catch {
-      statData.value = null;
-    } finally {
-      statLoading.value = false;
-    }
-  }
-
-  function navigateTo(url: string) {
-    uni.navigateTo({ url });
-  }
-
-  function financialSourceIcon(source: string): { icon: string; iconType?: string; theme: string } {
-    const bankMap: Record<string, { icon: string; iconType?: string; theme: string }> = {
-      '1': { icon: 'gongshangyinhang', iconType: 'sharp-icon', theme: 'theme-orange' },
-      '2': { icon: 'nongyeyinxing', iconType: 'sharp-icon', theme: 'theme-orange' },
-      '3': { icon: 'jiansheyinxing', iconType: 'sharp-icon', theme: 'theme-orange' },
-      '4': { icon: 'minshengyinxing', iconType: 'sharp-icon', theme: 'theme-orange' },
-      '5': { icon: 'book', iconType: 'sharp-icon', theme: 'theme-orange' },
-    };
-    if (source.startsWith('bank_')) {
-      const bankIcon = bankMap[source.slice(5)];
-      if (bankIcon) return bankIcon;
-    }
-    switch (source) {
-      case 'weChat':
-        return { icon: 'weixin-fill', theme: 'theme-orange' };
-      case 'aliPay':
-        return { icon: 'zhifubao', theme: 'theme-orange' };
-      case 'bank':
-        return { icon: 'red-packet', theme: 'theme-orange' };
-      case 'manual':
-        return { icon: 'edit-pen', theme: 'theme-orange' };
-      default:
-        return { icon: 'red-packet', theme: 'theme-orange' };
-    }
-  }
-
-  function childSourceIcon(source: string): { icon: string; iconType?: string; theme: string } {
-    return financialSourceIcon(source);
-  }
-
-  function imageSourceIcon(source: string): { icon: string; iconType?: string; theme: string } {
-    switch (source) {
-      case 'user':
-        return { icon: 'account', theme: 'theme-green' };
-      case 'article':
-        return { icon: 'book', iconType: 'sharp-icon', theme: 'theme-green' };
-      default:
-        return { icon: 'tupian', iconType: 'sharp-icon', theme: 'theme-green' };
-    }
-  }
-
-  function uricSourceIcon(type: string): { icon: string; iconType?: string; theme: string } {
-    switch (type) {
-      case 'uricAcid':
-        return { icon: 'shequxietangceliang', iconType: 'sharp-icon', theme: 'theme-blue' };
-      default:
-        return { icon: 'yiyuan', iconType: 'sharp-icon', theme: 'theme-green' };
-    }
-  }
-
-  function checkRefresh() {
-    if (inited.value && consumeRefreshFlag('bill')) {
-      loadStatistics();
-    }
-  }
-
-  onMounted(() => {
-    loadStatistics();
-    inited.value = true;
-  });
-
-  watch(
-    () => props.active,
-    (val) => {
-      if (val && inited.value && userInfo.value.userId) {
-        loadStatistics();
-      }
-    }
-  );
-
-  defineExpose({
-    checkRefresh,
-  });
+defineExpose({
+  checkRefresh,
+});
 </script>
 
 <style lang="scss" scoped>
-  .home-page {
-    height: 100%;
-    padding: 0 20rpx;
-    padding-bottom: 20rpx;
-    box-sizing: border-box;
+.home-page {
+  height: 100%;
+  padding: 0 20rpx;
+  padding-bottom: 120rpx; /* 给底部悬浮按钮留出空间 */
+  box-sizing: border-box;
+  background-color: #f4f8fb; /* 匹配图片的浅蓝背景 */
+  
+  /* 如果需要暗黑模式背景 */
+  &.dark {
+    background-color: #121212;
+  }
+}
+
+.home-section-title {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #1f2937;
+  &.dark { color: $dark-text-color; }
+}
+
+.nav-icon-wrap {
+  width: 88rpx;
+  height: 88rpx;
+  border-radius: 26rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.nav-icon-blue { background: linear-gradient(135deg, #4facfe, #007aff); }
+.nav-icon-green { background: linear-gradient(135deg, #43e97b, #38f9d7); }
+.nav-icon-orange { background: linear-gradient(135deg, #fa709a, #fee140); }
+.nav-icon-purple { background: linear-gradient(135deg, #a18cd1, #fbc2eb); }
+
+.nav-label {
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #374151;
+  margin-top: 14rpx;
+  &.dark { color: $dark-text-color-2; }
+}
+
+/* --- 打卡 UI 区域样式 --- */
+.record-container {
+  margin-top: 24rpx;
+}
+
+/* 顶部日期滑动条 */
+.date-scroll {
+  white-space: nowrap;
+  width: 100%;
+  margin-bottom: 24rpx;
+}
+.date-list {
+  display: inline-flex;
+  gap: 12rpx;
+}
+.date-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 86rpx;
+  height: 96rpx;
+  border-radius: 12rpx;
+  background-color: #e6edf5; /* 未选中时的灰蓝色背景 */
+  position: relative;
+  transition: all 0.2s;
+  
+  &.today {
+    background-color: #fdf0e6; /* “今”未选中时的特殊淡橙色背景 */
+    .date-num { color: #d97706; }
   }
 
-  .home-section-title {
-    font-size: 30rpx;
-    font-weight: 700;
-    color: #1f2937;
-
-    &.dark {
-      color: $dark-text-color;
+  &.active {
+    background-color: #fff;
+    box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.05);
+    border: 2rpx solid #007aff;
+    
+    .date-num { color: #007aff; font-weight: bold; }
+    .date-day { color: #007aff; }
+    
+    /* 覆盖 today 的样式，选中时统一变蓝色 */
+    &.today {
+      background-color: #e6f0ff;
+      border-color: #007aff;
     }
   }
+}
+.date-num {
+  font-size: 32rpx;
+  color: #4b5563;
+}
+.date-indicator {
+  position: absolute;
+  bottom: 8rpx;
+  width: 20rpx;
+  height: 4rpx;
+  border-radius: 2rpx;
+  background-color: #007aff;
+}
 
-  .grid-dark {
-    background-color: $dark-chip-bg;
+/* 用药/喝水 Tab */
+.record-tabs {
+  display: flex;
+  gap: 16rpx;
+  margin-bottom: 30rpx;
+}
+.tab-btn {
+  padding: 10rpx 36rpx;
+  border-radius: 30rpx;
+  font-size: 28rpx;
+  color: #6b7280;
+  background-color: #e6edf5;
+  transition: all 0.2s;
+  
+  &.active {
+    background-color: #fff;
+    color: #007aff;
+    font-weight: bold;
+    box-shadow: 0 2rpx 8rpx rgba(0,0,0,0.05);
   }
+}
 
-  .home-section-title-row {
-    display: flex;
-    align-items: center;
-    gap: 10rpx;
-  }
+/* 时间轴列表 */
+.time-group {
+  margin-bottom: 32rpx;
+}
+.time-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16rpx;
+}
+.time-text {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #111827;
+}
+.one-click-btn {
+  border: 1rpx solid #10b981;
+  color: #10b981;
+  font-size: 24rpx;
+  padding: 6rpx 24rpx;
+  border-radius: 30rpx;
+  background-color: #fff;
+}
 
-  .nav-icon-wrap {
-    width: 88rpx;
-    height: 88rpx;
-    border-radius: 26rpx;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
+/* 药品卡片 */
+.med-card {
+  display: flex;
+  align-items: center;
+  background-color: #fff;
+  border-radius: 20rpx;
+  padding: 24rpx;
+  margin-bottom: 16rpx;
+}
+.med-image {
+  width: 80rpx;
+  height: 80rpx;
+  border-radius: 12rpx;
+  margin-right: 24rpx;
+  flex-shrink: 0;
+  background-color: #f3f4f6; /* 占位背景 */
+  overflow: hidden;
+}
+.med-img {
+  width: 100%;
+  height: 100%;
+}
+.med-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.med-name {
+  font-size: 30rpx;
+  font-weight: 500;
+  color: #1f2937;
+}
+.med-desc {
+  display: flex;
+  align-items: center;
+  margin-top: 12rpx;
+  gap: 16rpx;
+}
+.tag {
+  font-size: 20rpx;
+  color: #4b5563;
+  background-color: #f3f4f6;
+  padding: 2rpx 12rpx;
+  border-radius: 6rpx;
+}
+.dosage {
+  font-size: 24rpx;
+  color: #6b7280;
+  border-bottom: 2rpx dashed #9ca3af; /* 虚线底边 */
+  padding-bottom: 2rpx;
+}
+.check-btn {
+  width: 52rpx;
+  height: 52rpx;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2rpx solid #d1d5db; /* 空心圆圈 */
+  flex-shrink: 0;
+}
 
-  .nav-icon-blue {
-    background: linear-gradient(135deg, #4facfe, #007aff);
-  }
-
-  .nav-icon-green {
-    background: linear-gradient(135deg, #43e97b, #38f9d7);
-  }
-
-  .nav-icon-orange {
-    background: linear-gradient(135deg, #fa709a, #fee140);
-  }
-
-  .nav-label {
-    font-size: 26rpx;
-    font-weight: 600;
-    color: #374151;
-    margin-top: 14rpx;
-
-    &.dark {
-      color: $dark-text-color-2;
-    }
-  }
-
-  .home-stats {
-    margin-top: 20rpx;
-  }
-
-  .home-stats-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 20rpx;
-  }
-
-  .home-stats-center {
-    display: flex;
-    justify-content: center;
-    padding: 60rpx 0;
-  }
-
-  .home-stats-list {
-    display: flex;
-    flex-direction: column;
-    gap: 16rpx;
-  }
-
-  .home-stat-card {
-    // border-radius: 16rpx;
-    // background-color: #f7f8fa;
-  }
-
-  .home-stat-main {
-    display: flex;
-    align-items: center;
-    border-radius: 16rpx;
-    padding: 24rpx;
-    background-color: #eef1f5;
-    transition: background-color 0.2s;
-
-    &.dark {
-      background-color: $dark-chip-bg;
-    }
-  }
-
-  // .home-stat-main-clickable:active {
-  //   background-color: #eef1f5;
-  // }
-
-  .home-stat-icon {
-    width: 72rpx;
-    height: 72rpx;
-    border-radius: 20rpx;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-  }
-
-  .theme-blue {
-    background: linear-gradient(135deg, #4facfe, #007aff);
-  }
-
-  .theme-green {
-    background: linear-gradient(135deg, #43e97b, #38f9d7);
-  }
-
-  .theme-orange {
-    background: linear-gradient(135deg, #fa709a, #fee140);
-  }
-
-  .theme-purple {
-    background: linear-gradient(135deg, #a18cd1, #fbc2eb);
-  }
-
-  .theme-cyan {
-    background: linear-gradient(135deg, #43e97b, #38bdf8);
-  }
-
-  .home-stat-meta {
-    flex: 1;
-    margin-left: 20rpx;
-    display: flex;
-    flex-direction: column;
-  }
-
-  .home-stat-value {
-    font-size: 36rpx;
-    font-weight: 700;
-    color: $uni-text-color;
-
-    &.dark {
-      color: $dark-text-color;
-    }
-  }
-
-  .home-stat-label {
-    font-size: 24rpx;
-    font-weight: 500;
-    color: #6b7280;
-    margin-top: 6rpx;
-
-    &.dark {
-      color: $dark-text-color-3;
-    }
-  }
-
-  .home-stat-children {
-    margin-top: 16rpx;
-    padding: 16rpx 24rpx;
-    border-top: 1rpx solid #e5e5e5;
-
-    &.dark {
-      border-top-color: $dark-border-color;
-    }
-  }
-
-  .home-stat-child {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 8rpx 0;
-  }
-
-  .home-stat-child-icon {
-    width: 64rpx;
-    height: 64rpx;
-    border-radius: 18rpx;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin: 0 auto;
-  }
-
-  .home-stat-child-label {
-    font-size: 24rpx;
-    font-weight: 500;
-    color: #6b7280;
-    margin-top: 12rpx;
-    text-align: center;
-
-    &.dark {
-      color: $dark-text-color-3;
-    }
-  }
-
-  .home-stat-child-value {
-    font-size: 26rpx;
-    font-weight: 700;
-    color: $uni-text-color;
-    margin-top: 2rpx;
-    text-align: center;
-
-    &.dark {
-      color: $dark-text-color;
-    }
-  }
+/* 悬浮按钮 */
+.fab-container {
+  position: fixed;
+  bottom: 80rpx;
+  right: 40rpx;
+  display: flex;
+  align-items: center;
+  z-index: 99;
+}
+.fab-tooltip {
+  background-color: #fff;
+  padding: 12rpx 24rpx;
+  border-radius: 30rpx;
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  margin-right: -20rpx; 
+  box-shadow: 0 4rpx 16rpx rgba(0,0,0,0.08);
+  z-index: 1;
+}
+.tooltip-text {
+  font-size: 26rpx;
+  color: #1f2937;
+  font-weight: 500;
+}
+.fab-btn {
+  width: 108rpx;
+  height: 108rpx;
+  background-color: #2563eb;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8rpx 24rpx rgba(37, 99, 235, 0.4);
+  z-index: 2;
+  position: relative;
+}
 </style>

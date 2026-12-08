@@ -19,7 +19,11 @@
               v-if="userStore.hasMobilePermission('system:run-log')"
               title="运行日志"
               icon="file-text"
-              @click="navigateTo('/pages/system/run-log/run-log')" />
+              @click="navigateTo('/pages/system/run-log/run-log')" />   <u-cell-item
+              v-if="userStore.hasMobilePermission('system:statistics')"
+              title="数据统计"
+              icon="file-text"
+              @click="navigateTo('/pages/system/statistics/statistics')" />
           </u-cell-group>
         </view>
       </scroll-view>
