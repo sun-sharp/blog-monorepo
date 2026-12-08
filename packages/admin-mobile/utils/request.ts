@@ -2,6 +2,8 @@ import { getToken } from './auth';
 import { ResultEnum } from '../../shared/src/constants/http-enum';
 import { ApiResponse } from '/#/api/common';
 import { loading } from './loading';
+import { useEnvStore } from '../store/modules/env';
+import type { ApiModule } from './env';
 
 interface RequestConfig {
   url: string;
@@ -17,13 +19,6 @@ interface RequestConfig {
   timeout?: number;
 }
 
-const BASE_URL = import.meta.env.VITE_BASE_URL || '';
-const CAPITAL_API_URL = import.meta.env.VITE_CAPITAL_API_URL || '';
-const BLOG_API_URL = import.meta.env.VITE_BLOG_API_URL || '';
-const BACKUP_API_URL = import.meta.env.VITE_BACKUP_API_URL || '';
-const PM2_LOG_API_URL = import.meta.env.VITE_PM2_LOG_API_URL || '';
-const AUTHORIZATION_HEAD = import.meta.env.VITE_AUTHORIZATION_HEAD || 'Bearer ';
-
 export function isH5Platform(): boolean {
   try {
     return uni.getSystemInfoSync().uniPlatform === 'web';
@@ -32,15 +27,30 @@ export function isH5Platform(): boolean {
   }
 }
 
-const CAPITAL_BASE = isH5Platform() ? CAPITAL_API_URL : `${BASE_URL}${CAPITAL_API_URL}`;
-const BLOG_BASE = isH5Platform() ? BLOG_API_URL : `${BASE_URL}${BLOG_API_URL}`;
-const BACKUP_BASE = isH5Platform() ? BACKUP_API_URL : `${BASE_URL}${BACKUP_API_URL}`;
-const PM2_LOG_BASE = isH5Platform() ? PM2_LOG_API_URL : `${BASE_URL}${PM2_LOG_API_URL}`;
+/**
+ * 获取某模块在当前环境下的基础地址
+ * - H5：返回相对路径（依赖 devServer proxy / nginx 转发）
+ * - App/小程序：返回 BASE_URL + 路径
+ */
+export function getModuleBase(module: ApiModule): string {
+  const c = useEnvStore().config;
+  const pathMap: Record<ApiModule, string> = {
+    capital: c.capitalApiUrl,
+    blog: c.blogApiUrl,
+    backup: c.backupApiUrl,
+    pm2Log: c.pm2LogApiUrl,
+  };
+  const path = pathMap[module];
+  return isH5Platform() ? path : `${c.baseUrl}${path}`;
+}
 
-function buildUrl(config: RequestConfig): string {
-  let url = config.url;
-  const baseUrl = config.baseUrl || BASE_URL;
-  const fullUrl = `${baseUrl}${url}`;
+/** token 前缀（动态，切环境后跟着变） */
+function getAuthorizationHead(): string {
+  return useEnvStore().config.authorizationHead;
+}
+
+function buildUrl(baseUrl: string, config: RequestConfig): string {
+  const fullUrl = `${baseUrl}${config.url}`;
 
   if (config.params) {
     const params = new URLSearchParams();
@@ -65,6 +75,9 @@ function request<T = any>(config: RequestConfig): Promise<T> {
     loading.show(config.loadingText);
   }
 
+  // 关键：每次请求时动态取，切换环境后立即生效
+  const baseUrl = config.baseUrl || getModuleBase('capital');
+
   return new Promise((resolve, reject) => {
     const token = getToken();
     const header: Record<string, string> = {
@@ -73,11 +86,11 @@ function request<T = any>(config: RequestConfig): Promise<T> {
     };
 
     if (token) {
-      header['Authorization'] = AUTHORIZATION_HEAD + token;
+      header['Authorization'] = getAuthorizationHead() + token;
     }
 
     uni.request({
-      url: buildUrl(config),
+      url: buildUrl(baseUrl, config),
       method: config.method || 'GET',
       data: config.data,
       header,
@@ -131,30 +144,30 @@ function request<T = any>(config: RequestConfig): Promise<T> {
   }) as Promise<T>;
 }
 
-export function createRequest(baseUrl: string) {
+/** 按模块创建请求器（每次调用时才计算 baseURL） */
+export function createRequest(module: ApiModule) {
   return <T = any>(config: Omit<RequestConfig, 'baseUrl'>): Promise<T> => {
-    return request<T>({ ...config, baseUrl });
+    return request<T>({ ...config, baseUrl: getModuleBase(module) });
   };
 }
 
-export const capitalRequest = createRequest(CAPITAL_BASE);
-export const blogRequest = createRequest(BLOG_BASE);
-export const backupRequest = createRequest(BACKUP_BASE);
-export const pm2LogRequest = createRequest(PM2_LOG_BASE);
+export const capitalRequest = createRequest('capital');
+export const blogRequest = createRequest('blog');
+export const backupRequest = createRequest('backup');
+export const pm2LogRequest = createRequest('pm2Log');
 
 export const uploadFileRequest = <T = any>(filePath: string): Promise<T> => {
-  const urlPrefix = isH5Platform() ? BLOG_API_URL : `${BASE_URL}${BLOG_API_URL}`;
+  const blogBase = getModuleBase('blog');
   return new Promise((resolve, reject) => {
     const token = getToken();
     const header: Record<string, string> = {};
 
     if (token) {
-      header['Authorization'] = AUTHORIZATION_HEAD + token;
+      header['Authorization'] = getAuthorizationHead() + token;
     }
-    console.log(header, 'header');
 
     uni.uploadFile({
-      url: `${urlPrefix}/article/upload_md`,
+      url: `${blogBase}/article/upload_md`,
       filePath,
       name: 'file',
       header,
@@ -173,7 +186,7 @@ export const uploadFileRequest = <T = any>(filePath: string): Promise<T> => {
 };
 
 export const blogReqUrl = (url: string) => {
-  return `${BASE_URL}${BLOG_API_URL}${url}`;
+  return `${getModuleBase('blog')}${url}`;
 };
 
 export default request;

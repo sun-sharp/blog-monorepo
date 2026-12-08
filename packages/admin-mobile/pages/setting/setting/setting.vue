@@ -5,7 +5,7 @@
         <view class="setting-list card" :class="{ dark: isDark }">
           <u-cell-group :border="false">
             <u-cell-item title="账号管理" icon="account" @click="navigateTo('/pages/setting/account-manage/account-manage')" />
-            <u-cell-item title="关于我们" icon="info-circle" @click="navigateTo('/pages/setting/about/about')" />
+            <u-cell-item title="关于我们" icon="info-circle" @click="navigateTo('/pages/setting/about/about')" />   <u-cell-item title="环境切换" icon="info-circle" @click="navigateTo('/pages/setting/env/env')" />
           </u-cell-group>
         </view>
       </scroll-view>
