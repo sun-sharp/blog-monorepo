@@ -5,6 +5,7 @@
         <view class="group-list card" :class="{ dark: isDark }">
           <u-cell-group :border="false">
             <u-cell-item title="日程管理" icon="calendar" @click="navigateTo('/pages/blog/schedule/schedule')" />
+          <u-cell-item title="我的药箱" icon="calendar" @click="navigateTo('/pages/blog/medicine/medicine-box')" />
           </u-cell-group>
         </view>
       </scroll-view>

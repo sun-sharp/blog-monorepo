@@ -16,7 +16,8 @@ import { ArticleCssModule } from './article-css/article-css.module';
 import { ArticlePolicyModule } from './article-policy/article-policy.module';
 import { ArticlePreviewModule } from './article-preview/article-preview.module';
 import { BlogSummaryModule } from './summary/blog-summary.module';
-
+import { MedicineModule } from './medicine/medicine.module';
+import { MedicationModule } from './medication/medication.module';
 @Module({
   imports: [
     blogMongooseModuleForRoot,
@@ -27,6 +28,8 @@ import { BlogSummaryModule } from './summary/blog-summary.module';
     ArticlePolicyModule,
     ArticlePreviewModule,
     BlogSummaryModule,
+    MedicineModule,
+    MedicationModule,
     RouterModule.register([
       {
         path: 'blog',
@@ -56,6 +59,13 @@ import { BlogSummaryModule } from './summary/blog-summary.module';
             module: BlogSummaryModule,
           },
           {
+            path: '/', 
+            module: MedicineModule,
+          },
+          {
+            path: '/', 
+            module: MedicationModule,
+          },{
             path: '/money',
             children: [
               {

@@ -46,6 +46,18 @@
           }
         },
         {
+          "path": "medicine/medicine-box",
+          "style": {
+            "navigationBarTitleText": "我的药箱"
+          }
+        },
+        {
+          "path:"medicine/medicine-edit",
+          "style": {
+            "navigationBarTitleText": "药品编辑"
+          }
+        },
+        {
           "path": "schedule-edit/schedule-edit",
           "style": {
             "navigationBarTitleText": "日程编辑",
