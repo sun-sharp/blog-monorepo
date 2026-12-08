@@ -3,7 +3,7 @@
     <view class="file-path">{{ filePath }}</view>
 
     <view v-if="loading" class="center">
-      <u-loading-icon mode="circle" />
+      <u-loading mode="circle"></u-loading>
     </view>
 
     <view v-else-if="loadError" class="center">

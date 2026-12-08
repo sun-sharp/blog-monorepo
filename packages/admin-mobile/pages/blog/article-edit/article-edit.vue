@@ -8,23 +8,23 @@
             <u-icon name="file-text" size="36rpx" color="#007aff" />
             <text class="article-edit-section-title" :class="{ dark: isDark }">基本信息</text>
           </view>
-        <view class="article-edit-form">
-          <view class="article-edit-field">
-            <view class="article-edit-label-wrap">
-              <text class="article-edit-required">*</text>
-              <text class="article-edit-label" :class="{ dark: isDark }">标题</text>
+          <view class="article-edit-form">
+            <view class="article-edit-field">
+              <view class="article-edit-label-wrap">
+                <text class="article-edit-required">*</text>
+                <text class="article-edit-label" :class="{ dark: isDark }">标题</text>
+              </view>
+              <u-input v-model="form.title" placeholder="请输入文章标题" border clearable :cursor-spacing="20" />
             </view>
-            <u-input v-model="form.title" placeholder="请输入文章标题" border clearable :cursor-spacing="20" />
-          </view>
-          <view class="article-edit-field">
-            <view class="article-edit-label-wrap">
-              <text class="article-edit-required">*</text>
-              <text class="article-edit-label" :class="{ dark: isDark }">简介</text>
+            <view class="article-edit-field">
+              <view class="article-edit-label-wrap">
+                <text class="article-edit-required">*</text>
+                <text class="article-edit-label" :class="{ dark: isDark }">简介</text>
+              </view>
+              <u-textarea v-model="form.brief" placeholder="用一段话简短介绍这篇文章..." :maxlength="300" count auto-height :cursor-spacing="20" />
             </view>
-            <u-textarea v-model="form.brief" placeholder="用一段话简短介绍这篇文章..." :maxlength="300" count auto-height :cursor-spacing="20" />
           </view>
         </view>
-      </view>
 
         <!-- 文章设置 -->
         <view class="article-edit-card" :class="{ dark: isDark }">

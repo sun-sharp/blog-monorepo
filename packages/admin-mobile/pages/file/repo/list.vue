@@ -1,7 +1,7 @@
 <template>
   <view class="page">
     <view v-if="loading" class="center">
-      <u-loading-icon mode="circle" />
+      <u-loading mode="circle"></u-loading>
     </view>
 
     <u-empty v-else-if="!list.length" mode="list" text="还没有登记仓库" margin-top="80" />

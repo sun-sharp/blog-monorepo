@@ -99,7 +99,7 @@
       currentTag.value = data.currentTag || '';
       branches.local = Array.isArray(data.local) ? data.local : [];
       branches.remote = Array.isArray(data.remote) ? data.remote : [];
-      branches.tags = Array.isArray(data.tags) ? data.tags : [];
+      branches.tags = Array.isArray(data.tags) ? data.tags.reverse() : [];
     } catch (e) {
       console.error('加载分支失败', e);
     }

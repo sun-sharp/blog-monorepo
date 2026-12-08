@@ -1,31 +1,34 @@
 <template>
   <view class="page">
-    <BranchBar
-      ref="branchRef"
-      :repo-id="repoId"
-      @branch-changed="onBranchChanged"
-      @pulled="onPulled" />
+    <BranchBar ref="branchRef" :repo-id="repoId" @branch-changed="onBranchChanged" @pulled="onPulled" />
 
-    <FileExplorer
-      ref="fileRef"
-      :repo-id="repoId"
-      @refresh="onPulled" />
+    <FileExplorer ref="fileRef" :repo-id="repoId" @refresh="onPulled" />
 
     <!-- 底部工具栏 -->
-    <view class="footer">
-      <u-button text="新建" size="normal" custom-style="flex:1;margin-right:12rpx" @click="fileRef?.openCreate('file')" />
-      <u-button text="发布" size="normal" custom-style="flex:1;margin-right:12rpx" @click="publishRef?.openPublish()" />
-      <u-button type="primary" text="打包部署" size="normal" custom-style="flex:1" :disabled="buildRunning" @click="buildRef?.openBuildPanel()" />
+    <view class="footer" :class="{ dark: isDark }">
+      <view class="action-btn" @click="fileRef?.openCreate('dir')">
+        <u-icon name="wenjianjia" size="30" color="#007aff" custom-prefix="sharp-icon" />
+        <text class="action-text">新建目录</text>
+      </view>
+      <view class="action-btn" @click="fileRef?.openCreate('file')">
+        <u-icon name="file-text" size="30" color="#007aff" />
+        <text class="action-text">新建文件</text>
+      </view>
+      <view class="action-btn" @click="publishRef?.openPublish()">
+        <u-icon name="fabu1" size="40" color="#007aff" custom-prefix="sharp-icon" />
+        <text class="action-text">发布</text>
+      </view>
+      <view class="action-btn" @click="buildRef?.openBuildPanel()">
+        <u-icon name="bushu" size="30" :color="buildRunning ? '#4ad96280' : '#4cd964'" custom-prefix="sharp-icon" />
+        <text :class="['action-text', 'action-text-success', buildRunning ? 'action-text-disabled' : '']" class="">打包部署</text>
+      </view>
     </view>
 
     <!-- 发布弹窗 -->
     <PublishPanel ref="publishRef" :repo-id="repoId" @published="onPublished" />
 
     <!-- 打包部署相关弹窗 -->
-    <BuildDeploy
-      ref="buildRef"
-      :repo-id="repoId"
-      @update:running="buildRunning = $event" />
+    <BuildDeploy ref="buildRef" :repo-id="repoId" @update:running="buildRunning = $event" />
   </view>
 </template>
 
@@ -36,6 +39,9 @@
   import FileExplorer from './components/FileExplorer.vue';
   import PublishPanel from './components/PublishPanel.vue';
   import BuildDeploy from './components/BuildDeploy.vue';
+  import { useAppTheme } from '../../../composables/useAppTheme.ts';
+
+  const { isDark } = useAppTheme();
 
   const repoId = ref('');
   const repoName = ref('');
@@ -89,6 +95,9 @@
 <style lang="scss" scoped>
   .page {
     height: 100vh;
+    /* #ifdef H5 */
+    height: 100%;
+    /* #endif */
     display: flex;
     flex-direction: column;
     overflow: hidden;
@@ -99,10 +108,50 @@
   .footer {
     flex-shrink: 0;
     display: flex;
-    padding: 20rpx 30rpx;
+    align-items: center;
+    justify-content: center;
+    gap: 20rpx;
+    padding: 20rpx 24rpx;
     padding-bottom: calc(20rpx + env(safe-area-inset-bottom));
-    background: #fff;
-    box-shadow: 0 -2rpx 12rpx rgba(0, 0, 0, 0.06);
-    z-index: 10;
+    background-color: #ffffff;
+    border-top: 1rpx solid #e5e5e5;
+    transition: background-color 0.2s;
+
+    &.dark {
+      background-color: $dark-card-bg;
+      border-top-color: $dark-border-color;
+    }
+  }
+
+  .action-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8rpx;
+    padding: 16rpx 16rpx;
+    border-radius: 44rpx;
+    min-width: 120rpx;
+
+    &-disabled {
+      opacity: 0.5;
+      pointer-events: none;
+    }
+  }
+
+  .action-text {
+    font-size: $uni-font-size-base;
+    color: #007aff;
+  }
+
+  .action-text-success {
+    color: #4cd964;
+  }
+
+  .action-text-danger {
+    color: #dd524d;
+  }
+
+  .action-text-disabled {
+    opacity: 0.5;
   }
 </style>

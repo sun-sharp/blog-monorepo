@@ -2,17 +2,19 @@
   <view class="file-explorer">
     <!-- 面包屑 -->
     <scroll-view scroll-x class="breadcrumb" :show-scrollbar="false">
-      <view class="crumb" @click="goTo('')">根目录</view>
-      <template v-for="(seg, idx) in pathSegments" :key="idx">
-        <u-icon name="arrow-right" size="12" color="#999" />
-        <view class="crumb" @click="goTo(segmentPath(idx))">{{ seg }}</view>
-      </template>
+      <view class="breadcrumb-cont">
+        <view class="crumb" @click="goTo('')">根目录</view>
+        <template v-for="(seg, idx) in pathSegments" :key="idx">
+          <u-icon name="arrow-right" size="14" color="#999" />
+          <view class="crumb" @click="goTo(segmentPath(idx))">{{ seg }}</view>
+        </template>
+      </view>
     </scroll-view>
 
     <!-- 内容区（独立滚动） -->
     <view class="content">
       <view v-if="loading" class="center">
-        <u-loading-icon mode="circle" />
+        <u-loading mode="circle"></u-loading>
       </view>
 
       <u-empty v-else-if="!list.length" mode="list" text="空目录" margin-top="80" />
@@ -26,17 +28,9 @@
         refresher-background="#f5f6f8"
         @refresherrefresh="onRefresh">
         <view class="list">
-          <view
-            v-for="item in list"
-            :key="item.path"
-            class="list-item"
-            :class="{ 'is-dir': item.type === 'dir' }"
-            @click="onItemClick(item)">
+          <view v-for="item in list" :key="item.path" class="list-item" :class="{ 'is-dir': item.type === 'dir' }" @click="onItemClick(item)">
             <view class="item-left">
-              <u-icon
-                :name="item.type === 'dir' ? 'folder' : 'file-text'"
-                :color="item.type === 'dir' ? '#ffb300' : '#909399'"
-                size="22" />
+              <u-icon :name="item.type === 'dir' ? 'folder' : 'file-text'" :color="item.type === 'dir' ? '#ffb300' : '#909399'" size="22" />
               <text class="item-name">{{ item.name }}</text>
             </view>
             <view class="item-right">
@@ -90,9 +84,7 @@
   const createName = ref('');
   const creating = ref(false);
 
-  const pathSegments = computed(() =>
-    currentPath.value ? currentPath.value.split('/').filter(Boolean) : []
-  );
+  const pathSegments = computed(() => (currentPath.value ? currentPath.value.split('/').filter(Boolean) : []));
 
   function segmentPath(idx: number) {
     return pathSegments.value.slice(0, idx + 1).join('/');
@@ -159,9 +151,7 @@
 
   function confirmDelete(item: TreeItem) {
     const isDir = item.type === 'dir';
-    const content = isDir
-      ? `确定删除目录「${item.name}」？目录必须为空才能删除。`
-      : `确定删除文件「${item.name}」？此操作不可恢复。`;
+    const content = isDir ? `确定删除目录「${item.name}」？目录必须为空才能删除。` : `确定删除文件「${item.name}」？此操作不可恢复。`;
     uni.showModal({
       title: '确认删除',
       content,
@@ -179,12 +169,9 @@
           loadDir();
         } catch (e: any) {
           uni.hideLoading();
-          const msg =
-            e?.response?.data?.detail || e?.response?.data?.message || '删除失败';
+          const msg = e?.response?.data?.detail || e?.response?.data?.message || '删除失败';
           const entries = e?.response?.data?.entries;
-          const extra = entries?.length
-            ? `\n包含：${entries.slice(0, 5).join('、')}${entries.length > 5 ? '...' : ''}`
-            : '';
+          const extra = entries?.length ? `\n包含：${entries.slice(0, 5).join('、')}${entries.length > 5 ? '...' : ''}` : '';
           uni.showModal({
             title: '删除失败',
             content: `${msg}${extra}`,
@@ -231,8 +218,7 @@
       createVisible.value = false;
       loadDir();
     } catch (e: any) {
-      const msg =
-        e?.response?.data?.detail || e?.response?.data?.message || '创建失败';
+      const msg = e?.response?.data?.detail || e?.response?.data?.message || '创建失败';
       uni.showToast({ title: msg, icon: 'none' });
     } finally {
       creating.value = false;
@@ -264,13 +250,15 @@
   }
 
   .breadcrumb {
-    display: flex;
-    align-items: center;
-    white-space: nowrap;
-    padding: 20rpx 30rpx;
     background: #fff;
     border-bottom: 1rpx solid #eee;
-    flex-shrink: 0;
+    padding: 20rpx 30rpx;
+    box-sizing: border-box;
+
+    &-cont {
+      display: flex;
+      align-items: center;
+    }
 
     .crumb {
       font-size: 26rpx;
