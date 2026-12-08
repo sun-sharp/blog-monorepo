@@ -25,12 +25,31 @@
 
           <view class="uric-edit-card card" :class="{ dark: isDark }">
             <text class="uric-edit-section-title">测量数值</text>
-            <u-form-item label="尿酸值 (umol/L)" prop="uricAcid">
+
+            <u-form-item prop="uricAcid">
+              <template #label>
+                <view class="form-label-with-help" :class="{ dark: isDark }">
+                  <text class="form-label-text">尿酸值 (umol/L)</text>
+                  <view class="form-label-help" @click.stop="showUricHelp = true">
+                    <u-icon name="info-circle" size="32" :color="getUricLevelColor(form.uricAcid)" />
+                  </view>
+                </view>
+              </template>
               <u-input v-model.number="form.uricAcid" type="number" placeholder="请输入尿酸测量值" :cursor-spacing="20" />
             </u-form-item>
-            <u-form-item label="血糖值 (mmol/L)" prop="bloodGlucose">
+
+            <u-form-item prop="bloodGlucose">
+              <template #label>
+                <view class="form-label-with-help" :class="{ dark: isDark }">
+                  <text class="form-label-text">血糖值 (mmol/L)</text>
+                  <view class="form-label-help" @click.stop="showBloodHelp = true">
+                    <u-icon name="info-circle" size="32" :color="getBloodGlucoseLevelColor(form.bloodGlucose, form.bloodSugarPeriod)" />
+                  </view>
+                </view>
+              </template>
               <u-input v-model.number="form.bloodGlucose" type="digit" placeholder="请输入血糖测量值" :cursor-spacing="20" />
             </u-form-item>
+
             <u-form-item v-if="form.bloodGlucose" label="血糖检测时段" prop="bloodSugarPeriod">
               <view class="uric-edit-select" @click="showPeriodSelect = true">
                 <text :class="form.bloodSugarPeriod ? 'uric-edit-select-value' : 'uric-edit-select-placeholder'">
@@ -62,6 +81,9 @@
       <view class="fixed-bottom-btn" :class="{ dark: isDark }">
         <u-button type="primary" shape="circle" :loading="loading" @click="handleSave">保存</u-button>
       </view>
+
+      <uric-help-popup v-model="showUricHelp" type="uric" :dark="isDark" />
+      <uric-help-popup v-model="showBloodHelp" type="blood" :dark="isDark" />
     </view>
   </u-config-provider>
 </template>
@@ -74,6 +96,7 @@
   import { measureTypeOption, bloodSugarPeriodOption } from '../../../../shared/src/constants/api-type';
   import { ApiUricSaveData } from '/#/api/capital/uric';
   import { useAppTheme } from '../../../composables/useAppTheme';
+  import UricHelpPopup from './components/uric-help-popup.vue';
 
   const { isDark, mode } = useAppTheme();
 
@@ -83,6 +106,8 @@
   const showTypeSelect = ref(false);
   const showPeriodSelect = ref(false);
   const showTimePicker = ref(false);
+  const showUricHelp = ref(false);
+  const showBloodHelp = ref(false);
   const timePickerParams = { year: true, month: true, day: true, hour: true, minute: true };
 
   const currentTime = ref('');
@@ -109,6 +134,29 @@
     measureTime: [{ required: true, message: '请选择测量时间', trigger: 'change' }],
     measureType: [{ required: true, message: '请选择测量方式', trigger: 'change' }],
   };
+
+  // 图标颜色与数值等级对应（色值与 $uni-color-* 默认值一致）
+  function getUricLevelColor(value?: number | null): string {
+    if (value == null) return '#909399';
+    if (value < 180) return '#f0ad4e';
+    if (value <= 360) return '#4cd964';
+    if (value <= 420) return '#f0ad4e';
+    if (value <= 540) return '#dd524d';
+    return '#c0392b';
+  }
+
+  function getBloodGlucoseLevelColor(value?: number | null, period?: number): string {
+    if (value == null) return '#909399';
+    if (value < 3.9) return '#dd524d';
+    if (period === 1) {
+      if (value <= 6.1) return '#4cd964';
+      if (value < 7.0) return '#f0ad4e';
+      return '#dd524d';
+    }
+    if (value <= 7.8) return '#4cd964';
+    if (value < 11.1) return '#f0ad4e';
+    return '#dd524d';
+  }
 
   function onTypeConfirm(e: any) {
     form.measureType = e[0]?.value ?? '';
@@ -249,5 +297,32 @@
   .uric-edit-tip {
     font-size: $uni-font-size-sm;
     color: $dark-text-color;
+  }
+
+  /* 自定义 label：标题 + 说明图标 */
+  .form-label-with-help {
+    display: flex;
+    align-items: center;
+    gap: 8rpx;
+
+    .form-label-text {
+      font-size: $uni-font-size-base;
+      color: $uni-text-color;
+    }
+
+    &.dark .form-label-text {
+      color: $dark-text-color;
+    }
+  }
+
+  .form-label-help {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4rpx;
+
+    &:active {
+      opacity: 0.75;
+    }
   }
 </style>

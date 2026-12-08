@@ -16,6 +16,10 @@
         }"
         @tap.stop="inputClick"
     >
+        <!-- 前置插槽，在录入区之前渲染内容，如金额输入前的货币图标 -->
+        <view v-if="$slots.prefix" class="u-input__prefix">
+            <slot name="prefix" />
+        </view>
         <textarea
             v-if="type == 'textarea'"
             class="u-input__input u-input__textarea"
@@ -100,6 +104,10 @@
             >
                 <u-icon name="arrow-down-fill" :size="selectIconSize" color="var(--u-light-color)"></u-icon>
             </view>
+        </view>
+        <!-- 后置插槽，在录入区之后渲染内容，如单位、图标或按钮 -->
+        <view v-if="$slots.suffix" class="u-input__suffix" @tap.stop>
+            <slot name="suffix" />
         </view>
         <text
             class="u-input__count"
@@ -357,6 +365,7 @@ defineExpose({
     flex: 1;
     @include vue-flex;
     align-items: center;
+    border-radius: 4px;
 
     &__readonly-overlay {
         position: absolute;
@@ -365,6 +374,22 @@ defineExpose({
         bottom: 0;
         left: 0;
         z-index: 2;
+    }
+
+    &__prefix {
+        flex-shrink: 0;
+        margin-right: 10rpx;
+        @include vue-flex;
+        align-items: center;
+    }
+
+    &__suffix {
+        flex-shrink: 0;
+        position: relative;
+        z-index: 3;
+        margin-left: 10rpx;
+        @include vue-flex;
+        align-items: center;
     }
 
     &__input {
@@ -399,7 +424,6 @@ defineExpose({
     }
 
     &--border {
-        border-radius: 4px;
         border: 1px solid $u-border-color;
     }
 

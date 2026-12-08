@@ -1,5 +1,10 @@
 /// <reference types="@dcloudio/types" />
 
+declare module '@dcloudio/vite-plugin-uni' {
+  const uni: any;
+  export default uni;
+}
+
 declare module '*.vue' {
   import { DefineComponent } from 'vue';
   const component: DefineComponent<{}, {}, any>;

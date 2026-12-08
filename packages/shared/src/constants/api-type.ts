@@ -268,6 +268,10 @@ export const measureTypeMap = arrEnumToObj(measureTypeOption);
 // 血糖检测时段
 export const bloodSugarPeriodOption = [
   {
+    value: 101,
+    label: '随机',
+  },
+  {
     value: 1,
     label: '凌晨',
   },
@@ -298,10 +302,6 @@ export const bloodSugarPeriodOption = [
   {
     value: 8,
     label: '睡前',
-  },
-  {
-    value: 101,
-    label: '随机',
   },
 ];
 export const bloodSugarPeriodMap = arrEnumToObj(bloodSugarPeriodOption);

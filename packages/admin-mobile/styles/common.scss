@@ -1,20 +1,11 @@
 page {
-  background-color: $uni-bg-color-grey;
+  background-color: $u-bg-color;
   font-size: $uni-font-size-base;
-  color: $uni-text-color;
+  color: $u-white-color;
   height: 100%;
   overflow: hidden;
   user-select: text;
   -webkit-user-select: text;
-}
-
-.page-dark {
-  background-color: $dark-page-bg !important;
-  color: $dark-text-color;
-}
-
-.page-dark .card {
-  background-color: $dark-card-bg;
 }
 
 .container {
@@ -22,15 +13,11 @@ page {
 }
 
 .card {
-  background-color: $uni-bg-color;
+  background-color: $u-bg-gray-light;
   border-radius: $uni-border-radius-lg;
   padding: 24rpx;
   margin-bottom: 16rpx;
   box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.04);
-
-  &.dark {
-    background-color: $dark-card-bg;
-  }
 }
 
 .flex-row {
@@ -77,13 +64,9 @@ page {
   right: 0;
   padding: 20rpx 30rpx;
   padding-bottom: calc(20rpx + env(safe-area-inset-bottom));
-  background-color: $uni-bg-color;
+  background-color: $u-bg-color;
   box-shadow: 0 -2rpx 10rpx rgba(0, 0, 0, 0.05);
   z-index: 99;
-
-  &.dark {
-    background-color: $dark-card-bg;
-  }
 }
 
 .section-title {
@@ -91,3 +74,11 @@ page {
   font-weight: bold;
 }
 
+
+.u-input__input {
+  background-color: $u-bg-gray-light;
+}
+
+.u-textarea__field {
+  background-color: $u-bg-gray-light;
+}

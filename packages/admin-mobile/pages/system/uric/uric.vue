@@ -15,7 +15,7 @@
             :key="item.uricId"
             class="uric-item card"
             :class="{ dark: isDark }"
-            @click="goToEdit(item.uricId)"
+            @click="goToDet(item.uricId)"
             @longpress="longpress(item)">
             <view class="uric-item-left">
               <view class="uric-item-icon" :style="{ background: getTypeColor(item.measureType) }">
@@ -104,11 +104,11 @@
   const getTypeIcon = createTypeMapper(iconPool, customHash);
 
   function goToAdd() {
-    uni.navigateTo({ url: '/pages/system/uric-edit/uric-edit' });
+    uni.navigateTo({ url: '/pages/system/uric/uric-edit' });
   }
 
-  function goToEdit(uricId: string) {
-    uni.navigateTo({ url: `/pages/system/uric-edit/uric-edit?id=${uricId}` });
+  function goToDet(uricId: string) {
+    uni.navigateTo({ url: `/pages/system/uric/uric-detail?id=${uricId}` });
   }
 
   function onLongPress(item: ApiUricItem) {
@@ -173,11 +173,11 @@
       background-color: $dark-page-bg;
 
       .uric-item-type {
-        color: $uni-text-color;
+        color: $dark-text-color;
       }
 
       .uric-item-value {
-        color: $uni-text-color;
+        color: $dark-text-color;
       }
     }
   }

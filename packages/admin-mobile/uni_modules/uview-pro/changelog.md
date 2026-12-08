@@ -1,8 +1,101 @@
-## 0.6.17（2026-08-24）
+## 0.6.24 (2026-11-06)
+### BREAKING CHANGES | 破坏性变更
+
+- **theme:** `themes` 列表现在只包含你显式声明的主题，内置主题不再自动追加到列表首位。升级后如果依赖「官方蓝始终存在」的行为（例如切回官方蓝的按钮、按索引取主题），需显式声明一项 `{ name: BASE_THEME_NAME, color: {} }`，否则主题数量会比旧版本少一项。
+- **theme:** 暗黑模式下 `css` 与 `darkCss` 改为按 key 合并。旧版本只要 `darkCss` 非空就会整体忽略 `css`，导致 `css` 里的变量在暗黑下全部失效；如果此前恰好依赖这种「暗黑下屏蔽 css 变量」的效果，需要把要屏蔽的变量写进 `darkCss` 并置为空字符串。其余场景无需改动，升级后自定义变量在暗黑下反而更完整。
+
+### Features | 新功能
+
+- **theme:** 主题对象新增 `css` / `darkCss`，可声明任意自定义 CSS 变量（品牌渐变、圆角、高度等），随主题与暗黑模式自动注入，页面通过 `var()` 或 `useTheme().cssVars` 读取
+- **theme:** 新增顶层共享 `css` / `darkCss`，一次声明即可广播到全部主题，主题自身的同名 key 优先
+- **theme:** 支持扁平单主题写法，颜色令牌与 `css` / `darkCss` / `darkColor` / `name` / `label` / `description` 写在同一个对象里
+- **theme:** 无条件注入基线变量 `--u-background` / `--u-surface` / `--u-text`（亮色、暗黑各一套），任何主题都能直接使用
+- **theme:** 新增 `BASE_THEME_NAME` 常量与 `SingleTheme` 类型，初始化入口统一由 `resolveThemeOption` 归一化三种主题配置形态
+
 ### Bug Fixes | Bug 修复
+
+- **theme:** 修复暗黑模式下 `darkCss` 非空时整体忽略 `css`，导致自定义变量在暗黑下丢失的问题
+- **theme:** 修复默认主题名指向不存在的主题时 `config.defaultTheme` 留下脏值的问题
+- **theme:** 修复主题 `label` 显式传空字符串时被基线 `label` 覆盖的问题
+- **theme:** 修复 `install` 中调试模式配置晚于主题初始化，初始化阶段的告警无法按配置输出的问题
+## 0.6.23（2026-11-04）
+
+### ✨ Features | 新功能
+
+- **u-link:** 新增小程序平台复制链接成功和失败事件的发出（#187） ([37355b6](https://github.com/anyup/uView-Pro/commit/37355b629d49b9145eabc284974efef97655cc44))
+
+### 👥 Contributors
+
+<a href="https://github.com/anyup"><img src="https://github.com/anyup.png?size=40" width="40" height="40" alt="anyup" title="anyup"/></a> 
+
+## 0.6.22（2026-10-30）
+
+### ✨ Features | 新功能
+
+- **u-input:** input 组件新增后置插槽支持图标与按钮 ([120d52d](https://github.com/anyup/uView-Pro/commit/120d52d46a496c7cf46a264dd7f90e42ba282c5e))
+
+### 👥 Contributors
+
+<a href="https://github.com/anyup"><img src="https://github.com/anyup.png?size=40" width="40" height="40" alt="anyup" title="anyup"/></a> 
+
+## 0.6.21（2026-10-10）
+
+### ✨ Features | 新功能
+
+- **divider:** 新增 dashed 属性支持虚线 ([240432b](https://github.com/anyup/uView-Pro/commit/240432bc774f4b4d2cd64297de1762a1ea94d2bd))
+
+### 🐛 Bug Fixes | Bug 修复
+
+- **u-tabs-swiper:** 修复 setDx 在 tabsInfo 未初始化时访问 undefined 导致报错 ([a581f97](https://github.com/anyup/uView-Pro/commit/a581f972bc6569557b765f8ed15c65d1bb254fda))
+
+## 0.6.20（2026-09-20）
+
+### 🐛 Bug Fixes | Bug 修复
+
+- **u-time-line:** 修改节点默认背景色为透明 ([be7a591](https://github.com/anyup/uView-Pro/commit/be7a591b6357dc55739487d78334cae896d976bc))
+- **u-input:** 圆角与边框解耦，不传border时同样有圆角 ([2bfb23e](https://github.com/anyup/uView-Pro/commit/2bfb23eb048328ee218efc8e3d3b556111872b54))
+- **u-count-down:** 修复组件卸载后定时器残留泄漏问题，另新增destroy暴露方法用于主动停止倒计时并清理定时器 ([ad596c4](https://github.com/anyup/uView-Pro/commit/ad596c43db06be8853606d8ac5e6f4f66768c055))
+
+### 👥 Contributors
+
+<a href="https://github.com/anyup"><img src="https://github.com/anyup.png?size=40" width="40" height="40" alt="anyup" title="anyup"/></a> 
+
+## 0.6.19（2026-09-07）
+
+### ✨ Features | 新功能
+
+- **u-form:** 新增validateField表单校验方法，支持单个或多个字段校验（#180） ([9e77c3a](https://github.com/anyup/uView-Pro/commit/9e77c3a0dd099f831b8dccbc9e203dd433ecfda2))
+
+### 👥 Contributors
+
+<a href="https://github.com/anyup"><img src="https://github.com/anyup.png?size=40" width="40" height="40" alt="anyup" title="anyup"/></a> 
+
+## 0.6.18（2026-09-03）
+
+### 🐛 Bug Fixes | Bug 修复
+
+- **u-modal:** 修复弹窗确认按钮左侧边线不显示的问题 ([6713b60](https://github.com/anyup/uView-Pro/commit/6713b6096cf7e22bacfc8df9c5ef3b22bfee6176))
+
+### ✨ Features | 新功能
+
+- **u-input:** u-input组件新增prefix前置插槽，可用于在输入框前渲染图标等内容（#177） ([e679b55](https://github.com/anyup/uView-Pro/commit/e679b554e7e61dec80b71e69ea7e6d9acca21283))
+
+### 👥 Contributors
+
+<a href="https://github.com/anyup"><img src="https://github.com/anyup.png?size=40" width="40" height="40" alt="anyup" title="anyup"/></a> 
+
+## 0.6.17（2026-08-24）
+
+### 🐛 Bug Fixes | Bug 修复
 
 - **u-link:** 修复u-link组件兼容多端渲染逻辑，头条小程序直接渲染文本，其他端保留插槽兼容 ([a918f56](https://github.com/anyup/uView-Pro/commit/a918f5608f199f0e61be0a2e98ad43560e7a6393))
 - **u-text:** 修复u-text组件在link模式下，头条小程序不显示 ([c7ea8eb](https://github.com/anyup/uView-Pro/commit/c7ea8eb8cf6dc8257f9c88a070239583b7f82566))
+- **u-text:** 简化link模式下的u-link组件写法 ([292c60e](https://github.com/anyup/uView-Pro/commit/292c60e375fbe3c580f3eae39fe25d395916bf64))
+
+### 👥 Contributors
+
+<a href="https://github.com/anyup"><img src="https://github.com/anyup.png?size=40" width="40" height="40" alt="anyup" title="anyup"/></a> 
+
 ## 0.6.16（2026-08-20）
 
 ### 🐛 Bug Fixes | Bug 修复

@@ -195,10 +195,16 @@
 					}
 				},
 				{
-					"path": "uric-edit/uric-edit",
+					"path": "uric/uric-edit",
 					"style": {
 						"navigationBarTitleText": "编辑尿酸血糖",
 						"softinputMode": "adjustResize"
+					}
+				},
+				{
+					"path": "uric/uric-detail",
+					"style": {
+						"navigationBarTitleText": "尿酸血糖详情"
 					}
 				}
 			]

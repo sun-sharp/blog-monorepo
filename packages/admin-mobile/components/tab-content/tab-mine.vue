@@ -43,15 +43,18 @@
   import { useUserStore } from '../../store';
   import { useAppTheme } from '../../composables/useAppTheme';
   import { getImgUrl } from '../../../shared/src/utils/files';
+  import { useTheme } from '../../uni_modules/uview-pro/libs/hooks/useTheme';
 
   defineProps<{ active: boolean }>();
 
   const userStore = useUserStore();
   const { isDark, mode, toggle } = useAppTheme();
+  const { setDarkMode } = useTheme();
   const userInfo = computed(() => userStore.getUserInfo);
 
   function toggleTheme() {
     toggle();
+    setDarkMode(isDark.value ? 'dark' : 'light');
     uni.showToast({ title: isDark.value ? '已开启深色模式' : '已开启浅色模式', icon: 'none' });
   }
 
