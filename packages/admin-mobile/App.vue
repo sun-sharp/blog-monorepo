@@ -37,6 +37,12 @@
     overflow: hidden;
   }
 
+/* #ifdef H5 */
+uni-page-body, body, html {
+  overscroll-behavior-y: none;
+}
+/* #endif */
+
   /* #ifdef H5 */
   uni-page-body {
     overflow: hidden !important;

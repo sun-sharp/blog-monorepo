@@ -303,10 +303,11 @@
 				{
 					"path": "repo/edit",
 					"style": {
-						"navigationBarTitleText": "编辑文件",
-"softinputMode": "adjustResize"
-					}
-				}
+       "navigationBarTitleText": "仓库文件编辑",
+       "enablePullDownRefresh": false,
+       "app-plus": { "softinputMode": "adjustResize" }
+     }
+}
 			]
 		}
 	],
