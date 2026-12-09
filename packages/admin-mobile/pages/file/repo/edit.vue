@@ -33,7 +33,7 @@
   const loadError = ref('');
   const saving = ref(false);
 
-  const inputHeight = computed(() => window.innerHeight - 100);
+  const inputHeight = computed(() => window.innerHeight - 10);
 
   onLoad(async (options) => {
     repoId.value = options?.repoId || '';

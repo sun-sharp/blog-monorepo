@@ -26,8 +26,8 @@ export interface AppTheme {
 // 共享 CSS 变量（y- 前缀，所有主题通用）
 // ─────────────────────────────────────────────
 const SHARED_CSS: Record<string, string> = {
-  '--y-text-inverse': '#ffffff',
-  '--y-bg-grey': '#f8f8f8',
+  '--y-page-bg': '#f8f8f8',
+  '--y-card-bg': '#ffffff',
   '--y-bg-hover': '#f1f1f1',
   '--y-bg-light-red': '#ffd3d3',
   '--y-bg-mask': 'rgba(0, 0, 0, 0.4)',
@@ -35,9 +35,6 @@ const SHARED_CSS: Record<string, string> = {
 };
 
 const SHARED_DARK_CSS: Record<string, string> = {
-  '--y-bg-dark': '#1b1b1f',
-  '--y-bg-dark-2': '#333333',
-  '--y-bg-dark-red': '#3c2d2d',
   '--y-page-bg': '#1b1b1f',
   '--y-card-bg': '#2c2c30',
   '--y-border-dark': '#2c2c30',

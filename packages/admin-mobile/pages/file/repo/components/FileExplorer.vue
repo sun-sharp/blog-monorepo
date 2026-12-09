@@ -237,7 +237,30 @@
     loadDir();
   }
 
-  defineExpose({ openCreate, reload, reset });
+  /**
+ * 处理物理返回键 / 浏览器返回
+ * @returns true  表示已消费（阻止页面返回）
+ *          false 表示当前在根目录，交由页面继续返回上一页
+ */
+function handleBack(): boolean {
+  // 1) 优先关闭新建弹窗
+  if (createVisible.value) {
+    createVisible.value = false;
+    return true;
+  }
+  // 2) 子目录 -> 返回上一级
+  if (currentPath.value) {
+    const segs = currentPath.value.split('/').filter(Boolean);
+    segs.pop();
+    currentPath.value = segs.join('/');
+    loadDir();
+    return true;
+  }
+  // 3) 已在根目录，允许页面返回
+  return false;
+}
+
+defineExpose({ openCreate, reload, reset, handleBack });
 </script>
 
 <style lang="scss" scoped>

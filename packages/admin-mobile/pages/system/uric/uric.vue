@@ -1,6 +1,6 @@
 <template>
   <u-config-provider :dark-mode="mode">
-    <view class="uric-page" :class="{ dark: isDark }">
+    <view class="uric-page">
       <list-page
         ref="listPageRef"
         :api-fn="uricApi.getPage"
@@ -14,7 +14,6 @@
             v-for="item in list"
             :key="item.uricId"
             class="uric-item card"
-            :class="{ dark: isDark }"
             @click="goToDet(item.uricId)"
             @longpress="longpress(item)">
             <view class="uric-item-left">
@@ -167,19 +166,7 @@
     /* #ifdef H5 */
     height: 100%;
     /* #endif */
-    background-color: $uni-bg-color-grey;
-
-    &.dark {
-      background-color: $dark-page-bg;
-
-      .uric-item-type {
-        color: $dark-text-color;
-      }
-
-      .uric-item-value {
-        color: $dark-text-color;
-      }
-    }
+    background-color: $u-bg-color;
   }
 
   .uric-item {
@@ -188,10 +175,7 @@
     justify-content: space-between;
     padding: 24rpx;
     margin-bottom: 16rpx;
-
-    &.dark {
-      background-color: $dark-card-bg;
-    }
+    background-color: var(--y-card-bg);
 
     &:active {
       opacity: 0.85;
@@ -253,19 +237,19 @@
 
   .uric-item-value {
     font-size: $uni-font-size-sm;
-    color: $uni-text-color;
+    color: $u-type-primary;
   }
 
   .uric-level-normal {
-    color: $uni-color-success;
+    color: $u-type-success;
   }
 
   .uric-level-warn {
-    color: $uni-color-warning;
+    color: $u-type-warning;
   }
 
   .uric-level-danger {
-    color: $uni-color-error;
+    color: $u-type-error;
   }
 
   .uric-level-critical {

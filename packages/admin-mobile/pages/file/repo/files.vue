@@ -34,7 +34,7 @@
 
 <script setup lang="ts">
   import { ref } from 'vue';
-  import { onLoad, onShow } from '@dcloudio/uni-app';
+  import { onLoad, onShow, onBackPress } from '@dcloudio/uni-app';
   import BranchBar from './components/BranchBar.vue';
   import FileExplorer from './components/FileExplorer.vue';
   import PublishPanel from './components/PublishPanel.vue';
@@ -90,6 +90,15 @@
     fileRef.value?.reload();
     branchRef.value?.loadBranches();
   }
+
+onBackPress(() => {
+  // 交给文件浏览器处理：子目录时返回上一级
+  if (fileRef.value?.handleBack()) {
+    return true; // 已消费，阻止页面返回
+  }
+  // 根目录：放行，正常返回上一页
+  return false;
+});
 </script>
 
 <style lang="scss" scoped>

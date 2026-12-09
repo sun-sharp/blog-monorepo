@@ -13,7 +13,7 @@ page {
 }
 
 .card {
-  background-color: $u-bg-gray-light;
+  background-color: var(--y-card-bg);
   border-radius: $uni-border-radius-lg;
   padding: 24rpx;
   margin-bottom: 16rpx;
@@ -76,9 +76,9 @@ page {
 
 
 .u-input__input {
-  background-color: $u-bg-gray-light;
+  background-color: var(--y-input-bg);
 }
 
 .u-textarea__field {
-  background-color: $u-bg-gray-light;
+  background-color: var(--y-input-bg);
 }
