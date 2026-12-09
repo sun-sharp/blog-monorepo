@@ -1,15 +1,15 @@
 <script setup lang="ts">
-import { computed } from 'vue';
-import { useTheme } from './uni_modules/uview-pro/libs/hooks/useTheme';
-import { THEME_LIST, DEFAULT_THEME_NAME } from '../shared/src/constants/theme-const';
+  import { computed } from 'vue';
+  import { useTheme } from './uni_modules/uview-pro/libs/hooks/useTheme';
+  import { THEME_LIST, DEFAULT_THEME_NAME } from '../shared/src/constants/theme-const';
 
-// 直接使用官方的 useTheme
-const { darkMode, themes, currentTheme, initTheme } = useTheme();
+  // 直接使用官方的 useTheme
+  const { darkMode, themes, currentTheme, initTheme } = useTheme();
 
-// 初始化主题（不强制重置，保留持久化）
-initTheme(THEME_LIST, DEFAULT_THEME_NAME, false);
+  // 初始化主题（不强制重置，保留持久化）
+  initTheme(THEME_LIST, DEFAULT_THEME_NAME, false);
 
-const themeName = computed(() => currentTheme.value?.name);
+  const themeName = computed(() => currentTheme.value?.name);
 </script>
 
 <template>

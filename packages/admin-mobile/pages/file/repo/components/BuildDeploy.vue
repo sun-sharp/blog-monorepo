@@ -664,7 +664,7 @@
     }
   }
 
- /* ---------- 进度面板 ---------- */
+  /* ---------- 进度面板 ---------- */
   .progress-panel {
     padding: 40rpx 30rpx;
     padding-bottom: calc(20rpx + env(safe-area-inset-bottom));

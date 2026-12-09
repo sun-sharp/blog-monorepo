@@ -1,160 +1,158 @@
 <template>
-  <u-config-provider :dark-mode="mode">
-    <view class="bill-detail-page" :class="{ dark: isDark }">
-      <scroll-view scroll-y class="bill-detail-scroll">
-        <view v-if="loading && !bill.tradeTime" class="bill-detail-loading">
-          <u-loading mode="circle" size="60" />
-          <text class="bill-detail-loading-text" :class="{ dark: isDark }">加载中...</text>
+  <view class="bill-detail-page" :class="{ dark: isDark }">
+    <scroll-view scroll-y class="bill-detail-scroll">
+      <view v-if="loading && !bill.tradeTime" class="bill-detail-loading">
+        <u-loading mode="circle" size="60" />
+        <text class="bill-detail-loading-text" :class="{ dark: isDark }">加载中...</text>
+      </view>
+
+      <template v-if="bill.tradeTime">
+        <view class="bill-detail-header card" :class="{ dark: isDark }">
+          <view class="bill-detail-amount-row">
+            <text :class="bill.inflowOrOutflow === 1 ? 'money-inflow' : 'money-outflow'" class="bill-detail-amount">
+              {{ bill.inflowOrOutflow === 1 ? '+' : '-' }}¥{{ formatMoney(bill.moneyAmount) }}
+            </text>
+            <u-tag :text="sourceLabel" type="primary" size="mini" plain />
+          </view>
+          <text class="bill-detail-time" :class="{ dark: isDark }">{{ bill.tradeTime || '' }}</text>
+          <view class="bill-detail-tags">
+            <u-tag v-if="inflowLabel" :text="inflowLabel" :type="bill.inflowOrOutflow === 1 ? 'success' : 'error'" size="mini" />
+            <u-tag v-if="source === 'bank' && bankTypeLabel !== '--'" :text="bankTypeLabel" type="warning" size="mini" plain />
+            <u-tag
+              v-if="(source === 'aliPay' || source === 'weChat' || source === 'manual') && billMethodLabel !== '--'"
+              :text="billMethodLabel"
+              type="warning"
+              size="mini"
+              plain />
+          </view>
         </view>
 
-        <template v-if="bill.tradeTime">
-          <view class="bill-detail-header card" :class="{ dark: isDark }">
-            <view class="bill-detail-amount-row">
-              <text :class="bill.inflowOrOutflow === 1 ? 'money-inflow' : 'money-outflow'" class="bill-detail-amount">
-                {{ bill.inflowOrOutflow === 1 ? '+' : '-' }}¥{{ formatMoney(bill.moneyAmount) }}
-              </text>
-              <u-tag :text="sourceLabel" type="primary" size="mini" plain />
-            </view>
-            <text class="bill-detail-time" :class="{ dark: isDark }">{{ bill.tradeTime || '' }}</text>
-            <view class="bill-detail-tags">
-              <u-tag v-if="inflowLabel" :text="inflowLabel" :type="bill.inflowOrOutflow === 1 ? 'success' : 'error'" size="mini" />
-              <u-tag v-if="source === 'bank' && bankTypeLabel !== '--'" :text="bankTypeLabel" type="warning" size="mini" plain />
-              <u-tag
-                v-if="(source === 'aliPay' || source === 'weChat' || source === 'manual') && billMethodLabel !== '--'"
-                :text="billMethodLabel"
-                type="warning"
-                size="mini"
-                plain />
-            </view>
+        <view class="bill-detail-info card" :class="{ dark: isDark }">
+          <view class="info-row" :class="{ dark: isDark }">
+            <text class="info-label" :class="{ dark: isDark }">交易对方</text>
+            <text class="info-value" :class="{ dark: isDark }">{{ bill.tradeOtherPerson || '--' }}</text>
+          </view>
+          <view class="info-row" :class="{ dark: isDark }">
+            <text class="info-label" :class="{ dark: isDark }">对方备注</text>
+            <text class="info-value" :class="{ dark: isDark }">{{ bill.tradeOtherPersonRemarks || '--' }}</text>
+          </view>
+          <view class="info-row" :class="{ dark: isDark }">
+            <text class="info-label" :class="{ dark: isDark }">收/支</text>
+            <text class="info-value" :class="{ dark: isDark }">{{ bill.incomeOrPay || '--' }}</text>
+          </view>
+          <view class="info-row" :class="{ dark: isDark }">
+            <text class="info-label" :class="{ dark: isDark }">交易类型</text>
+            <text class="info-value" :class="{ dark: isDark }">{{ bill.tradeType || '--' }}</text>
+          </view>
+          <view class="info-row" :class="{ dark: isDark }">
+            <text class="info-label" :class="{ dark: isDark }">说明</text>
+            <text class="info-value" :class="{ dark: isDark }">{{ bill.explain || '--' }}</text>
+          </view>
+          <view class="info-row" :class="{ dark: isDark }">
+            <text class="info-label" :class="{ dark: isDark }">使用地点</text>
+            <text class="info-value" :class="{ dark: isDark }">{{ bill.place || '--' }}</text>
+          </view>
+          <view v-if="bill.balance !== undefined && bill.balance !== null" class="info-row" :class="{ dark: isDark }">
+            <text class="info-label" :class="{ dark: isDark }">余额</text>
+            <text class="info-value" :class="{ dark: isDark }">¥{{ formatMoney(bill.balance) }}</text>
+          </view>
+          <view v-if="bill.otherCost !== undefined && bill.otherCost !== null" class="info-row" :class="{ dark: isDark }">
+            <text class="info-label" :class="{ dark: isDark }">其它费用</text>
+            <text class="info-value" :class="{ dark: isDark }">¥{{ formatMoney(bill.otherCost) }}</text>
           </view>
 
-          <view class="bill-detail-info card" :class="{ dark: isDark }">
+          <template v-if="source === 'weChat'">
             <view class="info-row" :class="{ dark: isDark }">
-              <text class="info-label" :class="{ dark: isDark }">交易对方</text>
-              <text class="info-value" :class="{ dark: isDark }">{{ bill.tradeOtherPerson || '--' }}</text>
-            </view>
-            <view class="info-row" :class="{ dark: isDark }">
-              <text class="info-label" :class="{ dark: isDark }">对方备注</text>
-              <text class="info-value" :class="{ dark: isDark }">{{ bill.tradeOtherPersonRemarks || '--' }}</text>
+              <text class="info-label" :class="{ dark: isDark }">商品</text>
+              <text class="info-value" :class="{ dark: isDark }">{{ bill.goods || '--' }}</text>
             </view>
             <view class="info-row" :class="{ dark: isDark }">
-              <text class="info-label" :class="{ dark: isDark }">收/支</text>
-              <text class="info-value" :class="{ dark: isDark }">{{ bill.incomeOrPay || '--' }}</text>
+              <text class="info-label" :class="{ dark: isDark }">支付方式</text>
+              <text class="info-value" :class="{ dark: isDark }">{{ bill.paymentMethod || '--' }}</text>
             </view>
             <view class="info-row" :class="{ dark: isDark }">
-              <text class="info-label" :class="{ dark: isDark }">交易类型</text>
-              <text class="info-value" :class="{ dark: isDark }">{{ bill.tradeType || '--' }}</text>
+              <text class="info-label" :class="{ dark: isDark }">当前状态</text>
+              <text class="info-value" :class="{ dark: isDark }">{{ bill.currentStatus || '--' }}</text>
             </view>
             <view class="info-row" :class="{ dark: isDark }">
-              <text class="info-label" :class="{ dark: isDark }">说明</text>
-              <text class="info-value" :class="{ dark: isDark }">{{ bill.explain || '--' }}</text>
+              <text class="info-label" :class="{ dark: isDark }">备注</text>
+              <text class="info-value" :class="{ dark: isDark }">{{ bill.remarks || '--' }}</text>
             </view>
-            <view class="info-row" :class="{ dark: isDark }">
-              <text class="info-label" :class="{ dark: isDark }">使用地点</text>
-              <text class="info-value" :class="{ dark: isDark }">{{ bill.place || '--' }}</text>
-            </view>
-            <view v-if="bill.balance !== undefined && bill.balance !== null" class="info-row" :class="{ dark: isDark }">
-              <text class="info-label" :class="{ dark: isDark }">余额</text>
-              <text class="info-value" :class="{ dark: isDark }">¥{{ formatMoney(bill.balance) }}</text>
-            </view>
-            <view v-if="bill.otherCost !== undefined && bill.otherCost !== null" class="info-row" :class="{ dark: isDark }">
-              <text class="info-label" :class="{ dark: isDark }">其它费用</text>
-              <text class="info-value" :class="{ dark: isDark }">¥{{ formatMoney(bill.otherCost) }}</text>
-            </view>
+          </template>
 
-            <template v-if="source === 'weChat'">
+          <template v-if="source === 'aliPay'">
+            <view class="info-row" :class="{ dark: isDark }">
+              <text class="info-label" :class="{ dark: isDark }">商品说明</text>
+              <text class="info-value" :class="{ dark: isDark }">{{ bill.productDescription || '--' }}</text>
+            </view>
+            <view class="info-row" :class="{ dark: isDark }">
+              <text class="info-label" :class="{ dark: isDark }">收/付款方式</text>
+              <text class="info-value" :class="{ dark: isDark }">{{ bill.paymentMethod || '--' }}</text>
+            </view>
+            <view class="info-row" :class="{ dark: isDark }">
+              <text class="info-label" :class="{ dark: isDark }">对方账号</text>
+              <text class="info-value" :class="{ dark: isDark }">{{ bill.oppositeAccount || '--' }}</text>
+            </view>
+            <view v-if="bill.balanceBaby !== undefined && bill.balanceBaby !== null" class="info-row" :class="{ dark: isDark }">
+              <text class="info-label" :class="{ dark: isDark }">余额宝</text>
+              <text class="info-value" :class="{ dark: isDark }">¥{{ formatMoney(bill.balanceBaby) }}</text>
+            </view>
+          </template>
+
+          <template v-if="source === 'aliPay' || source === 'weChat' || source === 'manual'">
+            <view class="info-row" :class="{ dark: isDark }">
+              <text class="info-label" :class="{ dark: isDark }">账单类型</text>
+              <text class="info-value type" :class="{ dark: isDark }">{{ billTypeLabel }}</text>
+            </view>
+          </template>
+
+          <template v-if="source === 'bank'">
+            <view class="info-row" :class="{ dark: isDark }">
+              <text class="info-label" :class="{ dark: isDark }">凭证号码</text>
+              <text class="info-value" :class="{ dark: isDark }">{{ bill.voucherNo || '--' }}</text>
+            </view>
+            <view class="info-row" :class="{ dark: isDark }">
+              <text class="info-label" :class="{ dark: isDark }">对方账号</text>
+              <text class="info-value" :class="{ dark: isDark }">{{ bill.tradeOtherPersonAccount || '--' }}</text>
+            </view>
+            <template v-if="bill.isRetiredBankCard">
               <view class="info-row" :class="{ dark: isDark }">
-                <text class="info-label" :class="{ dark: isDark }">商品</text>
-                <text class="info-value" :class="{ dark: isDark }">{{ bill.goods || '--' }}</text>
+                <text class="info-label" :class="{ dark: isDark }">卡片状态</text>
+                <text class="info-value error" :class="{ dark: isDark }">已报废</text>
               </view>
-              <view class="info-row" :class="{ dark: isDark }">
-                <text class="info-label" :class="{ dark: isDark }">支付方式</text>
-                <text class="info-value" :class="{ dark: isDark }">{{ bill.paymentMethod || '--' }}</text>
+              <view v-if="bill.replaceCardNo" class="info-row" :class="{ dark: isDark }">
+                <text class="info-label" :class="{ dark: isDark }">新卡号</text>
+                <text class="info-value" :class="{ dark: isDark }">{{ bill.replaceCardNo }}</text>
               </view>
-              <view class="info-row" :class="{ dark: isDark }">
-                <text class="info-label" :class="{ dark: isDark }">当前状态</text>
-                <text class="info-value" :class="{ dark: isDark }">{{ bill.currentStatus || '--' }}</text>
-              </view>
-              <view class="info-row" :class="{ dark: isDark }">
-                <text class="info-label" :class="{ dark: isDark }">备注</text>
-                <text class="info-value" :class="{ dark: isDark }">{{ bill.remarks || '--' }}</text>
+              <view v-if="bill.bankCardRemark" class="info-row" :class="{ dark: isDark }">
+                <text class="info-label" :class="{ dark: isDark }">说明</text>
+                <text class="info-value" :class="{ dark: isDark }">{{ bill.bankCardRemark }}</text>
               </view>
             </template>
-
-            <template v-if="source === 'aliPay'">
-              <view class="info-row" :class="{ dark: isDark }">
-                <text class="info-label" :class="{ dark: isDark }">商品说明</text>
-                <text class="info-value" :class="{ dark: isDark }">{{ bill.productDescription || '--' }}</text>
-              </view>
-              <view class="info-row" :class="{ dark: isDark }">
-                <text class="info-label" :class="{ dark: isDark }">收/付款方式</text>
-                <text class="info-value" :class="{ dark: isDark }">{{ bill.paymentMethod || '--' }}</text>
-              </view>
-              <view class="info-row" :class="{ dark: isDark }">
-                <text class="info-label" :class="{ dark: isDark }">对方账号</text>
-                <text class="info-value" :class="{ dark: isDark }">{{ bill.oppositeAccount || '--' }}</text>
-              </view>
-              <view v-if="bill.balanceBaby !== undefined && bill.balanceBaby !== null" class="info-row" :class="{ dark: isDark }">
-                <text class="info-label" :class="{ dark: isDark }">余额宝</text>
-                <text class="info-value" :class="{ dark: isDark }">¥{{ formatMoney(bill.balanceBaby) }}</text>
-              </view>
-            </template>
-
-            <template v-if="source === 'aliPay' || source === 'weChat' || source === 'manual'">
-              <view class="info-row" :class="{ dark: isDark }">
-                <text class="info-label" :class="{ dark: isDark }">账单类型</text>
-                <text class="info-value type" :class="{ dark: isDark }">{{ billTypeLabel }}</text>
-              </view>
-            </template>
-
-            <template v-if="source === 'bank'">
-              <view class="info-row" :class="{ dark: isDark }">
-                <text class="info-label" :class="{ dark: isDark }">凭证号码</text>
-                <text class="info-value" :class="{ dark: isDark }">{{ bill.voucherNo || '--' }}</text>
-              </view>
-              <view class="info-row" :class="{ dark: isDark }">
-                <text class="info-label" :class="{ dark: isDark }">对方账号</text>
-                <text class="info-value" :class="{ dark: isDark }">{{ bill.tradeOtherPersonAccount || '--' }}</text>
-              </view>
-              <template v-if="bill.isRetiredBankCard">
-                <view class="info-row" :class="{ dark: isDark }">
-                  <text class="info-label" :class="{ dark: isDark }">卡片状态</text>
-                  <text class="info-value error" :class="{ dark: isDark }">已报废</text>
-                </view>
-                <view v-if="bill.replaceCardNo" class="info-row" :class="{ dark: isDark }">
-                  <text class="info-label" :class="{ dark: isDark }">新卡号</text>
-                  <text class="info-value" :class="{ dark: isDark }">{{ bill.replaceCardNo }}</text>
-                </view>
-                <view v-if="bill.bankCardRemark" class="info-row" :class="{ dark: isDark }">
-                  <text class="info-label" :class="{ dark: isDark }">说明</text>
-                  <text class="info-value" :class="{ dark: isDark }">{{ bill.bankCardRemark }}</text>
-                </view>
-              </template>
-              <view class="info-row" :class="{ dark: isDark }">
-                <text class="info-label" :class="{ dark: isDark }">银行账单类型</text>
-                <text class="info-value type" :class="{ dark: isDark }">{{ bankBillTypeLabel }}</text>
-              </view>
-            </template>
-          </view>
-        </template>
-      </scroll-view>
-
-      <view v-if="bill.tradeTime" class="bill-detail-footer" :class="{ dark: isDark }">
-        <view v-if="source === 'manual'" class="bill-detail-action-btn" @click="goToCopyAdd">
-          <u-icon name="copy" size="30" color="#007aff" custom-prefix="sharp-icon" />
-          <text class="bill-detail-action-text">复制新增</text>
+            <view class="info-row" :class="{ dark: isDark }">
+              <text class="info-label" :class="{ dark: isDark }">银行账单类型</text>
+              <text class="info-value type" :class="{ dark: isDark }">{{ bankBillTypeLabel }}</text>
+            </view>
+          </template>
         </view>
-        <view class="bill-detail-action-btn" @click="goToEdit">
-          <u-icon name="edit-pen" size="30" color="#007aff" />
-          <text class="bill-detail-action-text">编辑</text>
-        </view>
-        <view v-if="source === 'manual'" class="bill-detail-action-btn bill-detail-action-btn-danger" @click="onDelete">
-          <u-icon name="trash" size="30" color="#dd524d" />
-          <text class="bill-detail-action-text bill-detail-action-text-danger">删除</text>
-        </view>
+      </template>
+    </scroll-view>
+
+    <view v-if="bill.tradeTime" class="bill-detail-footer" :class="{ dark: isDark }">
+      <view v-if="source === 'manual'" class="bill-detail-action-btn" @click="goToCopyAdd">
+        <u-icon name="copy" size="30" color="#007aff" custom-prefix="sharp-icon" />
+        <text class="bill-detail-action-text">复制新增</text>
+      </view>
+      <view class="bill-detail-action-btn" @click="goToEdit">
+        <u-icon name="edit-pen" size="30" color="#007aff" />
+        <text class="bill-detail-action-text">编辑</text>
+      </view>
+      <view v-if="source === 'manual'" class="bill-detail-action-btn bill-detail-action-btn-danger" @click="onDelete">
+        <u-icon name="trash" size="30" color="#dd524d" />
+        <text class="bill-detail-action-text bill-detail-action-text-danger">删除</text>
       </view>
     </view>
-  </u-config-provider>
+  </view>
 </template>
 
 <script lang="ts" setup>
@@ -168,7 +166,7 @@
   import type { ApiAggregateBillDetail } from '/#/api/blog/money/aggregate';
 
   const apiTypeStore = useApiTypeStore();
-  const { isDark, mode } = useAppTheme();
+  const { isDark } = useAppTheme();
   const source = ref('');
   const id = ref('');
   const loading = ref(false);

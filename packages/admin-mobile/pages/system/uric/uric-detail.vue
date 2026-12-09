@@ -1,70 +1,66 @@
 <template>
-  <u-config-provider :dark-mode="mode">
-    <view class="uric-detail-page" :class="{ dark: isDark }">
-      <scroll-view scroll-y class="uric-detail-scroll">
-        <view v-if="loading && !uric.measureTime" class="uric-detail-loading">
-          <u-loading mode="circle" size="60" />
-          <text class="uric-detail-loading-text" :class="{ dark: isDark }">加载中...</text>
-        </view>
-
-        <view v-if="uric.measureTime" class="uric-detail-info card" :class="{ dark: isDark }">
-          <view class="info-row" :class="{ dark: isDark }">
-            <text class="info-label" :class="{ dark: isDark }">测量时间</text>
-            <text class="info-value" :class="{ dark: isDark }">{{ uric.measureTime || '--' }}</text>
-          </view>
-          <view class="info-row" :class="{ dark: isDark }">
-            <text class="info-label" :class="{ dark: isDark }">测量方式</text>
-            <text class="info-value type" :class="{ dark: isDark }">{{ typeLabel || '--' }}</text>
-          </view>
-
-          <view class="info-row" :class="{ dark: isDark }">
-            <text class="info-label" :class="{ dark: isDark }">尿酸值</text>
-            <view class="info-value-wrap">
-              <text class="info-value" :class="[{ dark: isDark }, uric.uricAcid != null ? getUricLevelClass(uric.uricAcid) : '']">
-                {{ uric.uricAcid != null ? `${uric.uricAcid} umol/L` : '--' }}
-              </text>
-              <view class="info-help-icon" @click.stop="showUricHelp = true">
-                <u-icon name="info-circle" size="40" :color="getUricLevelColor(uric.uricAcid)" />
-              </view>
-            </view>
-          </view>
-
-          <view class="info-row" :class="{ dark: isDark }">
-            <text class="info-label" :class="{ dark: isDark }">血糖值</text>
-            <view class="info-value-wrap">
-              <text
-                class="info-value"
-                :class="[{ dark: isDark }, uric.bloodGlucose != null ? getBloodGlucoseLevelClass(uric.bloodGlucose, uric.bloodSugarPeriod) : '']">
-                {{ uric.bloodGlucose != null ? `${uric.bloodGlucose} mmol/L` : '--' }}
-              </text>
-              <view class="info-help-icon" @click.stop="showBloodHelp = true">
-                <u-icon name="info-circle" size="40" :color="getBloodGlucoseLevelColor(uric.bloodGlucose, uric.bloodSugarPeriod)" />
-              </view>
-            </view>
-          </view>
-
-          <view class="info-row" :class="{ dark: isDark }">
-            <text class="info-label" :class="{ dark: isDark }">血糖检测时段</text>
-            <text class="info-value" :class="{ dark: isDark }">{{ periodLabel || '--' }}</text>
-          </view>
-        </view>
-      </scroll-view>
-
-      <view v-if="uric.measureTime" class="uric-detail-footer" :class="{ dark: isDark }">
-        <view class="uric-detail-action-btn" @click="goToEdit">
-          <u-icon name="edit-pen" size="30" color="#007aff" />
-          <text class="uric-detail-action-text">编辑</text>
-        </view>
-        <view class="uric-detail-action-btn uric-detail-action-btn-danger" @click="onDelete">
-          <u-icon name="trash" size="30" color="#dd524d" />
-          <text class="uric-detail-action-text uric-detail-action-text-danger">删除</text>
-        </view>
+  <view class="mobile-page">
+    <scroll-view scroll-y class="mobile-scroll">
+      <view v-if="loading && !uric.measureTime" class="uric-detail-loading">
+        <u-loading mode="circle" size="60" />
+        <text class="uric-detail-loading-text">加载中...</text>
       </view>
 
-      <uric-help-popup v-model="showUricHelp" type="uric" :dark="isDark" />
-      <uric-help-popup v-model="showBloodHelp" type="blood" :dark="isDark" />
+      <view v-if="uric.measureTime" class="uric-detail-info card">
+        <view class="info-row">
+          <text class="info-label">测量时间</text>
+          <text class="info-value">{{ uric.measureTime || '--' }}</text>
+        </view>
+        <view class="info-row">
+          <text class="info-label">测量方式</text>
+          <text class="info-value type">{{ typeLabel || '--' }}</text>
+        </view>
+
+        <view class="info-row">
+          <text class="info-label">尿酸值</text>
+          <view class="info-value-wrap">
+            <text class="info-value" :class="[uric.uricAcid != null ? getUricLevelClass(uric.uricAcid) : '']">
+              {{ uric.uricAcid != null ? `${uric.uricAcid} umol/L` : '--' }}
+            </text>
+            <view class="info-help-icon" @click.stop="showUricHelp = true">
+              <u-icon name="info-circle" size="40" :color="getUricLevelColor(uric.uricAcid)" />
+            </view>
+          </view>
+        </view>
+
+        <view class="info-row">
+          <text class="info-label">血糖值</text>
+          <view class="info-value-wrap">
+            <text class="info-value" :class="[uric.bloodGlucose != null ? getBloodGlucoseLevelClass(uric.bloodGlucose, uric.bloodSugarPeriod) : '']">
+              {{ uric.bloodGlucose != null ? `${uric.bloodGlucose} mmol/L` : '--' }}
+            </text>
+            <view class="info-help-icon" @click.stop="showBloodHelp = true">
+              <u-icon name="info-circle" size="40" :color="getBloodGlucoseLevelColor(uric.bloodGlucose, uric.bloodSugarPeriod)" />
+            </view>
+          </view>
+        </view>
+
+        <view class="info-row">
+          <text class="info-label">血糖检测时段</text>
+          <text class="info-value">{{ periodLabel || '--' }}</text>
+        </view>
+      </view>
+    </scroll-view>
+
+    <view v-if="uric.measureTime" class="uric-detail-footer">
+      <view class="uric-detail-action-btn" @click="goToEdit">
+        <u-icon name="edit-pen" size="30" color="#007aff" />
+        <text class="uric-detail-action-text">编辑</text>
+      </view>
+      <view class="uric-detail-action-btn uric-detail-action-btn-danger" @click="onDelete">
+        <u-icon name="trash" size="30" color="#dd524d" />
+        <text class="uric-detail-action-text uric-detail-action-text-danger">删除</text>
+      </view>
     </view>
-  </u-config-provider>
+
+    <uric-help-popup v-model="showUricHelp" type="uric" />
+    <uric-help-popup v-model="showBloodHelp" type="blood" />
+  </view>
 </template>
 
 <script lang="ts" setup>
@@ -72,12 +68,9 @@
   import { onLoad, onShow } from '@dcloudio/uni-app';
   import { uricApi } from '../../../api';
   import { consumeRefreshFlag, setRefreshFlag } from '../../../composables/useRefreshFlag';
-  import { useAppTheme } from '../../../composables/useAppTheme';
   import { measureTypeOption, bloodSugarPeriodOption } from '../../../../shared/src/constants/api-type';
   import type { ApiUricItem } from '/#/api/capital/uric';
   import UricHelpPopup from './components/uric-help-popup.vue';
-
-  const { isDark, mode } = useAppTheme();
 
   const id = ref('');
   const loading = ref(false);
@@ -196,29 +189,6 @@
 </script>
 
 <style lang="scss" scoped>
-  .uric-detail-page {
-    display: flex;
-    flex-direction: column;
-    height: 100vh;
-    overflow: hidden;
-    /* #ifdef H5 */
-    height: 100%;
-    /* #endif */
-    background-color: $uni-bg-color-grey;
-    transition: background-color 0.2s;
-
-    &.dark {
-      background-color: $dark-page-bg;
-    }
-  }
-
-  .uric-detail-scroll {
-    flex: 1;
-    height: 0;
-    padding: 20rpx;
-    box-sizing: border-box;
-  }
-
   .uric-detail-loading {
     display: flex;
     flex-direction: column;
@@ -229,7 +199,7 @@
 
   .uric-detail-loading-text {
     margin-top: 20rpx;
-    color: $uni-text-color-grey;
+    color: $u-content-color;
     font-size: $uni-font-size-sm;
   }
 
@@ -244,11 +214,8 @@
     background-color: #ffffff;
     border-top: 1rpx solid #e5e5e5;
     transition: background-color 0.2s;
-
-    &.dark {
-      background-color: $dark-card-bg;
-      border-top-color: $dark-border-color;
-    }
+    background-color: var(--y-card-bg, #ffffff);
+    border-top-color: var(--y-border-color, #e5e5e5);
   }
 
   .uric-detail-action-btn {
@@ -263,11 +230,11 @@
 
   .uric-detail-action-text {
     font-size: $uni-font-size-base;
-    color: #007aff;
+    color: $u-type-primary;
   }
 
   .uric-detail-action-text-danger {
-    color: #dd524d;
+    color: $u-type-error;
   }
 
   .info-row {
@@ -275,45 +242,29 @@
     justify-content: space-between;
     align-items: flex-start;
     padding: 20rpx 0;
-    border-bottom: 1rpx solid $uni-border-color;
+    border-bottom: 1rpx solid $u-border-color;
 
     &:last-child {
       border-bottom: none;
-    }
-
-    &.dark {
-      border-bottom-color: $dark-border-color;
     }
   }
 
   .info-label {
     flex-shrink: 0;
     font-size: $uni-font-size-base;
-    color: $uni-text-color-grey;
+    color: $u-content-color;
     margin-right: 24rpx;
-
-    &.dark {
-      color: $dark-text-color-3;
-    }
   }
 
   .info-value {
     font-size: $uni-font-size-base;
-    color: $uni-text-color;
+    color: $u-main-color;
     text-align: right;
     word-break: break-all;
 
-    &.dark {
-      color: $dark-text-color;
-    }
-
     &.type {
       font-weight: bold;
-      color: $uni-color-primary;
-
-      &.dark {
-        color: #4d9fff;
-      }
+      color: $u-type-primary;
     }
   }
 
@@ -339,15 +290,15 @@
 
   /* 尿酸 / 血糖等级颜色，与 uric.vue 保持一致 */
   .uric-level-normal {
-    color: $uni-color-success;
+    color: $u-type-success;
   }
 
   .uric-level-warn {
-    color: $uni-color-warning;
+    color: $u-type-warning;
   }
 
   .uric-level-danger {
-    color: $uni-color-error;
+    color: $u-type-error;
   }
 
   .uric-level-critical {

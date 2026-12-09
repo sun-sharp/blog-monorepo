@@ -1,22 +1,20 @@
 <template>
-  <u-config-provider :dark-mode="mode">
-    <view class="account-manage-page" :class="{ dark: isDark }">
-      <scroll-view scroll-y class="account-manage-scroll">
-        <view class="account-manage-list card" :class="{ dark: isDark }">
-          <u-cell-group :border="false">
-            <u-cell-item title="修改登录名" icon="account" @click="navigateTo('/pages/setting/account/account')" />
-            <u-cell-item title="修改登录密码" icon="lock" @click="navigateTo('/pages/setting/password/password')" />
-          </u-cell-group>
-        </view>
-      </scroll-view>
-    </view>
-  </u-config-provider>
+  <view class="account-manage-page" :class="{ dark: isDark }">
+    <scroll-view scroll-y class="account-manage-scroll">
+      <view class="account-manage-list card" :class="{ dark: isDark }">
+        <u-cell-group :border="false">
+          <u-cell-item title="修改登录名" icon="account" @click="navigateTo('/pages/setting/account/account')" />
+          <u-cell-item title="修改登录密码" icon="lock" @click="navigateTo('/pages/setting/password/password')" />
+        </u-cell-group>
+      </view>
+    </scroll-view>
+  </view>
 </template>
 
 <script lang="ts" setup>
   import { useAppTheme } from '../../../composables/useAppTheme';
 
-  const { isDark, mode } = useAppTheme();
+  const { isDark } = useAppTheme();
 
   function navigateTo(url: string) {
     uni.navigateTo({ url });

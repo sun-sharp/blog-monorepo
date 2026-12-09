@@ -1,12 +1,7 @@
 <script lang="ts" setup>
-  import { onLaunch, onShow } from '@dcloudio/uni-app';
+  import { onLaunch } from '@dcloudio/uni-app';
   import { useUserStore } from './store';
-  import { useAppTheme } from './composables/useAppTheme';
-  import { initTheme, useTheme } from './uni_modules/uview-pro/libs/hooks/useTheme';
   import { setupPermissionInterceptor } from './utils/permission';
-
-  // 启动时引导 uview-pro 主题系统（读取持久化的 dark-mode，含系统主题监听）
-  initTheme();
 
   onLaunch(() => {
     // 安装跳转权限
@@ -15,13 +10,6 @@
     if (!userStore.getToken) {
       uni.reLaunch({ url: '/pages/login/login' });
     }
-  });
-
-  // 每次前台展示时同步导航栏/窗口底色（pages.json globalStyle 为静态亮色，暗色需动态调整）
-  onShow(() => {
-    const { mode } = useAppTheme();
-    const { setTheme } = useTheme();
-    setTheme(mode.value);
   });
 </script>
 
@@ -37,11 +25,13 @@
     overflow: hidden;
   }
 
-/* #ifdef H5 */
-uni-page-body, body, html {
-  overscroll-behavior-y: none;
-}
-/* #endif */
+  /* #ifdef H5 */
+  uni-page-body,
+  body,
+  html {
+    overscroll-behavior-y: none;
+  }
+  /* #endif */
 
   /* #ifdef H5 */
   uni-page-body {

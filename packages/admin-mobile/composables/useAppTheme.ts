@@ -7,14 +7,18 @@ let systemDark = false;
 try {
   const sys = uni.getSystemInfoSync() as any;
   systemDark = sys?.theme === 'dark' || sys?.osTheme === 'dark';
-} catch {}
+} catch {
+  /* empty */
+}
 
 // 监听系统主题变化（部分端有效）
 try {
   uni.onThemeChange?.((res: { theme?: string }) => {
     systemDark = res?.theme === 'dark';
   });
-} catch {}
+} catch {
+  /* empty */
+}
 
 export function useAppTheme() {
   // 使用官方单例 API

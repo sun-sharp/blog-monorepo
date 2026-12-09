@@ -1,49 +1,42 @@
 <template>
-  <u-config-provider :dark-mode="mode">
-    <view class="uric-page">
-      <list-page
-        ref="listPageRef"
-        :api-fn="uricApi.getPage"
-        :show-search="false"
-        :dropdown-items="dropdownItems"
-        show-fab
-        @fabClick="goToAdd"
-        @itemLongpress="onLongPress">
-        <template #default="{ list, longpress }">
-          <view
-            v-for="item in list"
-            :key="item.uricId"
-            class="uric-item card"
-            @click="goToDet(item.uricId)"
-            @longpress="longpress(item)">
-            <view class="uric-item-left">
-              <view class="uric-item-icon" :style="{ background: getTypeColor(item.measureType) }">
-                <u-icon :name="getTypeIcon(item.measureType)" size="32" color="#fff" custom-prefix="sharp-icon" />
-              </view>
-              <view class="uric-item-info">
-                <text class="uric-item-label">{{ item.measureTime }}</text>
-                <text class="uric-item-type">{{ getTypeLabel(item.measureType) }}</text>
-              </view>
+  <view class="uric-page">
+    <list-page
+      ref="listPageRef"
+      :api-fn="uricApi.getPage"
+      :show-search="false"
+      :dropdown-items="dropdownItems"
+      show-fab
+      @fabClick="goToAdd"
+      @itemLongpress="onLongPress">
+      <template #default="{ list, longpress }">
+        <view v-for="item in list" :key="item.uricId" class="uric-item card" @click="goToDet(item.uricId)" @longpress="longpress(item)">
+          <view class="uric-item-left">
+            <view class="uric-item-icon" :style="{ background: getTypeColor(item.measureType) }">
+              <u-icon :name="getTypeIcon(item.measureType)" size="32" color="#fff" custom-prefix="sharp-icon" />
             </view>
-            <view class="uric-item-right">
-              <view class="uric-item-values">
-                <text v-if="item.uricAcid != null" :class="['uric-item-value', getUricLevelClass(item.uricAcid)]">尿酸 {{ item.uricAcid }}umol/L</text>
-                <text v-if="item.bloodGlucose != null" :class="['uric-item-value', getBloodGlucoseLevelClass(item.bloodGlucose, item.bloodSugarPeriod)]">
-                  血糖 {{ item.bloodGlucose }}mmol/L{{ item.bloodSugarPeriod ? `（${getPeriodLabel(item.bloodSugarPeriod)}）` : '' }}
-                </text>
-              </view>
-              <u-icon name="arrow-right" size="28" color="#ccc" />
+            <view class="uric-item-info">
+              <text class="uric-item-label">{{ item.measureTime }}</text>
+              <text class="uric-item-type">{{ getTypeLabel(item.measureType) }}</text>
             </view>
           </view>
-        </template>
-      </list-page>
-    </view>
-  </u-config-provider>
+          <view class="uric-item-right">
+            <view class="uric-item-values">
+              <text v-if="item.uricAcid != null" :class="['uric-item-value', getUricLevelClass(item.uricAcid)]">尿酸 {{ item.uricAcid }}umol/L</text>
+              <text v-if="item.bloodGlucose != null" :class="['uric-item-value', getBloodGlucoseLevelClass(item.bloodGlucose, item.bloodSugarPeriod)]">
+                血糖 {{ item.bloodGlucose }}mmol/L{{ item.bloodSugarPeriod ? `（${getPeriodLabel(item.bloodSugarPeriod)}）` : '' }}
+              </text>
+            </view>
+            <u-icon name="arrow-right" size="28" color="#ccc" />
+          </view>
+        </view>
+      </template>
+    </list-page>
+  </view>
 </template>
 
 <script lang="ts" setup>
   import { ref } from 'vue';
-  import { onLoad, onShow } from '@dcloudio/uni-app';
+  import { onShow } from '@dcloudio/uni-app';
   import { consumeRefreshFlag } from '../../../composables/useRefreshFlag';
   import { useFilterBackPress } from '../../../composables/useFilterBackPress';
   import { uricApi } from '../../../api';
@@ -56,11 +49,7 @@
   } from '../../../../shared/src/constants/api-type';
   import type { ApiUricItem } from '/#/api/capital/uric';
   import ListPage from '../../../components/list-page/list-page.vue';
-  import { useAppTheme } from '../../../composables/useAppTheme';
-  import { DARK_NAV_BAR_FRONT_COLOR, DARK_NAV_BAR_BG_COLOR, LIGHT_NAV_BAR_FRONT_COLOR, LIGHT_NAV_BAR_BG_COLOR } from '../../../../shared/src/constants';
   import { createTypeMapper } from '../../../../shared/src/utils';
-
-  const { isDark, mode } = useAppTheme();
 
   const listPageRef = ref();
 
@@ -145,14 +134,6 @@
       return 'uric-level-danger';
     }
   }
-
-  onLoad(() => {
-    // 根据主题设置导航栏颜色
-    uni.setNavigationBarColor({
-      frontColor: isDark.value ? DARK_NAV_BAR_FRONT_COLOR : LIGHT_NAV_BAR_FRONT_COLOR,
-      backgroundColor: isDark.value ? DARK_NAV_BAR_BG_COLOR : LIGHT_NAV_BAR_BG_COLOR,
-    });
-  });
 
   onShow(() => {
     if (consumeRefreshFlag('uric')) listPageRef.value?.refresh();

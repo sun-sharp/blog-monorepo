@@ -138,7 +138,7 @@
 					}
 				},
 				{
-					"path": "user-edit/user-edit",
+					"path": "user/user-edit",
 					"style": {
 						"navigationBarTitleText": "编辑用户",
 						"softinputMode": "adjustResize"
@@ -303,11 +303,13 @@
 				{
 					"path": "repo/edit",
 					"style": {
-       "navigationBarTitleText": "仓库文件编辑",
-       "enablePullDownRefresh": false,
-       "app-plus": { "softinputMode": "adjustResize" }
-     }
-}
+						"navigationBarTitleText": "仓库文件编辑",
+						"enablePullDownRefresh": false,
+						"app-plus": {
+							"softinputMode": "adjustResize"
+						}
+					}
+				}
 			]
 		}
 	],

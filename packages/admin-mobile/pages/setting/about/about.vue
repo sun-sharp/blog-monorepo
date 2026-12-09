@@ -1,21 +1,19 @@
 <template>
-  <u-config-provider :dark-mode="mode">
-    <view class="about-page" :class="{ dark: isDark }">
-      <view class="about-body">
-        <image class="about-logo" src="/static/logo.png" mode="aspectFit" />
-        <text class="about-name" :class="{ dark: isDark }">{{ appName }}</text>
-        <text class="about-version" :class="{ dark: isDark }">版本 v{{ version }}</text>
-        <text class="about-desc" :class="{ dark: isDark }">个人博客与财务管理助手</text>
-      </view>
+  <view class="about-page" :class="{ dark: isDark }">
+    <view class="about-body">
+      <image class="about-logo" src="/static/logo.png" mode="aspectFit" />
+      <text class="about-name" :class="{ dark: isDark }">{{ appName }}</text>
+      <text class="about-version" :class="{ dark: isDark }">版本 v{{ version }}</text>
+      <text class="about-desc" :class="{ dark: isDark }">个人博客与财务管理助手</text>
     </view>
-  </u-config-provider>
+  </view>
 </template>
 
 <script lang="ts" setup>
   import { ref } from 'vue';
   import { useAppTheme } from '../../../composables/useAppTheme';
 
-  const { isDark, mode } = useAppTheme();
+  const { isDark } = useAppTheme();
 
   const appName = ref('阳之锐');
   const version = ref('1.0.0');

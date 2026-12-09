@@ -1,41 +1,39 @@
 <template>
-  <u-config-provider :dark-mode="mode">
-    <view class="schedule-page" :class="{ dark: isDark }">
-      <list-page
-        ref="listPageRef"
-        :api-fn="scheduleAPi.getFindPage"
-        search-placeholder="搜索日程"
-        search-key="keywords"
-        show-fab
-        @fabClick="goToAdd"
-        @itemLongpress="onLongPress">
-        <template #default="{ list, longpress }">
-          <view
-            v-for="item in list"
-            :key="item.scheduleId"
-            class="schedule-item card"
-            :class="{ dark: isDark }"
-            @click="goToEdit(item.scheduleId)"
-            @longpress="longpress(item)">
-            <view class="schedule-item-header">
-              <view class="schedule-item-icon">
-                <u-icon name="calendar" size="32" color="#fff" />
-              </view>
-              <text class="schedule-item-title" :class="{ dark: isDark }">{{ item.title }}</text>
+  <view class="schedule-page" :class="{ dark: isDark }">
+    <list-page
+      ref="listPageRef"
+      :api-fn="scheduleAPi.getFindPage"
+      search-placeholder="搜索日程"
+      search-key="keywords"
+      show-fab
+      @fabClick="goToAdd"
+      @itemLongpress="onLongPress">
+      <template #default="{ list, longpress }">
+        <view
+          v-for="item in list"
+          :key="item.scheduleId"
+          class="schedule-item card"
+          :class="{ dark: isDark }"
+          @click="goToEdit(item.scheduleId)"
+          @longpress="longpress(item)">
+          <view class="schedule-item-header">
+            <view class="schedule-item-icon">
+              <u-icon name="calendar" size="32" color="#fff" />
             </view>
-            <view class="schedule-item-time">
-              <u-icon name="calendar" size="24" color="#007aff" />
-              <text class="schedule-item-date" :class="{ dark: isDark }">{{ item.startDate }} ~ {{ item.endDate }}</text>
-            </view>
-            <view v-if="item.startTime || item.endTime" class="schedule-item-time">
-              <u-icon name="clock" size="24" color="#f0ad4e" />
-              <text class="schedule-item-date" :class="{ dark: isDark }">{{ item.startTime }} - {{ item.endTime }}</text>
-            </view>
+            <text class="schedule-item-title" :class="{ dark: isDark }">{{ item.title }}</text>
           </view>
-        </template>
-      </list-page>
-    </view>
-  </u-config-provider>
+          <view class="schedule-item-time">
+            <u-icon name="calendar" size="24" color="#007aff" />
+            <text class="schedule-item-date" :class="{ dark: isDark }">{{ item.startDate }} ~ {{ item.endDate }}</text>
+          </view>
+          <view v-if="item.startTime || item.endTime" class="schedule-item-time">
+            <u-icon name="clock" size="24" color="#f0ad4e" />
+            <text class="schedule-item-date" :class="{ dark: isDark }">{{ item.startTime }} - {{ item.endTime }}</text>
+          </view>
+        </view>
+      </template>
+    </list-page>
+  </view>
 </template>
 
 <script lang="ts" setup>
@@ -49,7 +47,7 @@
   import ListPage from '../../../components/list-page/list-page.vue';
 
   const listPageRef = ref();
-  const { isDark, mode } = useAppTheme();
+  const { isDark } = useAppTheme();
 
   useFilterBackPress(listPageRef);
 

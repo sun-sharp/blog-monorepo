@@ -1,45 +1,43 @@
 <template>
-  <u-config-provider :dark-mode="mode">
-    <view class="bill-upload-page" :class="{ dark: isDark }">
-      <list-page
-        ref="listPageRef"
-        :api-fn="billUploadApi.getPage"
-        :show-search="false"
-        :dropdown-items="dropdownItems"
-        show-fab
-        @fabClick="goToAdd"
-        @filterChange="onFilterChange"
-        @itemLongpress="onLongPress">
-        <template #default="{ list, longpress }">
-          <view
-            v-for="item in list"
-            :key="item.billUploadId"
-            class="bill-upload-item card"
-            :class="{ dark: isDark }"
-            @click="goToEdit(item.billUploadId)"
-            @longpress="longpress(item)">
-            <view class="bill-upload-item-left">
-              <view class="bill-upload-item-icon" :style="{ background: getIconColor(item.billUploadType) }">
-                <u-icon :name="getUploadTypeIcon(item.billUploadType)" size="32" color="#fff" />
-              </view>
-              <view class="bill-upload-item-info">
-                <text class="bill-upload-item-title">{{ billUploadTypeMap[item.billUploadType] || '未知类型' }}</text>
-                <text class="bill-upload-item-desc">{{ buildLabel(item) }}</text>
-              </view>
+  <view class="bill-upload-page" :class="{ dark: isDark }">
+    <list-page
+      ref="listPageRef"
+      :api-fn="billUploadApi.getPage"
+      :show-search="false"
+      :dropdown-items="dropdownItems"
+      show-fab
+      @fabClick="goToAdd"
+      @filterChange="onFilterChange"
+      @itemLongpress="onLongPress">
+      <template #default="{ list, longpress }">
+        <view
+          v-for="item in list"
+          :key="item.billUploadId"
+          class="bill-upload-item card"
+          :class="{ dark: isDark }"
+          @click="goToEdit(item.billUploadId)"
+          @longpress="longpress(item)">
+          <view class="bill-upload-item-left">
+            <view class="bill-upload-item-icon" :style="{ background: getIconColor(item.billUploadType) }">
+              <u-icon :name="getUploadTypeIcon(item.billUploadType)" size="32" color="#fff" />
             </view>
-            <view class="bill-upload-item-right">
-              <view class="bill-upload-item-tags">
-                <u-tag v-if="item.inflowOrOutflow" :text="String(inflowOrOutflowMap[item.inflowOrOutflow] || '')" type="success" size="mini" plain />
-                <u-tag v-if="item.billType" :text="getBillTypeLabel(item.billType)" type="warning" size="mini" plain />
-                <u-tag v-if="item.billMethod" :text="getBillMethodLabel(item.billMethod)" type="primary" size="mini" plain />
-              </view>
-              <u-icon name="arrow-right" size="28" color="#ccc" />
+            <view class="bill-upload-item-info">
+              <text class="bill-upload-item-title">{{ billUploadTypeMap[item.billUploadType] || '未知类型' }}</text>
+              <text class="bill-upload-item-desc">{{ buildLabel(item) }}</text>
             </view>
           </view>
-        </template>
-      </list-page>
-    </view>
-  </u-config-provider>
+          <view class="bill-upload-item-right">
+            <view class="bill-upload-item-tags">
+              <u-tag v-if="item.inflowOrOutflow" :text="String(inflowOrOutflowMap[item.inflowOrOutflow] || '')" type="success" size="mini" plain />
+              <u-tag v-if="item.billType" :text="getBillTypeLabel(item.billType)" type="warning" size="mini" plain />
+              <u-tag v-if="item.billMethod" :text="getBillMethodLabel(item.billMethod)" type="primary" size="mini" plain />
+            </view>
+            <u-icon name="arrow-right" size="28" color="#ccc" />
+          </view>
+        </view>
+      </template>
+    </list-page>
+  </view>
 </template>
 
 <script lang="ts" setup>
@@ -62,7 +60,7 @@
   import ListPage from '../../../components/list-page/list-page.vue';
   import { useAppTheme } from '../../../composables/useAppTheme';
 
-  const { isDark, mode } = useAppTheme();
+  const { isDark } = useAppTheme();
 
   const listPageRef = ref();
   const apiTypeStore = useApiTypeStore();

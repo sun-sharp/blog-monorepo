@@ -1,70 +1,68 @@
 <template>
-  <u-config-provider :dark-mode="mode">
-    <view class="article-detail" :class="{ dark: isDark }">
-      <scroll-view scroll-y class="article-detail-scroll">
-        <view v-if="loading" class="article-detail-loading">
-          <u-loading mode="circle" size="60" />
-          <text class="article-detail-loading-text" :class="{ dark: isDark }">加载中...</text>
-        </view>
+  <view class="article-detail" :class="{ dark: isDark }">
+    <scroll-view scroll-y class="article-detail-scroll">
+      <view v-if="loading" class="article-detail-loading">
+        <u-loading mode="circle" size="60" />
+        <text class="article-detail-loading-text" :class="{ dark: isDark }">加载中...</text>
+      </view>
 
-        <template v-else-if="article">
-          <view class="article-detail-info card" :class="{ dark: isDark }">
-            <view class="info-row" :class="{ dark: isDark }">
-              <text class="info-label" :class="{ dark: isDark }">标题</text>
-              <text class="info-value" :class="{ dark: isDark }">{{ article.title || '--' }}</text>
-            </view>
-            <view class="info-row" :class="{ dark: isDark }">
-              <text class="info-label" :class="{ dark: isDark }">分类</text>
-              <text class="info-value" :class="{ dark: isDark }">{{ categoryLabel || '--' }}</text>
-            </view>
-            <view class="info-row" :class="{ dark: isDark }">
-              <text class="info-label" :class="{ dark: isDark }">作者</text>
-              <text class="info-value" :class="{ dark: isDark }">{{ article.authorNickname || '--' }}</text>
-            </view>
-            <view class="info-row" :class="{ dark: isDark }">
-              <text class="info-label" :class="{ dark: isDark }">创建时间</text>
-              <text class="info-value" :class="{ dark: isDark }">{{ article.createTime?.slice(0, 10) || '--' }}</text>
-            </view>
-            <view class="info-row" :class="{ dark: isDark }">
-              <text class="info-label" :class="{ dark: isDark }">是否加密</text>
-              <text class="info-value" :class="{ dark: isDark }">{{ article.isPrivate ? '加密' : '公开' }}</text>
-            </view>
-            <view class="info-row" :class="{ dark: isDark }">
-              <text class="info-label" :class="{ dark: isDark }">文章css的名称</text>
-              <text class="info-value" :class="{ dark: isDark }">{{ article.cssName }}</text>
-            </view>
-            <view v-if="article.brief" class="info-row" :class="{ dark: isDark }">
-              <text class="info-label" :class="{ dark: isDark }">简介</text>
-              <text class="info-value" :class="{ dark: isDark }">{{ article.brief }}</text>
-            </view>
+      <template v-else-if="article">
+        <view class="article-detail-info card" :class="{ dark: isDark }">
+          <view class="info-row" :class="{ dark: isDark }">
+            <text class="info-label" :class="{ dark: isDark }">标题</text>
+            <text class="info-value" :class="{ dark: isDark }">{{ article.title || '--' }}</text>
           </view>
-
-          <view class="article-detail-action">
-            <u-button type="primary" shape="circle" icon="eye" @click="goToHtmlCont(article.pid)">详细内容</u-button>
+          <view class="info-row" :class="{ dark: isDark }">
+            <text class="info-label" :class="{ dark: isDark }">分类</text>
+            <text class="info-value" :class="{ dark: isDark }">{{ categoryLabel || '--' }}</text>
           </view>
-        </template>
+          <view class="info-row" :class="{ dark: isDark }">
+            <text class="info-label" :class="{ dark: isDark }">作者</text>
+            <text class="info-value" :class="{ dark: isDark }">{{ article.authorNickname || '--' }}</text>
+          </view>
+          <view class="info-row" :class="{ dark: isDark }">
+            <text class="info-label" :class="{ dark: isDark }">创建时间</text>
+            <text class="info-value" :class="{ dark: isDark }">{{ article.createTime?.slice(0, 10) || '--' }}</text>
+          </view>
+          <view class="info-row" :class="{ dark: isDark }">
+            <text class="info-label" :class="{ dark: isDark }">是否加密</text>
+            <text class="info-value" :class="{ dark: isDark }">{{ article.isPrivate ? '加密' : '公开' }}</text>
+          </view>
+          <view class="info-row" :class="{ dark: isDark }">
+            <text class="info-label" :class="{ dark: isDark }">文章css的名称</text>
+            <text class="info-value" :class="{ dark: isDark }">{{ article.cssName }}</text>
+          </view>
+          <view v-if="article.brief" class="info-row" :class="{ dark: isDark }">
+            <text class="info-label" :class="{ dark: isDark }">简介</text>
+            <text class="info-value" :class="{ dark: isDark }">{{ article.brief }}</text>
+          </view>
+        </view>
 
-        <view v-else class="article-detail-empty">
-          <u-empty mode="data" text="文章不存在" />
+        <view class="article-detail-action">
+          <u-button type="primary" shape="circle" icon="eye" @click="goToHtmlCont(article.pid)">详细内容</u-button>
         </view>
-      </scroll-view>
+      </template>
 
-      <view v-if="article" class="article-detail-footer" :class="{ dark: isDark }">
-        <view class="article-detail-action-btn" @click="handleCopyMd">
-          <u-icon name="copy" size="30" color="#007aff" custom-prefix="sharp-icon" />
-          <text class="article-detail-action-text">复制内容</text>
-        </view>
-        <view class="article-detail-action-btn" @click="goToEdit">
-          <u-icon name="edit-pen" size="30" color="#007aff" />
-          <text class="article-detail-action-text">编辑</text>
-        </view>
-        <view class="article-detail-action-btn article-detail-action-btn-danger" @click="handleDelete">
-          <u-icon name="trash" size="30" color="#dd524d" />
-          <text class="article-detail-action-text article-detail-action-text-danger">删除</text>
-        </view>
+      <view v-else class="article-detail-empty">
+        <u-empty mode="data" text="文章不存在" />
+      </view>
+    </scroll-view>
+
+    <view v-if="article" class="article-detail-footer" :class="{ dark: isDark }">
+      <view class="article-detail-action-btn" @click="handleCopyMd">
+        <u-icon name="copy" size="30" color="#007aff" custom-prefix="sharp-icon" />
+        <text class="article-detail-action-text">复制内容</text>
+      </view>
+      <view class="article-detail-action-btn" @click="goToEdit">
+        <u-icon name="edit-pen" size="30" color="#007aff" />
+        <text class="article-detail-action-text">编辑</text>
+      </view>
+      <view class="article-detail-action-btn article-detail-action-btn-danger" @click="handleDelete">
+        <u-icon name="trash" size="30" color="#dd524d" />
+        <text class="article-detail-action-text article-detail-action-text-danger">删除</text>
       </view>
     </view>
-  </u-config-provider>
+  </view>
 </template>
 
 <script lang="ts" setup>
@@ -79,7 +77,7 @@
   import type { ApiArticleMobileDetails } from '/#/api/blog/article';
 
   const apiTypeStore = useApiTypeStore();
-  const { isDark, mode } = useAppTheme();
+  const { isDark } = useAppTheme();
   const article = ref<ApiArticleMobileDetails | null>(null);
   const loading = ref(true);
   const articleId = ref('');

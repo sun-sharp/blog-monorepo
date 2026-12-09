@@ -1,44 +1,42 @@
 <template>
-  <u-config-provider :dark-mode="mode">
-    <view class="login-page" :class="{ dark: isDark }">
-      <view class="login-bg" :class="{ dark: isDark }" />
-      <scroll-view scroll-y class="login-scroll">
-        <view class="login-content" :style="{ paddingTop: `calc(${customNavHeight}px + 100rpx)` }">
-          <view class="login-header">
-            <view class="login-logo-wrap">
-              <image class="login-logo" src="/static/logo.png" mode="aspectFit" />
-            </view>
-            <text class="login-title">{{ appTitle }}</text>
-            <text class="login-subtitle">欢迎回来，请登录你的账号</text>
+  <view class="login-page" :class="{ dark: isDark }">
+    <view class="login-bg" :class="{ dark: isDark }" />
+    <scroll-view scroll-y class="login-scroll">
+      <view class="login-content" :style="{ paddingTop: `calc(${customNavHeight}px + 100rpx)` }">
+        <view class="login-header">
+          <view class="login-logo-wrap">
+            <image class="login-logo" src="/static/logo.png" mode="aspectFit" />
           </view>
-          <view class="login-form card" :class="{ dark: isDark }">
-            <u-form ref="formRef" :model="form" :rules="rules">
-              <u-form-item prop="username">
-                <u-input
-                  v-model="form.username"
-                  placeholder="请输入用户名"
-                  prefix-icon="account"
-                  :prefix-icon-style="{ color: '#999' }"
-                  shape="round"
-                  :cursor-spacing="20" />
-              </u-form-item>
-              <u-form-item prop="password">
-                <u-input
-                  v-model="form.password"
-                  type="password"
-                  placeholder="请输入密码"
-                  prefix-icon="lock"
-                  :prefix-icon-style="{ color: '#999' }"
-                  shape="round"
-                  :cursor-spacing="20" />
-              </u-form-item>
-            </u-form>
-            <u-button type="primary" :loading="loading" shape="circle" class="login-btn" @click="handleLogin">登 录</u-button>
-          </view>
+          <text class="login-title">{{ appTitle }}</text>
+          <text class="login-subtitle">欢迎回来，请登录你的账号</text>
         </view>
-      </scroll-view>
-    </view>
-  </u-config-provider>
+        <view class="login-form card" :class="{ dark: isDark }">
+          <u-form ref="formRef" :model="form" :rules="rules">
+            <u-form-item prop="username">
+              <u-input
+                v-model="form.username"
+                placeholder="请输入用户名"
+                prefix-icon="account"
+                :prefix-icon-style="{ color: '#999' }"
+                shape="round"
+                :cursor-spacing="20" />
+            </u-form-item>
+            <u-form-item prop="password">
+              <u-input
+                v-model="form.password"
+                type="password"
+                placeholder="请输入密码"
+                prefix-icon="lock"
+                :prefix-icon-style="{ color: '#999' }"
+                shape="round"
+                :cursor-spacing="20" />
+            </u-form-item>
+          </u-form>
+          <u-button type="primary" :loading="loading" shape="circle" class="login-btn" @click="handleLogin">登 录</u-button>
+        </view>
+      </view>
+    </scroll-view>
+  </view>
 </template>
 
 <script lang="ts" setup>
@@ -52,7 +50,7 @@
   const userStore = useUserStore();
   const formRef = ref();
   const loading = ref(false);
-  const { isDark, mode } = useAppTheme();
+  const { isDark } = useAppTheme();
 
   const form = reactive({
     username: '',

@@ -16,25 +16,21 @@
       <view class="article-toolbar-actions">
         <view class="article-toolbar-btn" @click="openFilterPopup">
           <!-- ✅ 激活时跟随主色，未激活时跟随文本辅助色变量 -->
-          <u-icon 
-            name="setting" 
-            size="36" 
-            :color="hasActiveFilter ? primaryColor : 'var(--y-text-color-2, #666)'" 
-          />
+          <u-icon name="setting" size="36" :color="hasActiveFilter ? primaryColor : 'var(--y-text-color-2, #666)'" />
         </view>
       </view>
     </view>
 
     <view v-if="activeFilterTags.length > 0" class="article-filter">
       <!-- ✅ 动态主色 + 统一透明度 -->
-      <view 
-        v-for="tag in activeFilterTags" 
-        :key="tag.field" 
-        class="article-filter-tag" 
-        :style="{ 
-          backgroundColor: `${primaryColor}1a`, 
-          borderColor: `${primaryColor}4d` 
-        }" 
+      <view
+        v-for="tag in activeFilterTags"
+        :key="tag.field"
+        class="article-filter-tag"
+        :style="{
+          backgroundColor: `${primaryColor}1a`,
+          borderColor: `${primaryColor}4d`,
+        }"
         @click="clearFilterTag(tag.field)">
         <text class="article-filter-tag-text" :style="{ color: primaryColor }">{{ tag.label }}</text>
         <u-icon name="close" size="24" color="var(--y-text-color-3, #999)" />
@@ -89,10 +85,7 @@
     </scroll-view>
 
     <!-- #ifndef MP-WEIXIN -->
-    <view 
-      class="tab-article-fab" 
-      :style="{ background: `linear-gradient(135deg, ${primaryColor}, ${primaryColor}cc)` }" 
-      @click="goToAdd">
+    <view class="tab-article-fab" :style="{ background: `linear-gradient(135deg, ${primaryColor}, ${primaryColor}cc)` }" @click="goToAdd">
       <u-icon name="plus" size="44" color="#fff" />
     </view>
     <!-- #endif -->
@@ -154,515 +147,517 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, computed, watch, onMounted } from 'vue';
-import { consumeRefreshFlag } from '../../composables/useRefreshFlag';
-import { articleAPi } from '../../api';
-import { useApiTypeStore } from '../../store';
-import { useAppTheme } from '../../composables/useAppTheme';
-import type { ApiLiteArticleItem } from '/#/api/blog/article';
-import OptionSelect from '../option-select/option-select.vue';
+  import { ref, computed, watch, onMounted } from 'vue';
+  import { consumeRefreshFlag } from '../../composables/useRefreshFlag';
+  import { articleAPi } from '../../api';
+  import { useApiTypeStore } from '../../store';
+  import { useAppTheme } from '../../composables/useAppTheme';
+  import type { ApiLiteArticleItem } from '/#/api/blog/article';
+  import OptionSelect from '../option-select/option-select.vue';
 
-const props = defineProps<{ active: boolean }>();
+  const props = defineProps<{ active: boolean }>();
 
-const apiTypeStore = useApiTypeStore();
+  const apiTypeStore = useApiTypeStore();
 
-const keyword = ref('');
-const list = ref<ApiLiteArticleItem[]>([]);
-const loading = ref(false);
-const isRefreshing = ref(false);
-const current = ref(1);
-const total = ref(0);
-const inited = ref(false);
-const showFilterPopup = ref(false);
-const showCategorySelect = ref(false);
-const categorySelectRef = ref();
-// 已生效筛选
-const appliedCategory = ref<number | string>('');
-const appliedStatus = ref(0);
-// 弹窗草稿
-const draftCategory = ref<number | string>('');
-const draftStatus = ref(0);
+  const keyword = ref('');
+  const list = ref<ApiLiteArticleItem[]>([]);
+  const loading = ref(false);
+  const isRefreshing = ref(false);
+  const current = ref(1);
+  const total = ref(0);
+  const inited = ref(false);
+  const showFilterPopup = ref(false);
+  const showCategorySelect = ref(false);
+  const categorySelectRef = ref();
+  // 已生效筛选
+  const appliedCategory = ref<number | string>('');
+  const appliedStatus = ref(0);
+  // 弹窗草稿
+  const draftCategory = ref<number | string>('');
+  const draftStatus = ref(0);
 
-const pageSize = 20;
+  const pageSize = 20;
 
-const articleCategoryOption = computed(() => apiTypeStore.getArticleCategoryOption);
-const categoryOptionList = computed(() => articleCategoryOption.value as unknown as { label: string; value: number | string }[]);
-const statusOptions = ['全部', '公开', '加密'];
+  const articleCategoryOption = computed(() => apiTypeStore.getArticleCategoryOption);
+  const categoryOptionList = computed(() => articleCategoryOption.value as unknown as { label: string; value: number | string }[]);
+  const statusOptions = ['全部', '公开', '加密'];
 
-const loadMoreStatus = computed(() => {
-  if (loading.value) return 'loading';
-  if (list.value.length >= total.value && total.value > 0) return 'nomore';
-  return 'loadmore';
-});
+  const loadMoreStatus = computed(() => {
+    if (loading.value) return 'loading';
+    if (list.value.length >= total.value && total.value > 0) return 'nomore';
+    return 'loadmore';
+  });
 
-// ✅ 只解构 currentTheme，完全去掉 isDark
-const { currentTheme } = useAppTheme();
-const primaryColor = computed(() => currentTheme.value?.color?.primary || '#007aff');
+  // ✅ 只解构 currentTheme，完全去掉 isDark
+  const { currentTheme } = useAppTheme();
+  const primaryColor = computed(() => currentTheme.value?.color?.primary || '#007aff');
 
-function getCategoryOptionLabel(categoryVal: number | string | undefined): string {
-  if (categoryVal === undefined || categoryVal === '' || categoryVal === null) return '';
-  const item = articleCategoryOption.value.find((opt) => opt.value === categoryVal);
-  return item?.label || '';
-}
-
-const hasActiveFilter = computed(() => appliedCategory.value !== '' || appliedStatus.value !== 0);
-
-const activeFilterTags = computed(() => {
-  const tags: { field: string; label: string }[] = [];
-  if (appliedCategory.value !== '') {
-    tags.push({ field: 'categoryVal', label: getCategoryOptionLabel(appliedCategory.value) || '全部分类' });
+  function getCategoryOptionLabel(categoryVal: number | string | undefined): string {
+    if (categoryVal === undefined || categoryVal === '' || categoryVal === null) return '';
+    const item = articleCategoryOption.value.find((opt) => opt.value === categoryVal);
+    return item?.label || '';
   }
-  if (appliedStatus.value !== 0) {
-    tags.push({ field: 'status', label: statusOptions[appliedStatus.value] });
-  }
-  return tags;
-});
 
-function openFilterPopup() {
-  draftCategory.value = appliedCategory.value;
-  draftStatus.value = appliedStatus.value;
-  showFilterPopup.value = true;
-}
+  const hasActiveFilter = computed(() => appliedCategory.value !== '' || appliedStatus.value !== 0);
 
-function clearAllFilters() {
-  draftCategory.value = '';
-  draftStatus.value = 0;
-}
-
-function clearFilterTag(field: string) {
-  if (field === 'categoryVal') {
-    appliedCategory.value = '';
-  } else if (field === 'status') {
-    appliedStatus.value = 0;
-  }
-  loadData(true);
-}
-
-function onFilterConfirm() {
-  showFilterPopup.value = false;
-  appliedCategory.value = draftCategory.value;
-  appliedStatus.value = draftStatus.value;
-  loadData(true);
-}
-
-function getCategoryLabel(categoryVal: number | string) {
-  const item = articleCategoryOption.value.find((opt) => opt.value === categoryVal);
-  return item?.label || categoryVal;
-}
-
-async function loadData(isRefresh = false) {
-  if (loading.value) return;
-  if (isRefresh) {
-    current.value = 1;
-    list.value = [];
-  }
-  loading.value = true;
-  try {
-    const params: any = {
-      current: current.value,
-      size: pageSize,
-    };
-    if (keyword.value) {
-      params.keywords = keyword.value;
+  const activeFilterTags = computed(() => {
+    const tags: { field: string; label: string }[] = [];
+    if (appliedCategory.value !== '') {
+      tags.push({ field: 'categoryVal', label: getCategoryOptionLabel(appliedCategory.value) || '全部分类' });
     }
-    if (appliedCategory.value) {
-      params.categoryVal = appliedCategory.value;
+    if (appliedStatus.value !== 0) {
+      tags.push({ field: 'status', label: statusOptions[appliedStatus.value] });
     }
-    if (appliedStatus.value === 1) {
-      params.isPrivate = false;
-    } else if (appliedStatus.value === 2) {
-      params.isPrivate = true;
+    return tags;
+  });
+
+  function openFilterPopup() {
+    draftCategory.value = appliedCategory.value;
+    draftStatus.value = appliedStatus.value;
+    showFilterPopup.value = true;
+  }
+
+  function clearAllFilters() {
+    draftCategory.value = '';
+    draftStatus.value = 0;
+  }
+
+  function clearFilterTag(field: string) {
+    if (field === 'categoryVal') {
+      appliedCategory.value = '';
+    } else if (field === 'status') {
+      appliedStatus.value = 0;
     }
-    const res = await articleAPi.getLitePage(params);
-    if (isRefresh) {
-      list.value = res.list || [];
-    } else {
-      list.value = [...list.value, ...(res.list || [])];
-    }
-    total.value = res.total || 0;
-  } catch (e) {
-    console.error(e);
-  } finally {
-    loading.value = false;
-    isRefreshing.value = false;
-  }
-}
-
-function loadMore() {
-  if (list.value.length < total.value) {
-    current.value++;
-    loadData();
-  }
-}
-
-function onPullDownRefresh() {
-  isRefreshing.value = true;
-  loadData(true);
-}
-
-function onReachBottom() {
-  if (!loading.value && list.value.length < total.value) {
-    current.value++;
-    loadData();
-  }
-}
-
-function handleSearch() {
-  loadData(true);
-}
-
-function handleClear() {
-  keyword.value = '';
-  loadData(true);
-}
-
-function onStatusChange(index: number) {
-  draftStatus.value = index;
-}
-
-function onCategoryConfirm(item: any) {
-  const selected = Array.isArray(item) ? item[0] : item;
-  draftCategory.value = selected?.value ?? '';
-}
-
-function goToAdd() {
-  // #ifndef MP-WEIXIN
-  uni.navigateTo({ url: '/pages/blog/article-edit/article-edit' });
-  // #endif
-}
-
-function goToDetail(articleId: string) {
-  uni.navigateTo({ url: `/pages/blog/article-detail/article-detail?id=${articleId}` });
-}
-
-onMounted(() => {
-  apiTypeStore.getArticleCategory();
-  loadData(true);
-  inited.value = true;
-});
-
-function checkRefresh() {
-  if (inited.value && consumeRefreshFlag('article')) {
     loadData(true);
   }
-}
 
-watch(
-  () => props.active,
-  (val) => {
-    if (val && inited.value && consumeRefreshFlag('article')) {
+  function onFilterConfirm() {
+    showFilterPopup.value = false;
+    appliedCategory.value = draftCategory.value;
+    appliedStatus.value = draftStatus.value;
+    loadData(true);
+  }
+
+  function getCategoryLabel(categoryVal: number | string) {
+    const item = articleCategoryOption.value.find((opt) => opt.value === categoryVal);
+    return item?.label || categoryVal;
+  }
+
+  async function loadData(isRefresh = false) {
+    if (loading.value) return;
+    if (isRefresh) {
+      current.value = 1;
+      list.value = [];
+    }
+    loading.value = true;
+    try {
+      const params: any = {
+        current: current.value,
+        size: pageSize,
+      };
+      if (keyword.value) {
+        params.keywords = keyword.value;
+      }
+      if (appliedCategory.value) {
+        params.categoryVal = appliedCategory.value;
+      }
+      if (appliedStatus.value === 1) {
+        params.isPrivate = false;
+      } else if (appliedStatus.value === 2) {
+        params.isPrivate = true;
+      }
+      const res = await articleAPi.getLitePage(params);
+      if (isRefresh) {
+        list.value = res.list || [];
+      } else {
+        list.value = [...list.value, ...(res.list || [])];
+      }
+      total.value = res.total || 0;
+    } catch (e) {
+      console.error(e);
+    } finally {
+      loading.value = false;
+      isRefreshing.value = false;
+    }
+  }
+
+  function loadMore() {
+    if (list.value.length < total.value) {
+      current.value++;
+      loadData();
+    }
+  }
+
+  function onPullDownRefresh() {
+    isRefreshing.value = true;
+    loadData(true);
+  }
+
+  function onReachBottom() {
+    if (!loading.value && list.value.length < total.value) {
+      current.value++;
+      loadData();
+    }
+  }
+
+  function handleSearch() {
+    loadData(true);
+  }
+
+  function handleClear() {
+    keyword.value = '';
+    loadData(true);
+  }
+
+  function onStatusChange(index: number) {
+    draftStatus.value = index;
+  }
+
+  function onCategoryConfirm(item: any) {
+    const selected = Array.isArray(item) ? item[0] : item;
+    draftCategory.value = selected?.value ?? '';
+  }
+
+  function goToAdd() {
+    // #ifndef MP-WEIXIN
+    uni.navigateTo({ url: '/pages/blog/article-edit/article-edit' });
+    // #endif
+  }
+
+  function goToDetail(articleId: string) {
+    uni.navigateTo({ url: `/pages/blog/article-detail/article-detail?id=${articleId}` });
+  }
+
+  onMounted(() => {
+    apiTypeStore.getArticleCategory();
+    loadData(true);
+    inited.value = true;
+  });
+
+  function checkRefresh() {
+    if (inited.value && consumeRefreshFlag('article')) {
       loadData(true);
     }
   }
-);
 
-defineExpose({
-  checkRefresh,
-  isFullFilterVisible: () => {
-    const sel = categorySelectRef.value;
-    return !!(sel && typeof sel.isFullFilterVisible === 'function' && sel.isFullFilterVisible());
-  },
-  closeFullFilter: () => {
-    const sel = categorySelectRef.value;
-    if (sel && typeof sel.closeFullFilter === 'function' && sel.isFullFilterVisible()) {
-      sel.closeFullFilter();
-      return true;
+  watch(
+    () => props.active,
+    (val) => {
+      if (val && inited.value && consumeRefreshFlag('article')) {
+        loadData(true);
+      }
     }
-    return false;
-  },
-});
+  );
+
+  defineExpose({
+    checkRefresh,
+    isFullFilterVisible: () => {
+      const sel = categorySelectRef.value;
+      return !!(sel && typeof sel.isFullFilterVisible === 'function' && sel.isFullFilterVisible());
+    },
+    closeFullFilter: () => {
+      const sel = categorySelectRef.value;
+      if (sel && typeof sel.closeFullFilter === 'function' && sel.isFullFilterVisible()) {
+        sel.closeFullFilter();
+        return true;
+      }
+      return false;
+    },
+  });
 </script>
 
 <style lang="scss" scoped>
-.article-page {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  background-color: var(--y-page-bg, #f8f8f8);
-  transition: background-color 0.2s;
-}
-
-.article-toolbar {
-  display: flex;
-  align-items: center;
-  gap: 16rpx;
-  padding: 16rpx 20rpx;
-  background-color: var(--y-card-bg, #ffffff);
-  transition: background-color 0.2s;
-}
-
-.article-toolbar-actions {
-  display: flex;
-  align-items: center;
-  gap: 20rpx;
-  flex-shrink: 0;
-}
-
-.article-toolbar-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 8rpx;
-}
-
-.article-filter {
-  margin: 0 20rpx 16rpx;
-  display: flex;
-  align-items: center;
-  gap: 12rpx;
-  flex-wrap: wrap;
-}
-
-.article-filter-tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 8rpx;
-  border-radius: 20rpx;
-  padding: 8rpx 20rpx;
-  border: 1rpx solid transparent;
-  transition: all 0.2s;
-}
-
-.article-filter-tag-text {
-  font-size: 24rpx;
-}
-
-.article-filter-popup {
-  display: flex;
-  flex-direction: column;
-  max-height: 70vh;
-  overflow: hidden;
-  width: 100%;
-  box-sizing: border-box;
-  background-color: var(--y-card-bg, #ffffff);
-  transition: background-color 0.2s;
-}
-
-.article-filter-popup-header {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  position: relative;
-  padding: 32rpx 30rpx 16rpx;
-}
-
-.article-filter-popup-title {
-  font-size: 32rpx;
-  font-weight: 600;
-  color: var(--y-text-color, #333);
-  transition: color 0.2s;
-}
-
-.article-filter-popup-close {
-  position: absolute;
-  right: 24rpx;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 56rpx;
-  height: 56rpx;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  background-color: var(--y-bg-hover, #f5f5f5);
-  transition: background-color 0.2s;
-}
-
-.article-filter-popup-body {
-  flex: 1;
-  padding: 0 30rpx;
-  max-height: 50vh;
-  overflow-x: hidden;
-  box-sizing: border-box;
-}
-
-.article-filter-popup-row {
-  padding: 20rpx 0;
-  border-bottom: 1rpx solid var(--y-border-color, #c8c7cc);
-  overflow: hidden;
-  transition: border-color 0.2s;
-
-  &:last-child {
-    border-bottom: none;
+  .article-page {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background-color: var(--y-page-bg, #f8f8f8);
+    transition: background-color 0.2s;
   }
-}
 
-.article-filter-popup-label-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 12rpx;
-}
+  .article-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 16rpx;
+    padding: 16rpx 20rpx;
+    background-color: var(--y-card-bg, #ffffff);
+    transition: background-color 0.2s;
+  }
 
-.article-filter-popup-label {
-  font-size: 26rpx;
-  color: var(--y-text-color-2, #666);
-  transition: color 0.2s;
-}
+  .article-toolbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 20rpx;
+    flex-shrink: 0;
+  }
 
-.article-filter-popup-select {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 16rpx 20rpx;
-  background-color: var(--y-bg-hover, #f5f5f5);
-  border-radius: 12rpx;
-  transition: background-color 0.2s;
-}
+  .article-toolbar-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8rpx;
+  }
 
-.article-filter-popup-select-value {
-  font-size: 26rpx;
-  color: var(--y-text-color, #333);
+  .article-filter {
+    margin: 0 20rpx 16rpx;
+    display: flex;
+    align-items: center;
+    gap: 12rpx;
+    flex-wrap: wrap;
+  }
 
-  &.placeholder {
+  .article-filter-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8rpx;
+    border-radius: 20rpx;
+    padding: 8rpx 20rpx;
+    border: 1rpx solid transparent;
+    transition: all 0.2s;
+  }
+
+  .article-filter-tag-text {
+    font-size: 24rpx;
+  }
+
+  .article-filter-popup {
+    display: flex;
+    flex-direction: column;
+    max-height: 70vh;
+    overflow: hidden;
+    width: 100%;
+    box-sizing: border-box;
+    background-color: var(--y-card-bg, #ffffff);
+    transition: background-color 0.2s;
+  }
+
+  .article-filter-popup-header {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    padding: 32rpx 30rpx 16rpx;
+  }
+
+  .article-filter-popup-title {
+    font-size: 32rpx;
+    font-weight: 600;
+    color: var(--y-text-color, #333);
+    transition: color 0.2s;
+  }
+
+  .article-filter-popup-close {
+    position: absolute;
+    right: 24rpx;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 56rpx;
+    height: 56rpx;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background-color: var(--y-bg-hover, #f5f5f5);
+    transition: background-color 0.2s;
+  }
+
+  .article-filter-popup-body {
+    flex: 1;
+    padding: 0 30rpx;
+    max-height: 50vh;
+    overflow-x: hidden;
+    box-sizing: border-box;
+  }
+
+  .article-filter-popup-row {
+    padding: 20rpx 0;
+    border-bottom: 1rpx solid var(--y-border-color, #c8c7cc);
+    overflow: hidden;
+    transition: border-color 0.2s;
+
+    &:last-child {
+      border-bottom: none;
+    }
+  }
+
+  .article-filter-popup-label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12rpx;
+  }
+
+  .article-filter-popup-label {
+    font-size: 26rpx;
+    color: var(--y-text-color-2, #666);
+    transition: color 0.2s;
+  }
+
+  .article-filter-popup-select {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16rpx 20rpx;
+    background-color: var(--y-bg-hover, #f5f5f5);
+    border-radius: 12rpx;
+    transition: background-color 0.2s;
+  }
+
+  .article-filter-popup-select-value {
+    font-size: 26rpx;
+    color: var(--y-text-color, #333);
+
+    &.placeholder {
+      color: var(--y-text-color-3, #999);
+    }
+  }
+
+  .article-filter-popup-footer {
+    display: flex;
+    gap: 20rpx;
+    padding: 20rpx 30rpx;
+    padding-bottom: calc(20rpx + env(safe-area-inset-bottom));
+    border-top: 1rpx solid var(--y-border-color, #c8c7cc);
+    transition: border-color 0.2s;
+  }
+
+  .article-list-scroll {
+    flex: 1;
+    height: 0;
+  }
+
+  .article-list {
+    padding: 0 20rpx;
+  }
+
+  .article-loading,
+  .article-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding-top: 200rpx;
+  }
+
+  .article-loading-text {
+    margin-top: 20rpx;
     color: var(--y-text-color-3, #999);
+    font-size: 24rpx;
   }
-}
 
-.article-filter-popup-footer {
-  display: flex;
-  gap: 20rpx;
-  padding: 20rpx 30rpx;
-  padding-bottom: calc(20rpx + env(safe-area-inset-bottom));
-  border-top: 1rpx solid var(--y-border-color, #c8c7cc);
-  transition: border-color 0.2s;
-}
-
-.article-list-scroll {
-  flex: 1;
-  height: 0;
-}
-
-.article-list {
-  padding: 0 20rpx;
-}
-
-.article-loading,
-.article-empty {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding-top: 200rpx;
-}
-
-.article-loading-text {
-  margin-top: 20rpx;
-  color: var(--y-text-color-3, #999);
-  font-size: 24rpx;
-}
-
-.article-item {
-  margin-bottom: 16rpx;
-  padding: 24rpx;
-  background-color: var(--y-card-bg, #ffffff);
-  border-radius: 24rpx;
-  transition: background-color 0.2s;
-}
-
-.article-item-main {
-  display: flex;
-  align-items: flex-start;
-  gap: 20rpx;
-}
-
-.article-item-icon {
-  width: 72rpx;
-  height: 72rpx;
-  border-radius: 16rpx;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.article-item-icon-public {
-  background: linear-gradient(135deg, #4cd964, #34c759);
-}
-
-.article-item-icon-private {
-  background: linear-gradient(135deg, #ff9500, #ff6b00);
-}
-
-.article-item-content {
-  flex: 1;
-  min-width: 0;
-}
-
-.article-item-header {
-  display: flex;
-  align-items: center;
-  gap: 12rpx;
-}
-
-.article-item-title {
-  font-size: 32rpx;
-  font-weight: bold;
-  flex: 1;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: var(--y-text-color, #333);
-  transition: color 0.2s;
-}
-
-.article-item-brief {
-  font-size: 26rpx;
-  color: var(--y-text-color-3, #999);
-  margin-top: 8rpx;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  transition: color 0.2s;
-}
-
-.article-item-footer {
-  display: flex;
-  align-items: center;
-  gap: 24rpx;
-  margin-top: 12rpx;
-}
-
-.article-item-meta {
-  display: flex;
-  align-items: center;
-  gap: 6rpx;
-}
-
-.article-item-time,
-.article-item-author {
-  font-size: 24rpx;
-  color: var(--y-text-color-3, #999);
-  transition: color 0.2s;
-}
-
-.article-item-tags {
-  display: flex;
-  align-items: center;
-  gap: 8rpx;
-  margin-top: 16rpx;
-  padding-top: 16rpx;
-  border-top: 1rpx solid var(--y-border-color, #c8c7cc);
-  transition: border-color 0.2s;
-}
-
-.tab-article-fab {
-  position: fixed;
-  right: 60rpx;
-  bottom: calc(140rpx + env(safe-area-inset-bottom));
-  width: 96rpx;
-  height: 96rpx;
-  border-radius: 50%;
-  box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, 0.2);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 9999;
-  transition: background 0.2s, transform 0.1s;
-
-  &:active {
-    transform: scale(0.9);
+  .article-item {
+    margin-bottom: 16rpx;
+    padding: 24rpx;
+    background-color: var(--y-card-bg, #ffffff);
+    border-radius: 24rpx;
+    transition: background-color 0.2s;
   }
-}
+
+  .article-item-main {
+    display: flex;
+    align-items: flex-start;
+    gap: 20rpx;
+  }
+
+  .article-item-icon {
+    width: 72rpx;
+    height: 72rpx;
+    border-radius: 16rpx;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .article-item-icon-public {
+    background: linear-gradient(135deg, #4cd964, #34c759);
+  }
+
+  .article-item-icon-private {
+    background: linear-gradient(135deg, #ff9500, #ff6b00);
+  }
+
+  .article-item-content {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .article-item-header {
+    display: flex;
+    align-items: center;
+    gap: 12rpx;
+  }
+
+  .article-item-title {
+    font-size: 32rpx;
+    font-weight: bold;
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--y-text-color, #333);
+    transition: color 0.2s;
+  }
+
+  .article-item-brief {
+    font-size: 26rpx;
+    color: var(--y-text-color-3, #999);
+    margin-top: 8rpx;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    transition: color 0.2s;
+  }
+
+  .article-item-footer {
+    display: flex;
+    align-items: center;
+    gap: 24rpx;
+    margin-top: 12rpx;
+  }
+
+  .article-item-meta {
+    display: flex;
+    align-items: center;
+    gap: 6rpx;
+  }
+
+  .article-item-time,
+  .article-item-author {
+    font-size: 24rpx;
+    color: var(--y-text-color-3, #999);
+    transition: color 0.2s;
+  }
+
+  .article-item-tags {
+    display: flex;
+    align-items: center;
+    gap: 8rpx;
+    margin-top: 16rpx;
+    padding-top: 16rpx;
+    border-top: 1rpx solid var(--y-border-color, #c8c7cc);
+    transition: border-color 0.2s;
+  }
+
+  .tab-article-fab {
+    position: fixed;
+    right: 60rpx;
+    bottom: calc(140rpx + env(safe-area-inset-bottom));
+    width: 96rpx;
+    height: 96rpx;
+    border-radius: 50%;
+    box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, 0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+    transition:
+      background 0.2s,
+      transform 0.1s;
+
+    &:active {
+      transform: scale(0.9);
+    }
+  }
 </style>
