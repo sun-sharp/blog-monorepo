@@ -1,9 +1,9 @@
 <template>
-    <view class="role-edit-page" :class="{ dark: isDark }">
-      <scroll-view scroll-y class="role-edit-scroll">
+    <view class="mobile-page" :class="{ dark: isDark }">
+      <scroll-view scroll-y class="mobile-scroll">
         <u-form ref="formRef" :model="form" :rules="rules" label-position="top">
-          <view class="role-edit-card card" :class="{ dark: isDark }">
-            <text class="role-edit-section-title" :class="{ dark: isDark }">角色信息</text>
+          <view class="mobile-edit-card card" :class="{ dark: isDark }">
+            <text class="mobile-edit-section-title" :class="{ dark: isDark }">角色信息</text>
             <u-form-item label="角色名称" prop="name" required>
               <u-input v-model="form.name" placeholder="请输入角色名称" :cursor-spacing="20" />
             </u-form-item>
@@ -11,8 +11,8 @@
               <u-input v-model="form.roleCode" placeholder="请输入角色编码" :cursor-spacing="20" />
             </u-form-item>
             <u-form-item label="角色类型" prop="roleType" required>
-              <view class="role-edit-select" @click="showRoleTypeSelect = true">
-                <text :class="form.roleType ? 'role-edit-select-value' : 'role-edit-select-placeholder'">
+              <view class="mobile-edit-select" @click="showRoleTypeSelect = true">
+                <text :class="form.roleType ? 'mobile-edit-select-value' : 'mobile-edit-select-placeholder'">
                   {{ roleTypeLabel || '请选择角色类型' }}
                 </text>
                 <u-icon name="arrow-right" size="28" color="#999" />
@@ -170,63 +170,4 @@
   });
 </script>
 
-<style lang="scss" scoped>
-  .role-edit-page {
-    display: flex;
-    flex-direction: column;
-    height: 100vh;
-    overflow: hidden;
-    /* #ifdef H5 */
-    height: 100%;
-    /* #endif */
-    background-color: $uni-bg-color-grey;
-
-    &.dark {
-      background-color: $dark-page-bg;
-    }
-  }
-
-  .role-edit-scroll {
-    flex: 1;
-    height: 0;
-    padding: 20rpx 20rpx 0;
-    box-sizing: border-box;
-  }
-
-  .role-edit-card {
-    padding: 24rpx;
-    margin-bottom: 16rpx;
-  }
-
-  .role-edit-section-title {
-    font-size: $uni-font-size-lg;
-    font-weight: 600;
-    color: $uni-text-color;
-    display: block;
-    margin-bottom: 20rpx;
-
-    &.dark {
-      color: $dark-text-color;
-    }
-  }
-
-  .role-edit-select {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    height: 72rpx;
-    padding: 0 24rpx;
-    background-color: #f5f5f5;
-    border-radius: 12rpx;
-  }
-
-  .role-edit-select-value {
-    font-size: $uni-font-size-base;
-    color: $uni-text-color;
-  }
-
-  .role-edit-select-placeholder {
-    font-size: $uni-font-size-base;
-    color: $uni-text-color-placeholder;
-  }
-</style>
+<style lang="scss" scoped></style>

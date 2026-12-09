@@ -1,8 +1,7 @@
 <template>
-  <u-config-provider :dark-mode="mode">
-    <view class="group-page" :class="{ dark: isDark }">
+    <view class="group-page">
       <scroll-view scroll-y class="group-scroll">
-        <view class="group-list card" :class="{ dark: isDark }">
+        <view class="group-list card">
           <u-cell-group :border="false">
             <u-cell-item v-if="userStore.hasMobilePermission('system:user')" title="用户管理" icon="account" @click="navigateTo('/pages/system/user/user')" />
             <u-cell-item
@@ -28,7 +27,6 @@
         </view>
       </scroll-view>
     </view>
-  </u-config-provider>
 </template>
 
 <script lang="ts" setup>
@@ -43,36 +41,4 @@
   }
 </script>
 
-<style lang="scss" scoped>
-  .group-page {
-    height: 100vh;
-    background-color: $uni-bg-color-grey;
-    transition: background-color 0.2s;
-
-    &.dark {
-      background-color: $dark-page-bg;
-    }
-  }
-
-  .group-scroll {
-    height: 100%;
-    padding: 20rpx;
-    box-sizing: border-box;
-  }
-
-  .group-list {
-    padding: 0 !important;
-    transition: background-color 0.2s;
-
-    &.dark {
-      background-color: $dark-card-bg;
-
-      :deep(.u-cell),
-      :deep(.u-cell__title),
-      :deep(.u-cell__value) {
-        background-color: $dark-card-bg;
-        color: $dark-text-color !important;
-      }
-    }
-  }
-</style>
+<style lang="scss" scoped></style>
