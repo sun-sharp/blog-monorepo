@@ -1,4 +1,4 @@
-<template>
+1<template>
   <view class="page">
     <view class="file-path">{{ filePath }}</view>
 
@@ -11,7 +11,7 @@
     </view>
 
     <view v-else class="editor">
-      <u-textarea v-model="content" placeholder="请输入文件内容" :maxlength="-1" count height="1200rpx" confirm-type="return" />
+      <u-textarea v-model="content" placeholder="请输入文件内容" :maxlength="-1" count :height="inputHeight" confirm-type="return" />
     </view>
 
     <view class="footer">
@@ -21,7 +21,7 @@
 </template>
 
 <script setup lang="ts">
-  import { ref } from 'vue';
+  import { ref, computed } from 'vue';
   import { onLoad } from '@dcloudio/uni-app';
   import { reposApi } from '../../../api';
 
@@ -32,6 +32,8 @@
   const loading = ref(false);
   const loadError = ref('');
   const saving = ref(false);
+
+  const inputHeight = computed(() => window.innerHeight - 100);
 
   onLoad(async (options) => {
     repoId.value = options?.repoId || '';

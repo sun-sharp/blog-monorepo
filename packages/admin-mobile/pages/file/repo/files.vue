@@ -101,7 +101,7 @@
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    background: #f5f6f8;
+    background: $u-bg-color;
     box-sizing: border-box;
   }
 
@@ -110,25 +110,19 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 20rpx;
     padding: 20rpx 24rpx;
     padding-bottom: calc(20rpx + env(safe-area-inset-bottom));
-    background-color: #ffffff;
+    background-color: $u-bg-color;
     border-top: 1rpx solid #e5e5e5;
     transition: background-color 0.2s;
-
-    &.dark {
-      background-color: $dark-card-bg;
-      border-top-color: $dark-border-color;
-    }
   }
 
   .action-btn {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 8rpx;
-    padding: 16rpx 16rpx;
+    gap: 4rpx;
+    padding: 16rpx 8rpx;
     border-radius: 44rpx;
     min-width: 120rpx;
 
