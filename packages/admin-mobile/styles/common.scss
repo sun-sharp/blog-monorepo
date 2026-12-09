@@ -70,7 +70,7 @@ page {
   border-radius: $uni-border-radius-lg;
   padding: 24rpx;
   margin-bottom: 16rpx;
-  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.04);
+  box-shadow: 0 2rpx 12rpx var(--y-bg-mask);
 }
 
 .flex-row {

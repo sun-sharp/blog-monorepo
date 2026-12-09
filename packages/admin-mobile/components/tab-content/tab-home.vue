@@ -1,34 +1,34 @@
 <template>
   <!-- 外层从 scroll-view 改为 view，设为 flex 布局以限制高度 -->
-  <view class="home-page" :class="{ dark: isDark }">
+  <view class="home-page">
     <!-- 顶部固定区：快捷功能区 -->
     <view class="home-top-fixed">
-      <view class="home-quick-nav card" :class="{ dark: isDark }">
-        <text class="home-section-title" :class="{ dark: isDark }">快捷功能</text>
+      <view class="home-quick-nav card">
+        <text class="home-section-title">快捷功能</text>
         <u-grid :col="4" :border="false" bg-color="transparent">
           <u-grid-item @click="navigateTo('/pages/blog/schedule/schedule')">
             <view class="nav-icon-wrap nav-icon-green">
               <u-icon name="calendar" size="40" color="#fff" />
             </view>
-            <text class="nav-label" :class="{ dark: isDark }">日程</text>
+            <text class="nav-label">日程</text>
           </u-grid-item>
           <u-grid-item @click="navigateTo('/pages/finance/upload/upload')">
             <view class="nav-icon-wrap nav-icon-orange">
               <u-icon name="download" size="40" color="#fff" />
             </view>
-            <text class="nav-label" :class="{ dark: isDark }">导入</text>
+            <text class="nav-label">导入</text>
           </u-grid-item>
           <u-grid-item @click="navigateTo('/pages/finance/summary/summary')">
             <view class="nav-icon-wrap nav-icon-blue">
               <u-icon name="grid" size="40" color="#fff" />
             </view>
-            <text class="nav-label" :class="{ dark: isDark }">汇总</text>
+            <text class="nav-label">汇总</text>
           </u-grid-item>
           <u-grid-item @click="navigateTo('/pages/system/statistics/statistics')">
             <view class="nav-icon-wrap nav-icon-purple">
               <u-icon name="trending-up" size="40" color="#fff" />
             </view>
-            <text class="nav-label" :class="{ dark: isDark }">统计</text>
+            <text class="nav-label">统计</text>
           </u-grid-item>
         </u-grid>
       </view>
@@ -44,17 +44,12 @@
 <script lang="ts" setup>
   import { ref, watch, onMounted } from 'vue';
   import { useUserStore } from '../../store';
-  // ✅ 引入最新的 useAppTheme
-  import { useAppTheme } from '../../composables/useAppTheme';
   import { consumeRefreshFlag } from '../../composables/useRefreshFlag';
   import MedicationRecord from '../medication-record/medication-record.vue';
 
   const props = defineProps<{ active: boolean }>();
   const userStore = useUserStore();
   const inited = ref(false);
-
-  // ✅ 获取响应式的 isDark
-  const { isDark } = useAppTheme();
 
   function navigateTo(url: string) {
     uni.navigateTo({ url });
@@ -125,12 +120,8 @@
   .home-section-title {
     font-size: 30rpx;
     font-weight: 700;
-    color: #1f2937;
+    color: var(--u-text);
     transition: color 0.2s;
-
-    &.dark {
-      color: #e8e8ea;
-    }
   }
 
   .nav-icon-wrap {
@@ -158,12 +149,8 @@
   .nav-label {
     font-size: 26rpx;
     font-weight: 600;
-    color: #374151;
+    color: var(--u-text);
     margin-top: 14rpx;
     transition: color 0.2s;
-
-    &.dark {
-      color: #b0b3b8;
-    }
   }
 </style>
