@@ -9,30 +9,71 @@ function readMode(): AppDarkMode {
   try {
     const v = uni.getStorageSync(STORAGE_KEY);
     if (v === 'dark' || v === 'light' || v === 'auto') return v;
-  } catch {
-    // ignore
-  }
+  } catch {}
   return 'auto';
 }
 
-function readSystemDark(): boolean {
+/** 读取 plus 原生 UI 风格，供弹窗调试 */
+export function detectPlusStyle(): string {
   try {
-    // #ifdef H5
+    const p = (globalThis as any).plus || (window as any)?.plus;
+    if (p?.navigator?.getUIStyle) {
+      return p.navigator.getUIStyle() || 'unknown';
+    }
+  } catch {}
+  return 'no-plus';
+}
+
+/** 收集系统信息，供弹窗调试 */
+export function readSystemRaw(): Record<string, any> {
+  const raw: Record<string, any> = {};
+  try {
+    const s = uni.getSystemInfoSync() as any;
+    raw.theme = s?.theme;
+    raw.osTheme = s?.osTheme;
+  } catch {}
+  raw.plusStyle = detectPlusStyle();
+  // #ifdef H5
+  try {
+    if (typeof window !== 'undefined' && window.matchMedia) {
+      raw.h5 = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    }
+  } catch {}
+  // #endif
+  return raw;
+}
+
+function readSystemDark(): boolean {
+  // #ifdef H5
+  try {
     if (typeof window !== 'undefined' && window.matchMedia) {
       return window.matchMedia('(prefers-color-scheme: dark)').matches;
     }
-    // #endif
+  } catch {}
+  // #endif
+
+  // #ifdef APP-PLUS
+  try {
+    const p = (globalThis as any).plus || (window as any)?.plus;
+    if (p?.navigator?.getUIStyle) {
+      const style = p.navigator.getUIStyle();
+      if (style === 'dark') return true;
+      if (style === 'light') return false;
+    }
+  } catch {}
+  // #endif
+
+  try {
     const s = uni.getSystemInfoSync() as any;
-    return s?.theme === 'dark' || s?.osTheme === 'dark';
-  } catch {
-    return false;
-  }
+    if (s?.theme === 'dark' || s?.osTheme === 'dark') return true;
+  } catch {}
+
+  return false;
 }
 
 export const appDarkMode = ref<AppDarkMode>(readMode());
 export const systemDark = ref<boolean>(readSystemDark());
 
-/** 主动刷新系统主题：App 启动晚、onThemeChange 不触发时兜底 */
 export function refreshSystemDark() {
   const v = readSystemDark();
   if (v !== systemDark.value) {
@@ -40,39 +81,40 @@ export function refreshSystemDark() {
   }
 }
 
-// 注册系统主题变化监听
 try {
-  uni.onThemeChange?.((res: { theme?: string }) => {
-    systemDark.value = res?.theme === 'dark';
+  (uni as any).onThemeChange?.((res: { theme?: string }) => {
+    if (res?.theme === 'dark') systemDark.value = true;
+    else if (res?.theme === 'light') systemDark.value = false;
   });
-} catch {
-  // ignore
-}
+} catch {}
 
+// H5 matchMedia
 // #ifdef H5
 try {
   if (typeof window !== 'undefined' && window.matchMedia) {
     const media = window.matchMedia('(prefers-color-scheme: dark)');
-    systemDark.value = media.matches;
-    const listener = (e: MediaQueryListEvent) => {
-      systemDark.value = e.matches;
-    };
+    const listener = (e: MediaQueryListEvent) => (systemDark.value = e.matches);
     if (media.addEventListener) media.addEventListener('change', listener);
-    else if ((media as any).addListener) (media as any).addListener(listener);
+    
+    // 页面回到前台刷新
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') refreshSystemDark();
+    });
   }
-} catch {
-  // ignore
-}
+} catch {}
 // #endif
 
-/** 最终是否暗色：appDarkMode 明确值优先，auto 时跟随系统 */
+// 500ms 轮询兜底：解决手机 H5 切系统主题监听不触发的问题
+setInterval(() => {
+  refreshSystemDark();
+}, 500);
+
 export const isDark = computed<boolean>(() => {
   if (appDarkMode.value === 'dark') return true;
   if (appDarkMode.value === 'light') return false;
   return systemDark.value;
 });
 
-/** 给 u-config-provider 用，永不传 'auto' */
 export const resolvedDarkMode = computed<'light' | 'dark'>(() =>
   isDark.value ? 'dark' : 'light',
 );
@@ -81,13 +123,11 @@ export function setAppDarkMode(v: AppDarkMode) {
   appDarkMode.value = v;
   try {
     uni.setStorageSync(STORAGE_KEY, v);
-  } catch {
-    // ignore
-  }
+  } catch {}
+  if (v === 'auto') refreshSystemDark();
 }
 
-/** 从"当前实际显示"取反，保证方向正确 */
 export function toggleAppDarkMode() {
-  const next: 'light' | 'dark' = isDark.value ? 'light' : 'dark';
-  setAppDarkMode(next);
+  // 直接取反，因为 isDark 是由系统+用户意图计算出来的真实视觉状态
+  setAppDarkMode(isDark.value ? 'light' : 'dark');
 }

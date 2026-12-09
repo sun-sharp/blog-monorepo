@@ -82,15 +82,10 @@
 
 <script lang="ts" setup>
 import { computed, ref } from 'vue';
-import { onShow } from '@dcloudio/uni-app';
 import { useUserStore } from '../../store';
 import { getImgUrl } from '../../../shared/src/utils/files';
-import { useTheme } from '../../uni_modules/uview-pro/libs/hooks/useTheme';
-import {
-  isDark,
-  toggleAppDarkMode,
-  refreshSystemDark,
-} from '../../composables/theme-control';
+// 引入极简版的主题管理
+import { useAppTheme } from '../../composables/useAppTheme';
 import {
   THEME_LIST,
   THEME_PREVIEW_COLORS,
@@ -101,16 +96,10 @@ import {
 defineProps<{ active: boolean }>();
 
 const userStore = useUserStore();
-
-// useTheme 只负责主题色
-const { currentTheme, setTheme } = useTheme();
-
 const userInfo = computed(() => userStore.getUserInfo);
 
-// 页面展示时主动刷新系统主题（App 端 onThemeChange 不一定可靠）
-onShow(() => {
-  refreshSystemDark();
-});
+// 一站式获取所有主题相关状态
+const { isDark, toggleTheme: toggleDarkMode, currentTheme, setTheme } = useAppTheme();
 
 // ── 主题色切换 ──
 const themeList = THEME_LIST;
@@ -132,11 +121,7 @@ function selectTheme(name: string) {
 
 // ── 暗色切换 ──
 function toggleTheme() {
-  toggleAppDarkMode();
-  uni.showToast({
-    title: isDark.value ? '已开启深色模式' : '已开启浅色模式',
-    icon: 'none',
-  });
+  toggleDarkMode();
 }
 
 // ── 导航 ──
@@ -156,15 +141,18 @@ function navigateTo(url: string) {
   box-sizing: border-box;
   background-color: var(--y-page-bg, #f8f8f8);
   transition: background-color 0.2s;
+
+  &.dark {
+    background-color: var(--y-page-bg, #1b1b1f);
+  }
 }
 
 .mine-head {
-  position: relative;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
   justify-content: center;
-  padding: 10rpx 10rpx;
+  padding: 10rpx;
 }
 
 .mine-head-tools {
@@ -179,7 +167,6 @@ function navigateTo(url: string) {
   justify-content: center;
 }
 
-/* 主题色取色圆点 */
 .theme-dot {
   width: 40rpx;
   height: 40rpx;
@@ -189,7 +176,6 @@ function navigateTo(url: string) {
 }
 
 .mine-card {
-  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -228,13 +214,20 @@ function navigateTo(url: string) {
   border-radius: 16rpx;
   overflow: hidden;
   transition: background-color 0.2s;
+
+  &.dark {
+    background-color: var(--y-card-bg, #2c2c30);
+  }
 }
 
-/* ─────────── 主题色选择面板 ─────────── */
 .theme-panel {
   padding: 32rpx 32rpx 48rpx;
   background-color: var(--y-card-bg, #ffffff);
   transition: background-color 0.2s;
+
+  &.dark {
+    background-color: var(--y-card-bg, #2c2c30);
+  }
 }
 
 .theme-panel-title {
@@ -243,7 +236,10 @@ function navigateTo(url: string) {
   color: #333;
   text-align: center;
   margin-bottom: 28rpx;
-  transition: color 0.2s;
+
+  .theme-panel.dark & {
+    color: #e8e8ea;
+  }
 }
 
 .theme-panel-list {
@@ -265,6 +261,10 @@ function navigateTo(url: string) {
   box-sizing: border-box;
   transition: background-color 0.2s;
 
+  .theme-panel.dark & {
+    background: var(--y-bg-hover, #414141);
+  }
+
   &.active {
     background: rgba(0, 122, 255, 0.1);
     border: 2rpx solid #007aff;
@@ -281,31 +281,15 @@ function navigateTo(url: string) {
 .theme-item-label {
   font-size: 24rpx;
   color: #333;
-  transition: color 0.2s;
+
+  .theme-panel.dark & {
+    color: #e8e8ea;
+  }
 }
 
 .theme-item-check {
   position: absolute;
   top: 8rpx;
   right: 8rpx;
-}
-
-/* ─────────── 暗色覆盖 ─────────── */
-.dark {
-  &.theme-panel {
-    background-color: var(--y-card-bg, #2c2c30);
-  }
-
-  .theme-panel-title {
-    color: #e8e8ea;
-  }
-
-  .theme-item {
-    background: var(--y-bg-hover, #414141);
-  }
-
-  .theme-item-label {
-    color: #e8e8ea;
-  }
 }
 </style>

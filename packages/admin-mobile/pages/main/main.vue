@@ -27,7 +27,7 @@
   import TabArticle from '../../components/tab-content/tab-article.vue';
   import TabFinance from '../../components/tab-content/tab-finance.vue';
   import TabMine from '../../components/tab-content/tab-mine.vue';
-  import { isDark } from '../../composables/theme-control';
+  import { useAppTheme } from '../../composables/useAppTheme';
   import { getCustomNavHeight } from '../../utils/custom-nav';
   import { switchTabBusVersion, consumeSwitchTab } from '../../composables/useTabBus';
 
@@ -40,6 +40,8 @@
 
   const activeColor = '#007aff';
   const inactiveColor = '#333333';
+
+const { isDark } = useAppTheme();
 
   function getTabColor(active: boolean, dark: boolean) {
     if (active) return activeColor;

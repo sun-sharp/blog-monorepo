@@ -140,7 +140,7 @@
   import { consumeRefreshFlag } from '../../composables/useRefreshFlag';
   import { articleAPi } from '../../api';
   import { useApiTypeStore } from '../../store';
-  import { isDark } from '../../composables/theme-control';
+import { useAppTheme } from '../../composables/useAppTheme';
   import type { ApiLiteArticleItem } from '/#/api/blog/article';
   import OptionSelect from '../option-select/option-select.vue';
 
@@ -178,6 +178,8 @@
     if (list.value.length >= total.value && total.value > 0) return 'nomore';
     return 'loadmore';
   });
+
+const { isDark } = useAppTheme();
 
   function getCategoryOptionLabel(categoryVal: number | string | undefined): string {
     if (categoryVal === undefined || categoryVal === '' || categoryVal === null) return '';

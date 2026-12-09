@@ -303,7 +303,7 @@
   import { consumeRefreshFlag } from '../../composables/useRefreshFlag';
   import { aggregateBillApi, weChatApi, aliPayApi } from '../../api';
   import { useApiTypeStore } from '../../store';
-  import { isDark } from '../../composables/theme-control';
+  import { useAppTheme } from '../../composables/useAppTheme';
   import type { ApiAggregateBillItem } from '/#/api/blog/money/aggregate';
   import MoneyTimeSelect from '../money-time-select/money-time-select.vue';
   import OptionSelect from '../option-select/option-select.vue';
@@ -311,6 +311,8 @@
   const props = defineProps<{ active: boolean; externalFilter?: { source?: string; bankType?: number; billType?: number } | null }>();
 
   const apiTypeStore = useApiTypeStore();
+
+const { isDark } = useAppTheme();
 
   const keyword = ref('');
   const list = ref<ApiAggregateBillItem[]>([]);

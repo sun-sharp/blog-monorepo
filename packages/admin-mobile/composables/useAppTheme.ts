@@ -1,110 +1,47 @@
 // packages/admin-mobile/composables/useAppTheme.ts
-import { ref, computed, watch } from 'vue';
+import { computed } from 'vue';
 import { useTheme } from '../uni_modules/uview-pro/libs/hooks/useTheme';
 
-export type AppDarkMode = 'auto' | 'light' | 'dark';
+// 系统是否暗色（仅用于初始化判断）
+let systemDark = false;
+try {
+  const sys = uni.getSystemInfoSync() as any;
+  systemDark = sys?.theme === 'dark' || sys?.osTheme === 'dark';
+} catch {}
 
-// 自己的 key，不跟 uview-pro 的 storage 混
-const MODE_STORAGE_KEY = 'app-theme-mode';
-
-function readMode(): AppDarkMode {
-  try {
-    const v = uni.getStorageSync(MODE_STORAGE_KEY);
-    if (v === 'dark' || v === 'light' || v === 'auto') return v;
-  } catch {}
-  return 'auto';
-}
-
-function readSystemDark(): boolean {
-  try {
-    const sys = uni.getSystemInfoSync() as any;
-    return sys?.theme === 'dark' || sys?.osTheme === 'dark';
-  } catch {
-    return false;
-  }
-}
-
-// 模块级单例
-let cachedTheme: ReturnType<typeof useTheme> | null = null;
-function getTheme() {
-  if (!cachedTheme) cachedTheme = useTheme();
-  return cachedTheme;
-}
-
-const userMode = ref<AppDarkMode>(readMode()); // ← 用户意图（auto/light/dark），带持久化
-const systemDark = ref<boolean>(readSystemDark());
-
-// 系统主题变化 → 只更新 systemDark，绝不改 userMode
+// 监听系统主题变化（部分端有效）
 try {
   uni.onThemeChange?.((res: { theme?: string }) => {
-    systemDark.value = res?.theme === 'dark';
+    systemDark = res?.theme === 'dark';
   });
 } catch {}
-
-// #ifdef H5
-try {
-  if (typeof window !== 'undefined' && window.matchMedia) {
-    const media = window.matchMedia('(prefers-color-scheme: dark)');
-    const listener = () => (systemDark.value = media.matches);
-    if (media.addEventListener) media.addEventListener('change', listener);
-    else if (media.addListener) media.addListener(listener);
-    systemDark.value = media.matches;
-  }
-} catch {}
-// #endif
 
 export function useAppTheme() {
-  const { setDarkMode } = getTheme();
+  // 使用官方单例 API
+  const { darkMode, setDarkMode, currentTheme, setTheme } = useTheme();
 
-  // 是否暗色：userMode 为 auto 时才跟随系统
-  const isDark = computed<boolean>(() => {
-    if (userMode.value === 'dark') return true;
-    if (userMode.value === 'light') return false;
-    return systemDark.value;
+  // 计算当前实际是否为暗色（当 darkMode 为 'auto' 时跟随系统）
+  const isDark = computed(() => {
+    if (darkMode.value === 'dark') return true;
+    if (darkMode.value === 'light') return false;
+    return systemDark;
   });
 
-  // ✅ 给 provider 的"明确值"，永不返回 auto
-  const resolvedDarkMode = computed<'light' | 'dark'>(() =>
-    isDark.value ? 'dark' : 'light',
-  );
-
-  // 同步到 uview-pro 的 ref（写明确值，写一次就不再被 auto 逻辑接管）
-  watch(
-    resolvedDarkMode,
-    (v) => {
-      try {
-        setDarkMode(v);
-      } catch {}
-    },
-    { immediate: true },
-  );
-
-  function setMode(val: AppDarkMode) {
-    userMode.value = val;
-    try {
-      uni.setStorageSync(MODE_STORAGE_KEY, val);
-    } catch {}
-  }
-  function setDark(val: boolean) {
-    setMode(val ? 'dark' : 'light');
-  }
-  function toggle() {
-    setDark(!isDark.value);
+  // 切换暗色模式（强制写入 light 或 dark，脱离 auto 状态）
+  function toggleTheme() {
+    const next = isDark.value ? 'light' : 'dark';
+    setDarkMode(next);
+    uni.showToast({
+      title: next === 'dark' ? '已开启深色模式' : '已开启浅色模式',
+      icon: 'none',
+    });
   }
 
   return {
-    // 给 UI 用的"用户意图"（auto/light/dark），tab-mine 里展示/判断用
-    mode: userMode,
-    // ✅ 给 <u-config-provider> 用的明确值
-    resolvedDarkMode,
+    darkMode,
     isDark,
-    systemDark,
-    toggle,
-    setDark,
-    setMode,
+    toggleTheme,
+    currentTheme,
+    setTheme,
   };
-}
-
-export function getAppTheme() {
-  return getTheme();
 }

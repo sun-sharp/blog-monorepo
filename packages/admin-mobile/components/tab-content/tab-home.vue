@@ -6,26 +6,26 @@
     <view class="home-top-fixed">
       <view class="home-quick-nav card" :class="{ dark: isDark }">
         <text class="home-section-title" :class="{ dark: isDark }">快捷功能</text>
-        <u-grid :col="4" :border="false">
-          <u-grid-item :bg-color="isDark ? '#303030' : ''" @click="navigateTo('/pages/blog/schedule/schedule')">
+        <u-grid :col="4" :border="false" bg-color="transparent">
+          <u-grid-item @click="navigateTo('/pages/blog/schedule/schedule')">
             <view class="nav-icon-wrap nav-icon-green">
               <u-icon name="calendar" size="40" color="#fff" />
             </view>
             <text class="nav-label" :class="{ dark: isDark }">日程</text>
           </u-grid-item>
-          <u-grid-item :bg-color="isDark ? '#303030' : ''" @click="navigateTo('/pages/finance/upload/upload')">
+          <u-grid-item @click="navigateTo('/pages/finance/upload/upload')">
             <view class="nav-icon-wrap nav-icon-orange">
               <u-icon name="download" size="40" color="#fff" />
             </view>
             <text class="nav-label" :class="{ dark: isDark }">导入</text>
           </u-grid-item>
-          <u-grid-item :bg-color="isDark ? '#303030' : ''" @click="navigateTo('/pages/finance/summary/summary')">
+          <u-grid-item @click="navigateTo('/pages/finance/summary/summary')">
             <view class="nav-icon-wrap nav-icon-blue">
               <u-icon name="grid" size="40" color="#fff" />
             </view>
             <text class="nav-label" :class="{ dark: isDark }">汇总</text>
           </u-grid-item>
-          <u-grid-item :bg-color="isDark ? '#303030' : ''" @click="navigateTo('/pages/system/statistics/statistics')">
+          <u-grid-item @click="navigateTo('/pages/system/statistics/statistics')">
             <view class="nav-icon-wrap nav-icon-purple">
               <u-icon name="trending-up" size="40" color="#fff" />
             </view>
@@ -46,14 +46,17 @@
 <script lang="ts" setup>
 import { ref, watch, onMounted } from 'vue';
 import { useUserStore } from '../../store';
-import { isDark } from '../../composables/theme-control';
+// ✅ 引入最新的 useAppTheme
+import { useAppTheme } from '../../composables/useAppTheme';
 import { consumeRefreshFlag } from '../../composables/useRefreshFlag';
-// 引入新组件，路径按实际情况调整
 import MedicationRecord from '../medication-record/medication-record.vue';
 
 const props = defineProps<{ active: boolean }>();
 const userStore = useUserStore();
 const inited = ref(false);
+
+// ✅ 获取响应式的 isDark
+const { isDark } = useAppTheme();
 
 function navigateTo(url: string) {
   uni.navigateTo({ url });
@@ -93,7 +96,8 @@ defineExpose({
   height: 100%;
   /* #endif */
   overflow: hidden; 
-  background-color: $u-bg-color; 
+  background-color: var(--y-page-bg, #f8f8f8); 
+  transition: background-color 0.2s;
 }
 
 /* 顶部固定区 */
@@ -104,7 +108,11 @@ defineExpose({
 }
 
 .home-quick-nav {
-  /* 如果原本有背景色等样式保留即可 */
+  /* ✅ 使用主题变量控制卡片背景 */
+  background-color: var(--y-card-bg, #ffffff);
+  padding: 20rpx;
+  border-radius: 24rpx;
+  transition: background-color 0.2s;
 }
 
 /* 底部剩余空间（交由子组件处理内部滚动） */
@@ -120,8 +128,13 @@ defineExpose({
   font-size: 30rpx;
   font-weight: 700;
   color: #1f2937;
-  &.dark { color: $dark-text-color; }
+  transition: color 0.2s;
+
+  &.dark { 
+    color: #e8e8ea; 
+  }
 }
+
 .nav-icon-wrap {
   width: 88rpx;
   height: 88rpx;
@@ -130,15 +143,21 @@ defineExpose({
   align-items: center;
   justify-content: center;
 }
+
 .nav-icon-blue { background: linear-gradient(135deg, #4facfe, #007aff); }
 .nav-icon-green { background: linear-gradient(135deg, #43e97b, #38f9d7); }
 .nav-icon-orange { background: linear-gradient(135deg, #fa709a, #fee140); }
 .nav-icon-purple { background: linear-gradient(135deg, #a18cd1, #fbc2eb); }
+
 .nav-label {
   font-size: 26rpx;
   font-weight: 600;
   color: #374151;
   margin-top: 14rpx;
-  &.dark { color: $dark-text-color-2; }
+  transition: color 0.2s;
+
+  &.dark { 
+    color: #b0b3b8; 
+  }
 }
 </style>
