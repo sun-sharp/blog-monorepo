@@ -52,7 +52,7 @@ export class CategoryService {
           logger.log(`新增全局类型失败！ ${err}`);
           return {
             code: ApiCode.ERROR,
-            message: err || '添加失败！',
+            message: `${err}` || '添加失败！',
           };
         })
     );
@@ -88,7 +88,7 @@ export class CategoryService {
           logger.error(`获取某种类型的所有配置失败！ ${err}`);
           return {
             code: ApiCode.ERROR,
-            message: err || '查询失败！',
+            message: `${err}` || '查询失败！',
           };
         })
     );
@@ -140,7 +140,7 @@ export class CategoryService {
         logger.error(`根据categoryId查找全局类型详情 失败！${err}`);
         return {
           code: ApiCode.ERROR,
-          message: err || '查询失败！',
+          message: `${err}` || '查询失败！',
         };
       });
   }
@@ -183,7 +183,7 @@ export class CategoryService {
           logger.error(`条件并分页获取全局类型列表 失败！${err}`);
           return {
             code: ApiCode.ERROR,
-            message: err || '查询失败！',
+            message: `${err}` || '查询失败！',
           };
         })
     );
@@ -219,7 +219,7 @@ export class CategoryService {
           logger.error(`修改全局类型 失败！${err}`);
           return {
             code: ApiCode.ERROR,
-            message: err || '修改失败！',
+            message: `${err}` || '修改失败！',
           };
         })
     );
@@ -245,7 +245,7 @@ export class CategoryService {
           logger.error(`删除全局类型 失败！${err}`);
           return {
             code: ApiCode.ERROR,
-            message: err || '删除失败！',
+            message: `${err}` || '删除失败！',
           };
         })
     );

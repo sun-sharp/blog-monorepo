@@ -1,5 +1,4 @@
 <template>
-  <u-config-provider :dark-mode="mode">
     <view class="role-edit-page" :class="{ dark: isDark }">
       <scroll-view scroll-y class="role-edit-scroll">
         <u-form ref="formRef" :model="form" :rules="rules" label-position="top">
@@ -34,13 +33,12 @@
         </u-form>
       </scroll-view>
 
-      <share-select v-model="showRoleTypeSelect" :current-value="form.roleType" :list="roleTypeList" title="选择角色类型" @confirm="onRoleTypeConfirm" />
-
-      <view class="fixed-bottom-btn" :class="{ dark: isDark }">
+      <view class="fixed-bottom-btn">
         <u-button type="primary" shape="circle" :loading="loading" @click="handleSave">保存</u-button>
       </view>
+
+<share-select v-model="showRoleTypeSelect" :current-value="form.roleType" :list="roleTypeList" title="选择角色类型" @confirm="onRoleTypeConfirm" />
     </view>
-  </u-config-provider>
 </template>
 
 <script lang="ts" setup>
