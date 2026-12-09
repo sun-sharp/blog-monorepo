@@ -303,7 +303,8 @@
 				{
 					"path": "repo/edit",
 					"style": {
-						"navigationBarTitleText": "编辑文件"
+						"navigationBarTitleText": "编辑文件",
+"softinputMode": "adjustResize"
 					}
 				}
 			]

@@ -1,5 +1,5 @@
 <template>
-  <view class="main-page" :class="{ dark: isDark }" :style="{ paddingTop: customNavHeight + 'px' }">
+  <view class="main-page" :style="{ paddingTop: customNavHeight + 'px' }">
     <view class="main-content">
       <tab-home v-show="currentTab === 0" ref="tabHomeRef" :active="currentTab === 0" />
       <tab-article v-show="currentTab === 1" ref="tabArticleRef" :active="currentTab === 1" />
@@ -7,7 +7,7 @@
       <tab-mine v-show="currentTab === 3" :active="currentTab === 3" />
     </view>
 
-    <view class="custom-tabbar" :class="{ dark: isDark }">
+    <view class="custom-tabbar">
       <view v-for="(item, index) in tabs" :key="index" class="custom-tabbar__item" @tap="onTap(index)">
         <u-icon :name="index === currentTab ? item.selectedIcon : item.icon" :size="44" :color="getTabColor(index === currentTab, isDark)" />
         <text class="custom-tabbar__text" :style="{ color: getTabColor(index === currentTab, isDark) }">
@@ -27,11 +27,10 @@
   import TabArticle from '../../components/tab-content/tab-article.vue';
   import TabFinance from '../../components/tab-content/tab-finance.vue';
   import TabMine from '../../components/tab-content/tab-mine.vue';
-  import { useAppTheme } from '../../composables/useAppTheme';
+  import { isDark } from '../../composables/theme-control';
   import { getCustomNavHeight } from '../../utils/custom-nav';
   import { switchTabBusVersion, consumeSwitchTab } from '../../composables/useTabBus';
 
-  const { isDark } = useAppTheme();
   const currentTab = ref(0);
   const customNavHeight = getCustomNavHeight();
   const tabArticleRef = ref();
@@ -102,12 +101,8 @@
     display: flex;
     flex-direction: column;
     height: 100vh;
-    background-color: $uni-bg-color-grey;
+    background-color: $u-bg-color;
     transition: background-color 0.2s;
-
-    &.dark {
-      background-color: $dark-page-bg;
-    }
   }
 
   .main-content {
@@ -120,16 +115,11 @@
     align-items: center;
     justify-content: space-around;
     min-height: 120rpx;
-    background-color: $uni-bg-color;
-    border-top: 1rpx solid $uni-border-color;
+    background-color: $u-bg-color;
+    border-top: 1rpx solid $u-border-color;
     padding-bottom: env(safe-area-inset-bottom);
     flex-shrink: 0;
     transition: background-color 0.2s;
-
-    &.dark {
-      background-color: $dark-page-bg;
-      border-top-color: $dark-border-color;
-    }
   }
 
   .custom-tabbar__item {

@@ -24,6 +24,7 @@ export interface AppTheme {
 
 // ─────────────────────────────────────────────
 // 共享 CSS 变量（y- 前缀，所有主题通用）
+// --y-page-bg / --y-card-bg 仅作兜底，各主题按 bgColor 覆盖
 // ─────────────────────────────────────────────
 const SHARED_CSS: Record<string, string> = {
   '--y-page-bg': '#f8f8f8',
@@ -66,7 +67,11 @@ export const THEME_DEFAULT: AppTheme = {
     bgColor: '#f8f8f8',
     borderColor: '#c8c7cc',
   },
-  css: { ...SHARED_CSS },
+  css: {
+    ...SHARED_CSS,
+    '--y-page-bg': '#f8f8f8',
+    '--y-card-bg': '#ffffff',
+  },
   darkColor: {
     mainColor: '#e8e8ea',
     contentColor: '#b0b3b8',
@@ -75,7 +80,11 @@ export const THEME_DEFAULT: AppTheme = {
     bgColor: '#1b1b1f',
     borderColor: '#2c2c30',
   },
-  darkCss: { ...SHARED_DARK_CSS },
+  darkCss: {
+    ...SHARED_DARK_CSS,
+    '--y-page-bg': '#1b1b1f',
+    '--y-card-bg': '#2c2c30',
+  },
 };
 
 /** 薄荷绿 */
@@ -94,7 +103,12 @@ export const THEME_MINT: AppTheme = {
     bgColor: '#ffffff',
     borderColor: '#e5e7eb',
   },
-  css: { ...SHARED_CSS },
+  css: {
+    ...SHARED_CSS,
+    '--y-page-bg': '#ffffff',
+    '--y-card-bg': '#ffffff',
+    '--y-border-color': '#e5e7eb',
+  },
   darkColor: {
     primaryLight: '#34d399',
     mainColor: '#f3f4f6',
@@ -105,6 +119,9 @@ export const THEME_MINT: AppTheme = {
   },
   darkCss: {
     ...SHARED_DARK_CSS,
+    '--y-page-bg': '#111827',
+    '--y-card-bg': '#1f2937',
+    '--y-border-color': '#374151',
     '--u-background': '#111827',
     '--u-surface': '#1f2937',
     '--u-text': '#f3f4f6',
@@ -127,7 +144,12 @@ export const THEME_VIOLET: AppTheme = {
     bgColor: '#faf5ff',
     borderColor: '#e9d5ff',
   },
-  css: { ...SHARED_CSS, '--y-bg-grey': '#f3e8ff' },
+  css: {
+    ...SHARED_CSS,
+    '--y-page-bg': '#faf5ff',
+    '--y-card-bg': '#ffffff',
+    '--y-border-color': '#e9d5ff',
+  },
   darkColor: {
     primaryLight: '#a78bfa',
     mainColor: '#ede9fe',
@@ -138,6 +160,9 @@ export const THEME_VIOLET: AppTheme = {
   },
   darkCss: {
     ...SHARED_DARK_CSS,
+    '--y-page-bg': '#1a1025',
+    '--y-card-bg': '#2d1b4e',
+    '--y-border-color': '#3b2a5a',
     '--u-background': '#1a1025',
     '--u-surface': '#2d1b4e',
     '--u-text': '#ede9fe',
@@ -160,7 +185,12 @@ export const THEME_EMBER: AppTheme = {
     bgColor: '#fff7ed',
     borderColor: '#fed7aa',
   },
-  css: { ...SHARED_CSS, '--y-bg-grey': '#ffedd5' },
+  css: {
+    ...SHARED_CSS,
+    '--y-page-bg': '#fff7ed',
+    '--y-card-bg': '#ffffff',
+    '--y-border-color': '#fed7aa',
+  },
   darkColor: {
     primaryLight: '#fb923c',
     mainColor: '#fef3c7',
@@ -171,6 +201,9 @@ export const THEME_EMBER: AppTheme = {
   },
   darkCss: {
     ...SHARED_DARK_CSS,
+    '--y-page-bg': '#1c1410',
+    '--y-card-bg': '#2a1f17',
+    '--y-border-color': '#3f2d1f',
     '--u-background': '#1c1410',
     '--u-surface': '#2a1f17',
     '--u-text': '#fef3c7',
@@ -199,7 +232,7 @@ export const THEME_MOURNING: AppTheme = {
     '--y-card-bg': '#ffffff',
     '--y-bg-hover': '#d1d5db',
     '--y-border-color': '#c8c7cc',
-    '--y-input-bg': '#ffffff'
+    '--y-input-bg': '#ffffff',
   },
   darkColor: {
     mainColor: '#e5e7eb',
@@ -214,7 +247,7 @@ export const THEME_MOURNING: AppTheme = {
     '--y-page-bg': '#0f1115',
     '--y-card-bg': '#1a1e24',
     '--y-bg-hover': '#2c333d',
-    '--y-border-color': '#2c2c30',
+    '--y-border-color': '#262b33',
     '--y-input-bg': '#181c22',
     '--u-background': '#0f1115',
     '--u-surface': '#1a1e24',

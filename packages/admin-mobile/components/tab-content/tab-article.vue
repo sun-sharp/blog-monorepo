@@ -140,14 +140,13 @@
   import { consumeRefreshFlag } from '../../composables/useRefreshFlag';
   import { articleAPi } from '../../api';
   import { useApiTypeStore } from '../../store';
-  import { useAppTheme } from '../../composables/useAppTheme';
+  import { isDark } from '../../composables/theme-control';
   import type { ApiLiteArticleItem } from '/#/api/blog/article';
   import OptionSelect from '../option-select/option-select.vue';
 
   const props = defineProps<{ active: boolean }>();
 
   const apiTypeStore = useApiTypeStore();
-  const { isDark } = useAppTheme();
 
   const keyword = ref('');
   const list = ref<ApiLiteArticleItem[]>([]);
@@ -359,12 +358,8 @@
     display: flex;
     flex-direction: column;
     height: 100%;
-    background-color: $uni-bg-color-grey;
+    background-color: $u-bg-color;
     transition: background-color 0.2s;
-
-    &.dark {
-      background-color: $dark-page-bg;
-    }
   }
 
   .article-toolbar {
@@ -372,12 +367,8 @@
     align-items: center;
     gap: 16rpx;
     padding: 16rpx 20rpx;
-    background-color: $uni-bg-color;
+    background-color: var(--y-card-color);
     transition: background-color 0.2s;
-
-    &.dark {
-      background-color: $dark-page-bg;
-    }
   }
 
   .article-toolbar-actions {
@@ -431,12 +422,8 @@
     overflow: hidden;
     width: 100%;
     box-sizing: border-box;
-    background-color: $uni-bg-color;
+    background-color: var(--y-card-color);
     transition: background-color 0.2s;
-
-    &.dark {
-      background-color: $dark-card-bg;
-    }
   }
 
   .article-filter-popup-header {
@@ -450,11 +437,7 @@
   .article-filter-popup-title {
     font-size: 32rpx;
     font-weight: 600;
-    color: $uni-text-color;
-
-    &.dark {
-      color: $dark-text-color;
-    }
+    color: $u-content-color;
   }
 
   .article-filter-popup-close {
@@ -485,14 +468,10 @@
 
   .article-filter-popup-row {
     padding: 20rpx 0;
-    border-bottom: 1rpx solid #f0f0f0;
+    border-bottom: 1rpx solid $u-border-color;
     overflow: hidden;
     &:last-child {
       border-bottom: none;
-    }
-
-    &.dark {
-      border-bottom-color: $dark-border-color;
     }
   }
 

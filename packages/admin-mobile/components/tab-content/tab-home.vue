@@ -46,14 +46,13 @@
 <script lang="ts" setup>
 import { ref, watch, onMounted } from 'vue';
 import { useUserStore } from '../../store';
-import { useAppTheme } from '../../composables/useAppTheme';
+import { isDark } from '../../composables/theme-control';
 import { consumeRefreshFlag } from '../../composables/useRefreshFlag';
 // 引入新组件，路径按实际情况调整
 import MedicationRecord from '../medication-record/medication-record.vue';
 
 const props = defineProps<{ active: boolean }>();
 const userStore = useUserStore();
-const { isDark } = useAppTheme();
 const inited = ref(false);
 
 function navigateTo(url: string) {
@@ -94,11 +93,7 @@ defineExpose({
   height: 100%;
   /* #endif */
   overflow: hidden; 
-  background-color: #f4f8fb; 
-  
-  &.dark {
-    background-color: #121212;
-  }
+  background-color: $u-bg-color; 
 }
 
 /* 顶部固定区 */
