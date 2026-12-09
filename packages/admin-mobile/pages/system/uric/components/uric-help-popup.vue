@@ -141,7 +141,7 @@
     max-height: 75vh;
     overflow-y: auto;
     box-sizing: border-box;
-    background-color: $u-card-bg;
+    background-color: var(--y-card-bg, #ffffff);
   }
 
   .help-popup-title {

@@ -383,7 +383,7 @@
   .home-stat-value {
     font-size: 36rpx;
     font-weight: 700;
-    color: $u-text-color;
+    color: $u-main-color;
   }
 
   .home-stat-label {
