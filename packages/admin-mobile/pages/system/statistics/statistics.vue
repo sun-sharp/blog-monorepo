@@ -32,7 +32,7 @@
 
             <view v-if="item.children && item.children.length > 0" class="home-stat-children">
               <u-grid :col="item.gridCol || 2" :border="false">
-                <u-grid-item v-for="child in item.children" :key="child.label" bg-color="var(--y-card-color, #303030)" @click="onStatChildrenClick(child)">
+                <u-grid-item v-for="child in item.children" :key="child.label" bg-color="var(--y-card-color, #ffffff)" @click="onStatChildrenClick(child)">
                   <view class="home-stat-child-icon" :class="child.theme || 'nav-icon-green'">
                     <u-icon v-if="child.iconType === 'sharp-icon'" :name="child.icon" size="36" color="#fff" custom-prefix="sharp-icon" />
                     <u-icon v-else :name="child.icon" size="36" color="#fff" />

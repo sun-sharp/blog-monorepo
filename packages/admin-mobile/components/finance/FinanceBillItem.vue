@@ -129,7 +129,7 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    color: var(--y-text-color, #333);
+    color: $u-content-color;
   }
   .finance-bill-sub {
     font-size: 24rpx;
@@ -146,11 +146,11 @@
   }
   .finance-bill-balance {
     font-size: 22rpx;
-    color: var(--y-text-color-3, #999);
+    color: $u-tips-color;
   }
   .finance-bill-tag {
     font-size: 20rpx;
-    color: var(--y-text-color-2, #666);
+    color: $u-type-primary;
     background-color: var(--y-bg-hover, #f5f5f5);
     padding: 2rpx 12rpx;
     border-radius: 6rpx;

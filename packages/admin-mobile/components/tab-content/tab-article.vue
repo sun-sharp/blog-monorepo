@@ -77,7 +77,7 @@
             </view>
           </view>
           <view v-if="item.categoryVal" class="article-item-tags">
-            <u-tag :text="getCategoryLabel(item.categoryVal)" :color="primaryColor" size="mini" plain />
+            <u-tag :text="getCategoryLabel(item.categoryVal)" size="mini" plain />
           </view>
         </view>
         <u-loadmore :status="loadMoreStatus" @loadmore="loadMore" />
