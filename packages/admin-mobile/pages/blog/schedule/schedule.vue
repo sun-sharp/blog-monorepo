@@ -1,5 +1,5 @@
 <template>
-  <view class="schedule-page" :class="{ dark: isDark }">
+  <view class="mobile-page">
     <list-page
       ref="listPageRef"
       :api-fn="scheduleAPi.getFindPage"
@@ -9,13 +9,7 @@
       @fabClick="goToAdd"
       @itemLongpress="onLongPress">
       <template #default="{ list, longpress }">
-        <view
-          v-for="item in list"
-          :key="item.scheduleId"
-          class="schedule-item card"
-          :class="{ dark: isDark }"
-          @click="goToEdit(item.scheduleId)"
-          @longpress="longpress(item)">
+        <view v-for="item in list" :key="item.scheduleId" class="schedule-item card" @click="goToEdit(item.scheduleId)" @longpress="longpress(item)">
           <view class="schedule-item-header">
             <view class="schedule-item-icon">
               <u-icon name="calendar" size="32" color="#fff" />
@@ -52,11 +46,11 @@
   useFilterBackPress(listPageRef);
 
   function goToAdd() {
-    uni.navigateTo({ url: '/pages/blog/schedule-edit/schedule-edit' });
+    uni.navigateTo({ url: '/pages/blog/schedule/schedule-edit' });
   }
 
   function goToEdit(scheduleId: string) {
-    uni.navigateTo({ url: `/pages/blog/schedule-edit/schedule-edit?id=${scheduleId}` });
+    uni.navigateTo({ url: `/pages/blog/schedule/schedule-edit?id=${scheduleId}` });
   }
 
   function onLongPress(item: ApiScheduleItem) {

@@ -1,5 +1,5 @@
 <template>
-  <view class="role-page" :class="{ dark: isDark }">
+  <view class="mobile-page">
     <list-page
       ref="listPageRef"
       :api-fn="roleApi.getPage"
@@ -9,24 +9,18 @@
       @fabClick="goToAdd"
       @itemLongpress="onLongPress">
       <template #default="{ list, longpress }">
-        <view
-          v-for="item in list"
-          :key="item.roleId"
-          class="role-item card"
-          :class="{ dark: isDark }"
-          @click="goToEdit(item.roleId)"
-          @longpress="longpress(item)">
+        <view v-for="item in list" :key="item.roleId" class="role-item card" @click="goToEdit(item.roleId)" @longpress="longpress(item)">
           <view class="role-item-left">
             <view class="role-item-icon">
               <u-icon name="account" size="32" color="#fff" />
             </view>
             <view class="role-item-info">
-              <text class="role-item-name" :class="{ dark: isDark }">{{ item.name }}</text>
-              <text class="role-item-code" :class="{ dark: isDark }">{{ item.roleCode }}</text>
+              <text class="role-item-name">{{ item.name }}</text>
+              <text class="role-item-code">{{ item.roleCode }}</text>
             </view>
           </view>
           <view class="role-item-right">
-            <u-tag :text="roleTypeObj[item.roleType] || '未知'" type="info" size="mini" plain />
+            <u-tag :text="roleTypeObj[item.roleType] || '未知'" type="primary" size="mini" plain />
             <u-icon name="arrow-right" size="28" :color="isDark ? '#7d8085' : '#ccc'" />
           </view>
         </view>
@@ -57,11 +51,11 @@
   });
 
   function goToAdd() {
-    uni.navigateTo({ url: '/pages/system/role-edit/role-edit' });
+    uni.navigateTo({ url: '/pages/system/role/role-edit' });
   }
 
   function goToEdit(roleId: string) {
-    uni.navigateTo({ url: `/pages/system/role-edit/role-edit?id=${roleId}` });
+    uni.navigateTo({ url: `/pages/system/role/role-edit?id=${roleId}` });
   }
 
   function onLongPress(item: ApiRoleItem) {
@@ -83,26 +77,12 @@
 </script>
 
 <style lang="scss" scoped>
-  .role-page {
-    height: 100vh;
-    overflow: hidden;
-    /* #ifdef H5 */
-    height: 100%;
-    /* #endif */
-    background-color: $uni-bg-color-grey;
-    transition: background-color 0.2s;
-
-    &.dark {
-      background-color: $dark-page-bg;
-    }
-  }
-
   .role-item {
     display: flex;
     align-items: center;
     justify-content: space-between;
     padding: 24rpx;
-    margin: 0 20rpx 16rpx;
+    margin: 0 0 16rpx;
 
     &:first-child {
       margin-top: 12rpx;
@@ -144,21 +124,14 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-
-    &.dark {
-      color: $dark-text-color;
-    }
+    color: $u-content-color;
   }
 
   .role-item-code {
     font-size: $uni-font-size-sm;
-    color: $uni-text-color-grey;
+    color: $u-main-color;
     margin-top: 6rpx;
     display: block;
-
-    &.dark {
-      color: $dark-text-color-3;
-    }
   }
 
   .role-item-right {

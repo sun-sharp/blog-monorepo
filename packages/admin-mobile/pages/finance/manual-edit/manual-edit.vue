@@ -1,7 +1,7 @@
 <template>
-  <view class="manual-edit-page" :class="{ dark: isDark }">
-    <scroll-view scroll-y class="manual-edit-scroll">
-      <u-form ref="formRef" :model="form" :rules="rules" label-position="top">
+  <view class="mobile-page" :class="{ dark: isDark }">
+    <scroll-view scroll-y class="mobile-scroll">
+      <u-form ref="formRef" class="mobile-scroll-content" :model="form" :rules="rules" label-position="top">
         <view class="manual-edit-card card" :class="{ dark: isDark }">
           <text class="manual-edit-section-title" :class="{ dark: isDark }">基本信息</text>
           <u-form-item label="交易时间" prop="tradeTime" required>

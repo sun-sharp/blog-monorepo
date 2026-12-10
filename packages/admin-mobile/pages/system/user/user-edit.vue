@@ -1,7 +1,7 @@
 <template>
-  <view class="mobile-edit-page">
-    <scroll-view scroll-y class="mobile-edit-scroll">
-      <u-form ref="formRef" :model="form" :rules="rules" label-position="top">
+  <view class="mobile-page">
+    <scroll-view scroll-y class="mobile-scroll">
+      <u-form ref="formRef" class="mobile-scroll-content" :model="form" :rules="rules" label-position="top">
         <view class="mobile-edit-card card">
           <text class="mobile-edit-section-title">基本信息</text>
           <u-form-item label="昵称" prop="nickname" required>

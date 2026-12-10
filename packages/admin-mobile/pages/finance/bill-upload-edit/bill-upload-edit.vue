@@ -1,8 +1,8 @@
 <template>
-  <view class="edit-page" :class="{ dark: isDark }">
-    <scroll-view scroll-y class="edit-scroll">
-      <u-form ref="formRef" :model="form" :rules="rules" label-position="top">
-        <view class="edit-card card" :class="{ dark: isDark }">
+  <view class="mobile-page">
+    <scroll-view scroll-y class="mobile-scroll">
+      <u-form ref="formRef" class="mobile-scroll-content" :model="form" :rules="rules" label-position="top">
+        <view class="edit-card card">
           <u-form-item label="账单导入类型" prop="billUploadType" required>
             <view class="edit-select" @click="showBillUploadTypeSelect = true">
               <text :class="form.billUploadType ? 'edit-select-value' : 'edit-select-placeholder'">{{ billUploadTypeLabel || '请选择' }}</text>
@@ -364,33 +364,6 @@
 </script>
 
 <style lang="scss" scoped>
-  .edit-page {
-    display: flex;
-    flex-direction: column;
-    height: 100vh;
-    overflow: hidden;
-    /* #ifdef H5 */
-    height: 100%;
-    /* #endif */
-    background-color: $uni-bg-color-grey;
-
-    &.dark {
-      background-color: $uni-bg-color-dark;
-
-      .code-title {
-        color: $uni-text-color-grey;
-      }
-    }
-  }
-
-  .edit-scroll {
-    flex: 1;
-    height: 0;
-    padding: 20rpx 20rpx 0;
-    padding-bottom: calc(140rpx + env(safe-area-inset-bottom));
-    box-sizing: border-box;
-  }
-
   .edit-card {
     padding: 24rpx;
     margin-bottom: 16rpx;
@@ -431,13 +404,13 @@
   .code-title {
     font-size: $uni-font-size-base;
     font-weight: 600;
-    color: $uni-text-color;
+    color: $u-main-color;
     flex-shrink: 0;
   }
 
   .code-tip {
     font-size: 22rpx;
-    color: $uni-text-color-grey;
+    color: $u-tips-color;
   }
 
   .code-fields {

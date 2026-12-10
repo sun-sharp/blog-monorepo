@@ -1,19 +1,16 @@
 <template>
-  <view class="about-page" :class="{ dark: isDark }">
+  <view class="mobile-page">
     <view class="about-body">
       <image class="about-logo" src="/static/logo.png" mode="aspectFit" />
-      <text class="about-name" :class="{ dark: isDark }">{{ appName }}</text>
-      <text class="about-version" :class="{ dark: isDark }">版本 v{{ version }}</text>
-      <text class="about-desc" :class="{ dark: isDark }">个人博客与财务管理助手</text>
+      <text class="about-name">{{ appName }}</text>
+      <text class="about-version">版本 v{{ version }}</text>
+      <text class="about-desc">个人博客与财务管理助手</text>
     </view>
   </view>
 </template>
 
 <script lang="ts" setup>
   import { ref } from 'vue';
-  import { useAppTheme } from '../../../composables/useAppTheme';
-
-  const { isDark } = useAppTheme();
 
   const appName = ref('阳之锐');
   const version = ref('1.0.0');
@@ -34,18 +31,6 @@
 </script>
 
 <style lang="scss" scoped>
-  .about-page {
-    height: 100vh;
-    display: flex;
-    flex-direction: column;
-    background-color: $uni-bg-color-grey;
-    transition: background-color 0.2s;
-
-    &.dark {
-      background-color: $dark-page-bg;
-    }
-  }
-
   .about-body {
     flex: 1;
     display: flex;
@@ -65,31 +50,19 @@
     margin-top: 24rpx;
     font-size: 40rpx;
     font-weight: bold;
-    color: $uni-text-color;
-
-    &.dark {
-      color: $dark-text-color;
-    }
+    color: $u-main-color;
   }
 
   .about-version {
     margin-top: 12rpx;
     font-size: 26rpx;
-    color: $uni-text-color-grey;
-
-    &.dark {
-      color: $dark-text-color;
-    }
+    color: $u-content-color;
   }
 
   .about-desc {
     margin-top: 40rpx;
     font-size: 26rpx;
-    color: $uni-text-color-grey;
+    color: $u-tips-color;
     text-align: center;
-
-    &.dark {
-      color: $dark-text-color;
-    }
   }
 </style>

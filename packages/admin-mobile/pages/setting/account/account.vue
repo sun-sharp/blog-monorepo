@@ -1,22 +1,24 @@
 <template>
-  <view class="account-page" :class="{ dark: isDark }">
-    <scroll-view scroll-y class="account-scroll">
-      <u-form ref="formRef" :model="form" :rules="rules" label-width="180" class="account-form" :class="{ dark: isDark }">
-        <u-form-item label="头像">
-          <view class="avatar-wrapper">
-            <u-avatar :src="avatarSrc" size="80" @click="chooseAvatar" />
-          </view>
-        </u-form-item>
-        <u-form-item label="昵称" prop="nickname">
-          <u-input v-model="form.nickname" placeholder="请输入昵称" border :cursor-spacing="20" />
-        </u-form-item>
-        <u-form-item label="用户名" prop="username">
-          <u-input v-model="form.username" placeholder="请输入用户名" border :cursor-spacing="20" />
-        </u-form-item>
-      </u-form>
+  <view class="mobile-page">
+    <scroll-view scroll-y class="mobile-scroll">
+      <view class="mobile-scroll-content">
+        <u-form ref="formRef" :model="form" :rules="rules" label-width="180" class="card">
+          <u-form-item label="头像">
+            <view class="avatar-wrapper">
+              <u-avatar :src="avatarSrc" size="80" @click="chooseAvatar" />
+            </view>
+          </u-form-item>
+          <u-form-item label="昵称" prop="nickname">
+            <u-input v-model="form.nickname" placeholder="请输入昵称" border :cursor-spacing="20" />
+          </u-form-item>
+          <u-form-item label="用户名" prop="username">
+            <u-input v-model="form.username" placeholder="请输入用户名" border :cursor-spacing="20" />
+          </u-form-item>
+        </u-form>
+      </view>
     </scroll-view>
 
-    <view class="fixed-bottom-btn" :class="{ dark: isDark }">
+    <view class="fixed-bottom-btn">
       <u-button type="primary" :loading="loading" @click="handleSave">保存</u-button>
     </view>
   </view>
@@ -27,9 +29,6 @@
   import { useUserStore } from '../../../store';
   import { userApi, imageApi } from '../../../api';
   import { getImgUrl } from '../../../../shared/src/utils/files';
-  import { useAppTheme } from '../../../composables/useAppTheme';
-
-  const { isDark } = useAppTheme();
 
   const userStore = useUserStore();
   const formRef = ref();
@@ -98,35 +97,6 @@
 </script>
 
 <style lang="scss" scoped>
-  .account-page {
-    display: flex;
-    flex-direction: column;
-    height: 100vh;
-    background-color: $uni-bg-color-grey;
-
-    &.dark {
-      background-color: $dark-page-bg;
-    }
-  }
-
-  .account-scroll {
-    flex: 1;
-    width: 100%;
-    height: 0;
-    padding: 20rpx;
-    box-sizing: border-box;
-  }
-
-  .account-form {
-    background-color: $uni-bg-color;
-    border-radius: 12rpx;
-    padding: 20rpx;
-
-    &.dark {
-      background-color: $dark-card-bg;
-    }
-  }
-
   .avatar-wrapper {
     width: 100%;
     display: flex;

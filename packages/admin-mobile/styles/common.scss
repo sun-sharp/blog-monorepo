@@ -27,7 +27,6 @@ page {
 .mobile-scroll {
   flex: 1;
   height: 0;
-  padding: 20rpx 20rpx;
   padding-bottom: calc(140rpx + env(safe-area-inset-bottom));
   box-sizing: border-box;
 }
@@ -37,7 +36,7 @@ page {
 }
 
 .mobile-scroll-content {
-  padding: 16rpx 20rpx;
+  padding: 0 20rpx;
 }
 
 .mobile-edit-card {
@@ -59,7 +58,7 @@ page {
   justify-content: space-between;
   height: 72rpx;
   padding: 0 24rpx;
-  background-color: var(--y-input-bg);
+  background-color: var(--u-bg-gray-light);
   border-radius: 12rpx;
 }
 
@@ -70,14 +69,14 @@ page {
 
 .mobile-edit-select-placeholder {
   font-size: $uni-font-size-base;
-  color: $uni-text-color-placeholder;
+  color: $u-tips-color;
 }
 
 .card {
   background-color: var(--y-card-bg);
   border-radius: 16rpx;
   padding: 24rpx;
-  box-shadow: 0 2rpx 8rpx var(--y-bg-mask);
+  box-shadow: 0 2rpx 8rpx $u-mask-color;
 
 & + & {
   margin-bottom: 16rpx;

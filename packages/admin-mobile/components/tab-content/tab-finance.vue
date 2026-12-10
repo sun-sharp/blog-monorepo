@@ -410,7 +410,7 @@
     flex-direction: column;
     height: 100%;
     padding-top: 10rpx;
-    background-color: var(--y-page-bg, #f8f8f8);
+    background-color: $u-bg-color;
     transition: background-color 0.2s;
   }
   .finance-toolbar {

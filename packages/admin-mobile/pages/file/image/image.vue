@@ -10,7 +10,6 @@
     <scroll-view
       scroll-y
       class="image-list-scroll"
-      :style="scrollStyle"
       :refresher-enabled="true"
       :refresher-triggered="isRefreshing"
       refresher-default-style="black"
@@ -63,13 +62,6 @@
   const currentSourceFilter = ref(0);
 
   const scrollTopOffset = ref(0);
-  const scrollStyle = computed(() => {
-    const offset = scrollTopOffset.value;
-    if (offset > 0) {
-      return { height: `calc(100vh - ${offset}px)` };
-    }
-    return {};
-  });
 
   const imageSourceOption = computed(() => apiTypeStore.getImageSourceOption);
 
@@ -223,12 +215,11 @@
     display: flex;
     flex-direction: column;
     height: 100vh;
+    /* #ifdef H5 */
+    height: 100%;
+    /* #endif */
     overflow: hidden;
-    background-color: $uni-bg-color-grey;
-
-    &.dark {
-      background-color: $dark-card-bg;
-    }
+    background-color: $u-bg-color;
   }
 
   .image-header {

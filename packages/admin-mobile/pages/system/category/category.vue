@@ -1,5 +1,5 @@
 <template>
-  <view class="category-page" :class="{ dark: isDark }">
+  <view class="mobile-page">
     <list-page
       ref="listPageRef"
       :api-fn="categoryApi.getPage"
@@ -90,11 +90,11 @@
   }
 
   function goToAdd() {
-    uni.navigateTo({ url: '/pages/system/category-edit/category-edit' });
+    uni.navigateTo({ url: '/pages/system/category/category-edit' });
   }
 
   function goToEdit(categoryId: string) {
-    uni.navigateTo({ url: `/pages/system/category-edit/category-edit?id=${categoryId}` });
+    uni.navigateTo({ url: `/pages/system/category/category-edit?id=${categoryId}` });
   }
 
   function onLongPress(item: ApiCategoryItem) {
@@ -117,20 +117,6 @@
 </script>
 
 <style lang="scss" scoped>
-  .category-page {
-    height: 100vh;
-    overflow: hidden;
-    /* #ifdef H5 */
-    height: 100%;
-    /* #endif */
-    background-color: $uni-bg-color-grey;
-    transition: background-color 0.2s;
-
-    &.dark {
-      background-color: $dark-page-bg;
-    }
-  }
-
   .category-item {
     display: flex;
     align-items: center;

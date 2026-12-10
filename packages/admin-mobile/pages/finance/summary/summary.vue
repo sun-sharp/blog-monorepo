@@ -1,115 +1,116 @@
 <template>
-  <view class="summary-page" :class="{ dark: isDark }">
-    <scroll-view scroll-y class="summary-scroll">
-      <view class="summary-section card" :class="{ dark: isDark }">
-        <view class="section-header">
-          <u-icon name="red-packet" size="36" color="#007aff" />
-          <text class="section-title">余额概览</text>
-        </view>
-        <view v-if="balanceList.length > 0" class="summary-balance-grid">
-          <view v-for="item in balanceList" :key="item.name" class="summary-balance-item">
-            <view class="summary-balance-row">
-              <text class="summary-balance-label">{{ item.name }}</text>
-              <text class="summary-balance-time">{{ item.time }}</text>
-            </view>
-            <text class="summary-balance-value">¥{{ item.value }}</text>
-            <template v-if="item.voucher && item.voucher.length > 1">
-              <view v-for="vou in item.voucher" :key="vou.type" class="summary-voucher">
-                <view class="summary-voucher-row">
-                  <text class="summary-voucher-label">尾号(****{{ vou.type }})</text>
-                  <text class="summary-voucher-time">{{ vou.time }}</text>
+  <view class="mobile-page">
+    <scroll-view scroll-y class="mobile-show-scroll">
+      <view class="mobile-scroll-content">
+        <view class="summary-section card">
+          <view class="section-header">
+            <u-icon name="red-packet" size="36" color="var(--u-type-primary)" />
+            <text class="section-title">余额概览</text>
+          </view>
+          <view v-if="balanceList.length > 0" class="summary-balance-grid">
+            <view v-for="item in balanceList" :key="item.name" class="summary-balance-item">
+              <view class="summary-balance-row">
+                <text class="summary-balance-label">{{ item.name }}</text>
+                <text class="summary-balance-time">{{ item.time }}</text>
+              </view>
+              <text class="summary-balance-value">¥{{ item.value }}</text>
+              <template v-if="item.voucher && item.voucher.length > 1">
+                <view v-for="vou in item.voucher" :key="vou.type" class="summary-voucher">
+                  <view class="summary-voucher-row">
+                    <text class="summary-voucher-label">尾号(****{{ vou.type }})</text>
+                    <text class="summary-voucher-time">{{ vou.time }}</text>
+                  </view>
+                  <text class="summary-voucher-value">¥{{ vou.value }}</text>
                 </view>
-                <text class="summary-voucher-value">¥{{ vou.value }}</text>
-              </view>
-            </template>
+              </template>
+            </view>
           </view>
+          <u-empty v-else mode="data" text="暂无数据" icon-size="100" />
         </view>
-        <u-empty v-else mode="data" text="暂无数据" icon-size="100" />
-      </view>
 
-      <view class="summary-section card" :class="{ dark: isDark }">
-        <view class="section-header flex-between">
-          <view class="flex-row">
-            <u-icon name="list" size="36" color="#f0ad4e" />
-            <text class="section-title">银行流水</text>
-          </view>
-          <u-button size="mini" type="primary" plain @click="showBankTimeSelect = true">选择时间</u-button>
-        </view>
-        <view v-if="bankTimeLabel" class="summary-filter">
-          <view v-if="bankTimeLabel" class="summary-filter-time-tag">
-            <u-icon name="calendar" size="24" color="#007aff" />
-            <text class="summary-filter-time-text">{{ bankTimeLabel }}</text>
-            <!-- <u-icon name="close" size="24" color="#999" /> -->
-          </view>
-        </view>
-        <view v-if="bankFlowList.length > 0" class="summary-flow-list">
-          <view v-for="item in bankFlowList" :key="item.name" class="summary-flow-item">
-            <view class="summary-flow-header">
-              <text class="summary-flow-name">{{ item.name }}</text>
+        <view class="summary-section card">
+          <view class="section-header flex-between">
+            <view class="flex-row">
+              <u-icon name="list" size="36" color="#f0ad4e" />
+              <text class="section-title">银行流水</text>
             </view>
-            <view class="summary-flow-detail">
-              <text class="summary-flow-label">起: ¥{{ item.startBalance }}</text>
-              <text class="summary-flow-label">终: ¥{{ item.endBalance }}</text>
-            </view>
-            <view class="summary-flow-money">
-              <text class="money-inflow">+¥{{ item.inflowMoneyAmount }}</text>
-              <text class="money-outflow">-¥{{ item.outflowMoneyAmount }}</text>
+            <u-button size="mini" type="primary" plain @click="showBankTimeSelect = true">选择时间</u-button>
+          </view>
+          <view v-if="bankTimeLabel" class="summary-filter">
+            <view v-if="bankTimeLabel" class="summary-filter-time-tag">
+              <u-icon name="calendar" size="24" color="var(--u-type-primary)" />
+              <text class="summary-filter-time-text">{{ bankTimeLabel }}</text>
+              <!-- <u-icon name="close" size="24" color="#999" /> -->
             </view>
           </view>
+          <view v-if="bankFlowList.length > 0" class="summary-flow-list">
+            <view v-for="item in bankFlowList" :key="item.name" class="summary-flow-item">
+              <view class="summary-flow-header">
+                <text class="summary-flow-name">{{ item.name }}</text>
+              </view>
+              <view class="summary-flow-detail">
+                <text class="summary-flow-label">起: ¥{{ item.startBalance }}</text>
+                <text class="summary-flow-label">终: ¥{{ item.endBalance }}</text>
+              </view>
+              <view class="summary-flow-money">
+                <text class="money-inflow">+¥{{ item.inflowMoneyAmount }}</text>
+                <text class="money-outflow">-¥{{ item.outflowMoneyAmount }}</text>
+              </view>
+            </view>
+          </view>
+          <u-empty v-else mode="data" text="暂无数据" icon-size="100" />
         </view>
-        <u-empty v-else mode="data" text="暂无数据" icon-size="100" />
-      </view>
 
-      <view class="summary-section card" :class="{ dark: isDark }">
-        <view class="section-header flex-between">
-          <view class="flex-row">
-            <u-icon name="grid" size="36" color="#dd524d" />
-            <text class="section-title">收支统计</text>
-          </view>
-          <u-button size="mini" type="primary" plain @click="showFlowTimeSelect = true">选择时间</u-button>
-        </view>
-        <view v-if="flowTimeLabel" class="summary-filter">
-          <view v-if="flowTimeLabel" class="summary-filter-time-tag">
-            <u-icon name="calendar" size="24" color="#007aff" />
-            <text class="summary-filter-time-text">{{ flowTimeLabel }}</text>
-            <!-- <u-icon name="close" size="24" color="#999" /> -->
-          </view>
-        </view>
-        <template v-if="flowData">
-          <view class="summary-flow-summary" :class="{ dark: isDark }">
-            <view class="summary-flow-summary-item">
-              <text class="summary-flow-summary-label">流入总计</text>
-              <text class="money-inflow summary-flow-summary-value">¥{{ flowData.inflowSumTotal }}</text>
+        <view class="summary-section card" :class="{ dark: isDark }">
+          <view class="section-header flex-between">
+            <view class="flex-row">
+              <u-icon name="grid" size="36" color="#dd524d" />
+              <text class="section-title">收支统计</text>
             </view>
-            <view class="summary-flow-summary-item">
-              <text class="summary-flow-summary-label">流出总计</text>
-              <text class="money-outflow summary-flow-summary-value">¥{{ flowData.outflowSumTotal }}</text>
+            <u-button size="mini" type="primary" plain @click="showFlowTimeSelect = true">选择时间</u-button>
+          </view>
+          <view v-if="flowTimeLabel" class="summary-filter">
+            <view v-if="flowTimeLabel" class="summary-filter-time-tag">
+              <u-icon name="calendar" size="24" color="var(--u-type-primary)" />
+              <text class="summary-filter-time-text">{{ flowTimeLabel }}</text>
             </view>
           </view>
-          <view v-if="flowData.inflowChart.length > 0" class="summary-chart-section">
-            <text class="summary-chart-title">流入分布</text>
-            <view v-for="item in flowData.inflowChart" :key="'in-' + item.name" class="summary-chart-item">
-              <text class="summary-chart-name">{{ item.name }}</text>
-              <view class="summary-chart-bar-wrap">
-                <view class="summary-chart-bar summary-chart-bar-in" :style="{ width: getBarWidth(item.money, flowData.inflowSumTotal) }" />
-                <text class="summary-chart-bar-text">{{ showBarPercent(item.money, flowData.inflowSumTotal) }}</text>
+          <template v-if="flowData">
+            <view class="summary-flow-summary" :class="{ dark: isDark }">
+              <view class="summary-flow-summary-item">
+                <text class="summary-flow-summary-label">流入总计</text>
+                <text class="money-inflow summary-flow-summary-value">¥{{ flowData.inflowSumTotal }}</text>
               </view>
-              <text class="money-inflow summary-chart-val" @click="toTabFinance(item)">+¥{{ item.money }}</text>
-            </view>
-          </view>
-          <view v-if="flowData.outflowChart.length > 0" class="summary-chart-section">
-            <text class="summary-chart-title">流出分布</text>
-            <view v-for="item in flowData.outflowChart" :key="'out-' + item.name" class="summary-chart-item">
-              <text class="summary-chart-name">{{ item.name }}</text>
-              <view class="summary-chart-bar-wrap">
-                <view class="summary-chart-bar summary-chart-bar-out" :style="{ width: getBarWidth(item.money, flowData.outflowSumTotal) }" />
-                <text class="summary-chart-bar-text">{{ showBarPercent(item.money, flowData.outflowSumTotal) }}</text>
+              <view class="summary-flow-summary-item">
+                <text class="summary-flow-summary-label">流出总计</text>
+                <text class="money-outflow summary-flow-summary-value">¥{{ flowData.outflowSumTotal }}</text>
               </view>
-              <text class="money-outflow summary-chart-val" @click="toTabFinance(item)">-¥{{ item.money }}</text>
             </view>
-          </view>
-        </template>
-        <u-empty v-else mode="data" text="暂无数据" icon-size="100" />
+            <view v-if="flowData.inflowChart.length > 0" class="summary-chart-section">
+              <text class="summary-chart-title">流入分布</text>
+              <view v-for="item in flowData.inflowChart" :key="'in-' + item.name" class="summary-chart-item">
+                <text class="summary-chart-name">{{ item.name }}</text>
+                <view class="summary-chart-bar-wrap">
+                  <view class="summary-chart-bar summary-chart-bar-in" :style="{ width: getBarWidth(item.money, flowData.inflowSumTotal) }" />
+                  <text class="summary-chart-bar-text">{{ showBarPercent(item.money, flowData.inflowSumTotal) }}</text>
+                </view>
+                <text class="money-inflow summary-chart-val" @click="toTabFinance(item)">+¥{{ item.money }}</text>
+              </view>
+            </view>
+            <view v-if="flowData.outflowChart.length > 0" class="summary-chart-section">
+              <text class="summary-chart-title">流出分布</text>
+              <view v-for="item in flowData.outflowChart" :key="'out-' + item.name" class="summary-chart-item">
+                <text class="summary-chart-name">{{ item.name }}</text>
+                <view class="summary-chart-bar-wrap">
+                  <view class="summary-chart-bar summary-chart-bar-out" :style="{ width: getBarWidth(item.money, flowData.outflowSumTotal) }" />
+                  <text class="summary-chart-bar-text">{{ showBarPercent(item.money, flowData.outflowSumTotal) }}</text>
+                </view>
+                <text class="money-outflow summary-chart-val" @click="toTabFinance(item)">-¥{{ item.money }}</text>
+              </view>
+            </view>
+          </template>
+          <u-empty v-else mode="data" text="暂无数据" icon-size="100" />
+        </view>
       </view>
     </scroll-view>
 
@@ -231,35 +232,6 @@
 </script>
 
 <style lang="scss" scoped>
-  .summary-page {
-    display: flex;
-    flex-direction: column;
-    height: 100vh;
-    overflow: hidden;
-    /* #ifdef H5 */
-    height: 100%;
-    /* #endif */
-    background-color: $uni-bg-color-grey;
-
-    &.dark {
-      background-color: $uni-bg-color-dark;
-
-      .summary-voucher-item,
-      .summary-balance-item,
-      .summary-flow-item {
-        background-color: $uni-bg-color-dark;
-      }
-    }
-  }
-
-  .summary-scroll {
-    flex: 1;
-    height: 0;
-    padding: 20rpx;
-    padding-bottom: calc(20rpx + env(safe-area-inset-bottom));
-    box-sizing: border-box;
-  }
-
   .summary-section {
     margin-bottom: 20rpx;
   }
@@ -289,7 +261,7 @@
   .summary-voucher-item,
   .summary-balance-item {
     // width: calc(50% - 8rpx);
-    background-color: $uni-bg-color-grey;
+    background-color: $u-bg-gray-light;
     border-radius: $uni-border-radius-base;
     padding: 20rpx;
     margin: 8rpx 0;
@@ -307,7 +279,7 @@
   .summary-voucher-label,
   .summary-balance-label {
     font-size: $uni-font-size-sm;
-    color: $uni-text-color-grey;
+    color: $u-content-color;
   }
 
   .summary-balance-label {
@@ -318,7 +290,7 @@
   .summary-voucher-time,
   .summary-balance-time {
     font-size: $uni-font-size-sm;
-    color: $uni-text-color-grey;
+    color: $u-content-color;
   }
 
   .summary-balance-time {
@@ -351,14 +323,14 @@
     display: inline-flex;
     align-items: center;
     gap: 8rpx;
-    background-color: #e8f4fd;
+    background-color: $u-type-primary-light;
     border-radius: 20rpx;
     padding: 8rpx 20rpx;
   }
 
   .summary-filter-time-text {
     font-size: 24rpx;
-    color: $uni-color-primary;
+    color: $u-type-primary;
   }
 
   .summary-flow-list {
@@ -368,7 +340,7 @@
   }
 
   .summary-flow-item {
-    background-color: $uni-bg-color-grey;
+    background-color: $u-bg-gray-light;
     border-radius: $uni-border-radius-base;
     padding: 20rpx;
   }
@@ -385,7 +357,7 @@
 
   .summary-flow-label {
     font-size: $uni-font-size-sm;
-    color: $uni-text-color-grey;
+    color: $u-content-color;
   }
 
   .summary-flow-money {
@@ -416,7 +388,7 @@
 
   .summary-flow-summary-label {
     font-size: $uni-font-size-sm;
-    color: $uni-text-color-grey;
+    color: $u-content-color;
   }
 
   .summary-flow-summary-value {
@@ -452,7 +424,7 @@
   .summary-chart-bar-wrap {
     flex: 1;
     height: 30rpx;
-    background-color: $uni-bg-color-grey;
+    background-color: $u-bg-gray-light;
     border-radius: 16rpx;
     overflow: hidden;
     position: relative;
@@ -474,7 +446,7 @@
 
   .summary-chart-bar-text {
     font-size: 22rpx;
-    color: $uni-color-primary;
+    color: $u-type-primary;
     position: absolute;
     right: 20rpx;
     top: 50%;

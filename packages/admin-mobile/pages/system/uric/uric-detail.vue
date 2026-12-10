@@ -1,48 +1,50 @@
 <template>
   <view class="mobile-page">
     <scroll-view scroll-y class="mobile-scroll">
-      <view v-if="loading && !uric.measureTime" class="uric-detail-loading">
-        <u-loading mode="circle" size="60" />
-        <text class="uric-detail-loading-text">加载中...</text>
-      </view>
-
-      <view v-if="uric.measureTime" class="uric-detail-info card">
-        <view class="info-row">
-          <text class="info-label">测量时间</text>
-          <text class="info-value">{{ uric.measureTime || '--' }}</text>
-        </view>
-        <view class="info-row">
-          <text class="info-label">测量方式</text>
-          <text class="info-value type">{{ typeLabel || '--' }}</text>
+      <view class="mobile-scroll-content">
+        <view v-if="loading && !uric.measureTime" class="uric-detail-loading">
+          <u-loading mode="circle" size="60" />
+          <text class="uric-detail-loading-text">加载中...</text>
         </view>
 
-        <view class="info-row">
-          <text class="info-label">尿酸值</text>
-          <view class="info-value-wrap">
-            <text class="info-value" :class="[uric.uricAcid != null ? getUricLevelClass(uric.uricAcid) : '']">
-              {{ uric.uricAcid != null ? `${uric.uricAcid} umol/L` : '--' }}
-            </text>
-            <view class="info-help-icon" @click.stop="showUricHelp = true">
-              <u-icon name="info-circle" size="40" :color="getUricLevelColor(uric.uricAcid)" />
+        <view v-if="uric.measureTime" class="uric-detail-info card">
+          <view class="info-row">
+            <text class="info-label">测量时间</text>
+            <text class="info-value">{{ uric.measureTime || '--' }}</text>
+          </view>
+          <view class="info-row">
+            <text class="info-label">测量方式</text>
+            <text class="info-value type">{{ typeLabel || '--' }}</text>
+          </view>
+
+          <view class="info-row">
+            <text class="info-label">尿酸值</text>
+            <view class="info-value-wrap">
+              <text class="info-value" :class="[uric.uricAcid != null ? getUricLevelClass(uric.uricAcid) : '']">
+                {{ uric.uricAcid != null ? `${uric.uricAcid} umol/L` : '--' }}
+              </text>
+              <view class="info-help-icon" @click.stop="showUricHelp = true">
+                <u-icon name="info-circle" size="40" :color="getUricLevelColor(uric.uricAcid)" />
+              </view>
             </view>
           </view>
-        </view>
 
-        <view class="info-row">
-          <text class="info-label">血糖值</text>
-          <view class="info-value-wrap">
-            <text class="info-value" :class="[uric.bloodGlucose != null ? getBloodGlucoseLevelClass(uric.bloodGlucose, uric.bloodSugarPeriod) : '']">
-              {{ uric.bloodGlucose != null ? `${uric.bloodGlucose} mmol/L` : '--' }}
-            </text>
-            <view class="info-help-icon" @click.stop="showBloodHelp = true">
-              <u-icon name="info-circle" size="40" :color="getBloodGlucoseLevelColor(uric.bloodGlucose, uric.bloodSugarPeriod)" />
+          <view class="info-row">
+            <text class="info-label">血糖值</text>
+            <view class="info-value-wrap">
+              <text class="info-value" :class="[uric.bloodGlucose != null ? getBloodGlucoseLevelClass(uric.bloodGlucose, uric.bloodSugarPeriod) : '']">
+                {{ uric.bloodGlucose != null ? `${uric.bloodGlucose} mmol/L` : '--' }}
+              </text>
+              <view class="info-help-icon" @click.stop="showBloodHelp = true">
+                <u-icon name="info-circle" size="40" :color="getBloodGlucoseLevelColor(uric.bloodGlucose, uric.bloodSugarPeriod)" />
+              </view>
             </view>
           </view>
-        </view>
 
-        <view class="info-row">
-          <text class="info-label">血糖检测时段</text>
-          <text class="info-value">{{ periodLabel || '--' }}</text>
+          <view class="info-row">
+            <text class="info-label">血糖检测时段</text>
+            <text class="info-value">{{ periodLabel || '--' }}</text>
+          </view>
         </view>
       </view>
     </scroll-view>

@@ -1,5 +1,5 @@
 <template>
-  <view class="bill-upload-page" :class="{ dark: isDark }">
+  <view class="mobile-page">
     <list-page
       ref="listPageRef"
       :api-fn="billUploadApi.getPage"
@@ -10,13 +10,7 @@
       @filterChange="onFilterChange"
       @itemLongpress="onLongPress">
       <template #default="{ list, longpress }">
-        <view
-          v-for="item in list"
-          :key="item.billUploadId"
-          class="bill-upload-item card"
-          :class="{ dark: isDark }"
-          @click="goToEdit(item.billUploadId)"
-          @longpress="longpress(item)">
+        <view v-for="item in list" :key="item.billUploadId" class="bill-upload-item card" @click="goToEdit(item.billUploadId)" @longpress="longpress(item)">
           <view class="bill-upload-item-left">
             <view class="bill-upload-item-icon" :style="{ background: getIconColor(item.billUploadType) }">
               <u-icon :name="getUploadTypeIcon(item.billUploadType)" size="32" color="#fff" />
@@ -58,9 +52,6 @@
   import { arrEnumToObj } from '../../../../shared/src/utils/array';
   import { useApiTypeStore } from '../../../store';
   import ListPage from '../../../components/list-page/list-page.vue';
-  import { useAppTheme } from '../../../composables/useAppTheme';
-
-  const { isDark } = useAppTheme();
 
   const listPageRef = ref();
   const apiTypeStore = useApiTypeStore();
@@ -197,19 +188,6 @@
 </script>
 
 <style lang="scss" scoped>
-  .bill-upload-page {
-    height: 100vh;
-    overflow: hidden;
-    /* #ifdef H5 */
-    height: 100%;
-    /* #endif */
-    background-color: $uni-bg-color-grey;
-
-    &.dark {
-      background-color: $uni-bg-color-dark;
-    }
-  }
-
   .bill-upload-item {
     display: flex;
     align-items: center;
@@ -256,7 +234,7 @@
 
   .bill-upload-item-desc {
     font-size: $uni-font-size-sm;
-    color: $uni-text-color-grey;
+    color: $u-content-color;
     margin-top: 6rpx;
     display: block;
     overflow: hidden;

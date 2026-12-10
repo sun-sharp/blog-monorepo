@@ -171,14 +171,7 @@
   .time-select {
     padding: 30rpx;
     padding-bottom: calc(30rpx + env(safe-area-inset-bottom));
-
-    &.dark {
-      background-color: $dark-card-bg;
-
-      .time-select-date {
-        color: $dark-text-color;
-      }
-    }
+    background-color: var(--y-card-bg, #ffffff);
   }
 
   .time-select-header {
@@ -191,10 +184,7 @@
   .time-select-title {
     font-size: $uni-font-size-lg;
     font-weight: bold;
-
-    &.dark {
-      color: $dark-text-color;
-    }
+    color: $u-main-color;
   }
 
   .time-select-quick {
@@ -210,24 +200,20 @@
     justify-content: center;
     padding: 12rpx 0;
     border-radius: 12rpx;
-    background-color: #f5f5f5;
-
-    &.dark {
-      background-color: $dark-chip-bg;
-    }
+    background-color: $u-bg-color;
   }
 
   .time-select-quick-active {
-    background-color: #007aff;
+    background-color: $u-type-primary;
   }
 
   .time-select-quick-text {
     font-size: $uni-font-size-sm;
-    color: #666;
+    color: $u-content-color;
   }
 
   .time-select-quick-text-active {
-    color: #fff;
+    color: $u-white-color;
   }
 
   .time-select-custom {
@@ -239,12 +225,12 @@
     justify-content: space-between;
     align-items: center;
     padding: 20rpx 0;
-    border-bottom: 1rpx solid #eee;
+    border-bottom: 1rpx solid $u-border-color;
   }
 
   .time-select-field-label {
     font-size: $uni-font-size-base;
-    color: #333;
+    color: $u-content-color;
   }
 
   .time-select-field-value {
@@ -255,11 +241,11 @@
 
   .time-select-date {
     font-size: $uni-font-size-base;
-    color: #333;
+    color: $u-content-color;
   }
 
   .time-select-placeholder {
     font-size: $uni-font-size-base;
-    color: #ccc;
+    color: $u-light-color;
   }
 </style>

@@ -1,5 +1,5 @@
 <template>
-  <view class="login-page" :class="{ dark: isDark }">
+  <view class="login-page">
     <view class="login-bg" :class="{ dark: isDark }" />
     <scroll-view scroll-y class="login-scroll">
       <view class="login-content" :style="{ paddingTop: `calc(${customNavHeight}px + 100rpx)` }">
@@ -12,7 +12,7 @@
           <text class="login-title">{{ appTitle }}</text>
           <text class="login-subtitle">欢迎回来，请登录你的账号</text>
         </view>
-        <view class="login-form card" :class="{ dark: isDark }">
+        <view class="login-form card">
           <u-form ref="formRef" :model="form" :rules="rules">
             <u-form-item prop="username">
               <u-input
@@ -95,10 +95,7 @@
   .login-page {
     position: relative;
     height: 100vh;
-
-    &.dark {
-      background-color: $dark-page-bg;
-    }
+    background-color: $u-bg-color;
   }
 
   .login-bg {

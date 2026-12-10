@@ -1,74 +1,76 @@
 <template>
   <view class="mobile-page">
     <scroll-view scroll-y class="mobile-scroll">
-      <!-- 当前生效环境卡片 -->
-      <view class="env-card" :style="{ background: config.theme }">
-        <view class="env-card__tag">
-          当前生效环境
-          <text v-if="isCustom" class="env-card__custom">（已手动切换）</text>
+      <view class="mobile-scroll-content">
+        <!-- 当前生效环境卡片 -->
+        <view class="env-card" :style="{ background: config.theme }">
+          <view class="env-card__tag">
+            当前生效环境
+            <text v-if="isCustom" class="env-card__custom">（已手动切换）</text>
+          </view>
+          <view class="env-card__name">{{ config.name }}</view>
+          <view class="env-card__url">{{ config.baseUrl }}</view>
+          <view class="env-card__db">DB：{{ config.capitalDatabaseName }} / {{ config.blogDatabaseName }}</view>
         </view>
-        <view class="env-card__name">{{ config.name }}</view>
-        <view class="env-card__url">{{ config.baseUrl }}</view>
-        <view class="env-card__db">DB：{{ config.capitalDatabaseName }} / {{ config.blogDatabaseName }}</view>
-      </view>
 
-      <!-- 构建信息 -->
-      <view class="env-build">
-        <u-icon name="info-circle" size="14" color="#2979ff" />
-        <text class="env-build__text">
-          当前包构建环境：
-          <text class="env-build__key">{{ builtinConfig.name }}</text>
-        </text>
-      </view>
+        <!-- 构建信息 -->
+        <view class="env-build">
+          <u-icon name="info-circle" size="14" color="#2979ff" />
+          <text class="env-build__text">
+            当前包构建环境：
+            <text class="env-build__key">{{ builtinConfig.name }}</text>
+          </text>
+        </view>
 
-      <!-- 环境选择：手写列表，不依赖 uview 插槽 -->
-      <view class="env-section">
-        <view class="env-section__title">选择环境</view>
-        <view class="env-list">
-          <view v-for="item in envList" :key="item.key" class="env-item" :class="{ 'env-item--active': envKey === item.key }" @click="handleSelect(item.key)">
-            <view class="env-item__dot" :style="{ background: item.theme }" />
-            <view class="env-item__content">
-              <view class="env-item__name">{{ item.name }}</view>
-              <view class="env-item__desc">{{ item.desc }}</view>
+        <!-- 环境选择：手写列表，不依赖 uview 插槽 -->
+        <view class="env-section">
+          <view class="env-section__title">选择环境</view>
+          <view class="env-list">
+            <view v-for="item in envList" :key="item.key" class="env-item" :class="{ 'env-item--active': envKey === item.key }" @click="handleSelect(item.key)">
+              <view class="env-item__dot" :style="{ background: item.theme }" />
+              <view class="env-item__content">
+                <view class="env-item__name">{{ item.name }}</view>
+                <view class="env-item__desc">{{ item.desc }}</view>
+              </view>
+              <view v-if="envKey === item.key" class="env-item__check">
+                <u-icon name="checkmark-circle-fill" :color="item.theme" size="22" />
+              </view>
             </view>
-            <view v-if="envKey === item.key" class="env-item__check">
-              <u-icon name="checkmark-circle-fill" :color="item.theme" size="22" />
+          </view>
+        </view>
+
+        <!-- 接口地址详情 -->
+        <view class="env-section">
+          <view class="env-section__title">接口地址</view>
+          <view class="env-detail">
+            <view class="env-detail__row">
+              <text class="env-detail__label">后端基础地址</text>
+              <text class="env-detail__value">{{ config.baseUrl }}</text>
+            </view>
+            <view class="env-detail__row">
+              <text class="env-detail__label">Capital 接口</text>
+              <text class="env-detail__value">{{ config.capitalApiUrl }}</text>
+            </view>
+            <view class="env-detail__row">
+              <text class="env-detail__label">Blog 接口</text>
+              <text class="env-detail__value">{{ config.blogApiUrl }}</text>
+            </view>
+            <view class="env-detail__row">
+              <text class="env-detail__label">Backup 接口</text>
+              <text class="env-detail__value">{{ config.backupApiUrl }}</text>
+            </view>
+            <view class="env-detail__row">
+              <text class="env-detail__label">PM2 日志接口</text>
+              <text class="env-detail__value">{{ config.pm2LogApiUrl }}</text>
             </view>
           </view>
         </view>
-      </view>
 
-      <!-- 接口地址详情 -->
-      <view class="env-section">
-        <view class="env-section__title">接口地址</view>
-        <view class="env-detail">
-          <view class="env-detail__row">
-            <text class="env-detail__label">后端基础地址</text>
-            <text class="env-detail__value">{{ config.baseUrl }}</text>
-          </view>
-          <view class="env-detail__row">
-            <text class="env-detail__label">Capital 接口</text>
-            <text class="env-detail__value">{{ config.capitalApiUrl }}</text>
-          </view>
-          <view class="env-detail__row">
-            <text class="env-detail__label">Blog 接口</text>
-            <text class="env-detail__value">{{ config.blogApiUrl }}</text>
-          </view>
-          <view class="env-detail__row">
-            <text class="env-detail__label">Backup 接口</text>
-            <text class="env-detail__value">{{ config.backupApiUrl }}</text>
-          </view>
-          <view class="env-detail__row">
-            <text class="env-detail__label">PM2 日志接口</text>
-            <text class="env-detail__value">{{ config.pm2LogApiUrl }}</text>
-          </view>
+        <!-- 提示 -->
+        <view class="env-tip">
+          <u-icon name="info-circle" size="40" color="#ff9900" />
+          <text class="env-tip__text">切换环境后将清除本地所有缓存（含登录状态），并返回登录页重新登录。重启应用后会保留您选择的环境。</text>
         </view>
-      </view>
-
-      <!-- 提示 -->
-      <view class="env-tip">
-        <u-icon name="info-circle" size="40" color="#ff9900" />
-        <text class="env-tip__text">切换环境后将清除本地所有缓存（含登录状态），并返回登录页重新登录。重启应用后会保留您选择的环境。</text>
       </view>
     </scroll-view>
 
@@ -193,6 +195,7 @@
   }
 
   .env-card {
+    margin-top: 16rpx;
     padding: 32rpx;
     margin-bottom: 20rpx;
     border-radius: 20rpx;

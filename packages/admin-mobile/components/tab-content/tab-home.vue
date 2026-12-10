@@ -89,7 +89,7 @@
     height: 100%;
     /* #endif */
     overflow: hidden;
-    background-color: var(--y-page-bg, #f8f8f8);
+    background-color: $u-bg-color;
     transition: background-color 0.2s;
   }
 

@@ -64,7 +64,7 @@
 					}
 				},
 				{
-					"path": "schedule-edit/schedule-edit",
+					"path": "schedule/schedule-edit",
 					"style": {
 						"navigationBarTitleText": "日程编辑",
 						"softinputMode": "adjustResize"
@@ -151,7 +151,7 @@
 					}
 				},
 				{
-					"path": "role-edit/role-edit",
+					"path": "role/role-edit",
 					"style": {
 						"navigationBarTitleText": "编辑角色",
 						"softinputMode": "adjustResize"
@@ -164,7 +164,7 @@
 					}
 				},
 				{
-					"path": "category-edit/category-edit",
+					"path": "category/category-edit",
 					"style": {
 						"navigationBarTitleText": "编辑分类",
 						"softinputMode": "adjustResize"

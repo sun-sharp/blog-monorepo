@@ -1,5 +1,5 @@
 <template>
-  <view class="list-page" :class="{ dark: isDark }">
+  <view class="list-page">
     <view v-if="showSearch" class="list-page-search" :class="{ dark: isDark }">
       <u-search
         v-model="keyword"
@@ -640,14 +640,14 @@
 
   .list-page-search {
     padding: 16rpx 24rpx 12rpx;
-    background-color: $uni-bg-color;
+    background-color: $u-bg-color;
   }
 
   .list-page-filterbar {
     position: relative;
     z-index: 30;
-    background-color: $uni-bg-color;
-    border-bottom: 1rpx solid #f0f0f0;
+    background-color: $u-bg-color;
+    border-bottom: 1rpx solid $u-border-color;
     padding: 10rpx 16rpx;
   }
 
@@ -669,10 +669,10 @@
     right: 0;
     top: 100%;
     z-index: 40;
-    background-color: $uni-bg-color;
+    background-color: $u-bg-color;
     padding: 16rpx;
-    box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, 0.1);
-    border-bottom: 1rpx solid #f0f0f0;
+    box-shadow: 0 8rpx 24rpx $u-shadow-color;
+    border-bottom: 1rpx solid $u-border-color;
   }
 
   .inline-panel__chips {
@@ -695,25 +695,25 @@
     align-items: center;
     gap: 6rpx;
     padding: 10rpx 20rpx;
-    background-color: #f5f6f8;
+    background-color: $u-bg-gray-light;
     border-radius: 28rpx;
     font-size: 26rpx;
-    color: #333;
+    color: $u-content-color;
     flex-shrink: 0;
 
     &--active {
-      color: #007aff;
+      color: $u-type-primary;
     }
 
     &--open {
-      background-color: #e8f4fd;
-      color: #007aff;
+      background-color: $u-divider-color;
+      color: $u-type-primary;
     }
 
     &--selected {
-      background-color: #e8f4fd;
-      color: #007aff;
-      border: 1rpx solid #007aff;
+      background-color: $u-divider-color;
+      color: $u-type-primary;
+      border: 1rpx solid $u-type-primary;
     }
 
     .filter-chip__text {
@@ -728,15 +728,15 @@
     align-items: center;
     gap: 6rpx;
     padding: 12rpx 24rpx;
-    background-color: #f5f6f8;
+    background-color: $u-bg-gray-light;
     border-radius: 28rpx;
     font-size: 26rpx;
-    color: #333;
+    color: $u-content-color;
 
     &--selected {
-      background-color: #e8f4fd;
-      color: #007aff;
-      border: 1rpx solid #007aff;
+      background-color: $u-divider-color;
+      color: $u-type-primary;
+      border: 1rpx solid $u-type-primary;
     }
 
     .bottom-filter-chip__text {
@@ -761,7 +761,7 @@
 
   .list-page-loading-text {
     margin-top: 20rpx;
-    color: $uni-text-color-grey;
+    color: $u-content-color;
     font-size: $uni-font-size-sm;
   }
 
@@ -772,10 +772,10 @@
     width: 96rpx;
     height: 96rpx;
     border-radius: 50%;
-    background: linear-gradient(135deg, #007aff, #0055d5);
+    background: linear-gradient(135deg, $u-type-primary, #0055d5);
     box-shadow:
       0 8rpx 24rpx rgba(0, 122, 255, 0.35),
-      0 2rpx 8rpx rgba(0, 0, 0, 0.1);
+      0 2rpx 8rpx $u-shadow-color;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -806,7 +806,7 @@
   .bottom-filter__title {
     font-size: 32rpx;
     font-weight: 600;
-    color: $uni-text-color;
+    color: $u-main-color;
   }
 
   .bottom-filter__close {
@@ -817,7 +817,7 @@
     width: 56rpx;
     height: 56rpx;
     border-radius: 50%;
-    background-color: #f5f5f5;
+    background-color: $u-bg-gray-light;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -834,7 +834,7 @@
   .bottom-filter__group-label {
     font-size: 28rpx;
     font-weight: 600;
-    color: $uni-text-color;
+    color: $u-main-color;
     margin-bottom: 16rpx;
     display: block;
   }
@@ -878,7 +878,7 @@
     width: 64rpx;
     height: 64rpx;
     border-radius: 50%;
-    background-color: rgba(0, 0, 0, 0.04);
+    background-color: $u-mask-color;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -897,9 +897,9 @@
   .full-filter__group-title {
     font-size: 26rpx;
     font-weight: 700;
-    color: #007aff;
+    color: $u-type-primary;
     padding: 8rpx 0;
-    border-bottom: 1rpx solid #f0f0f0;
+    border-bottom: 1rpx solid $u-border-color;
     margin-bottom: 16rpx;
   }
 
@@ -925,7 +925,7 @@
 
   .full-filter__index-item {
     font-size: 20rpx;
-    color: #007aff;
+    color: $u-type-primary;
     padding: 3rpx 2rpx;
     text-align: center;
     line-height: 2;

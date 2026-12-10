@@ -1,7 +1,7 @@
 <template>
   <view class="mobile-page" :class="{ dark: isDark }">
     <scroll-view scroll-y class="mobile-scroll">
-      <u-form ref="formRef" :model="form" :rules="rules" label-position="top">
+      <u-form ref="formRef" class="mobile-scroll-content" :model="form" :rules="rules" label-position="top">
         <view class="mobile-edit-card card" :class="{ dark: isDark }">
           <text class="mobile-edit-section-title" :class="{ dark: isDark }">角色信息</text>
           <u-form-item label="角色名称" prop="name" required>

@@ -371,7 +371,7 @@
     display: flex;
     flex-direction: column;
     height: 100%;
-    background-color: var(--y-page-bg, #f8f8f8);
+    background-color: $u-bg-color;
     transition: background-color 0.2s;
   }
 

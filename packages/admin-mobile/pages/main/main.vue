@@ -109,7 +109,7 @@
     height: 100%;
     /* #endif */
     /* ✅ 替换为自定义主题变量，随主题色/暗色变化 */
-    background-color: var(--y-page-bg, #f8f8f8);
+    background-color: $u-bg-color;
     transition: background-color 0.2s;
   }
 

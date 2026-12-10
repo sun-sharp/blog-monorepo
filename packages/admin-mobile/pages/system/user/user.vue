@@ -73,7 +73,7 @@
     align-items: center;
     justify-content: space-between;
     padding: 24rpx;
-    margin: 0 20rpx 16rpx;
+    margin: 0 0 16rpx;
 
     &:first-child {
       margin-top: 12rpx;

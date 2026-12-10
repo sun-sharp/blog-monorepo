@@ -1,8 +1,8 @@
 <template>
-  <view class="category-edit-page" :class="{ dark: isDark }">
-    <scroll-view scroll-y class="category-edit-scroll">
-      <u-form ref="formRef" :model="form" :rules="rules" label-position="top">
-        <view class="category-edit-card card" :class="{ dark: isDark }">
+  <view class="mobile-page">
+    <scroll-view scroll-y class="mobile-scroll">
+      <u-form ref="formRef" class="mobile-scroll-content" :model="form" :rules="rules" label-position="top">
+        <view class="category-edit-card card">
           <text class="category-edit-section-title" :class="{ dark: isDark }">分类信息</text>
           <u-form-item label="类型" prop="type" required>
             <view class="category-edit-select" :class="{ dark: isDark }" @click="showTypeSelect = true">
