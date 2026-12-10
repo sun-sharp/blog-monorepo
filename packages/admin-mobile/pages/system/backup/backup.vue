@@ -1,7 +1,7 @@
 <template>
-  <u-config-provider :dark-mode="mode">
-    <view class="backup-page" :class="{ dark: isDark }">
-      <scroll-view scroll-y class="backup-scroll" :refresher-enabled="true" :refresher-triggered="refreshing" @refresherrefresh="onRefresh">
+    <view class="mobile-page">
+      <scroll-view scroll-y class="mobile-scroll" :refresher-enabled="true" :refresher-triggered="refreshing" @refresherrefresh="onRefresh">
+<view class="mobile-scroll-content">
         <view class="backup-action card" :class="{ dark: isDark }">
           <view class="backup-action-header">
             <view class="backup-action-icon">
@@ -92,6 +92,7 @@
         <view v-else-if="!loading" class="backup-empty">
           <u-empty mode="data" text="暂无备份记录" icon-size="120" />
         </view>
+ </view>
       </scroll-view>
 
       <share-select v-model="showDbSelect" :current-value="selectedDb" :list="dbOptions" title="选择数据库" @confirm="onDbSelectConfirm"></share-select>
@@ -108,7 +109,6 @@
         title="选择集合"
         @confirm="onCollectionSelectConfirm"></share-select>
     </view>
-  </u-config-provider>
 </template>
 
 <script lang="ts" setup>
@@ -118,7 +118,7 @@
   import type { BackupFileInfo } from '../../../api/backup';
   import { useAppTheme } from '../../../composables/useAppTheme';
 
-  const { isDark, mode } = useAppTheme();
+  const { isDark } = useAppTheme();
   const capitalDatabaseName = import.meta.env.VITE_CAPITAL_DATABASE_NAME || 'capital';
   const blogDatabaseName = import.meta.env.VITE_BLOG_DATABASE_NAME || 'blog';
 
@@ -362,25 +362,6 @@
 </script>
 
 <style lang="scss" scoped>
-  .backup-page {
-    display: flex;
-    flex-direction: column;
-    height: 100vh;
-    background-color: $uni-bg-color-grey;
-
-    &.dark {
-      background-color: $dark-page-bg;
-    }
-  }
-
-  .backup-scroll {
-    flex: 1;
-    height: 0;
-    padding: 20rpx;
-    padding-bottom: calc(20rpx + env(safe-area-inset-bottom));
-    box-sizing: border-box;
-  }
-
   .backup-action {
     margin-bottom: 24rpx;
     background: linear-gradient(135deg, #ffffff, #f0f7ff);

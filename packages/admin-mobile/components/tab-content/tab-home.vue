@@ -106,6 +106,7 @@
     padding: 20rpx;
     border-radius: 24rpx;
     transition: background-color 0.2s;
+margin-bottom: 20rpx;
   }
 
   /* 底部剩余空间（交由子组件处理内部滚动） */

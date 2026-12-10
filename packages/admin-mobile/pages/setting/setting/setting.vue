@@ -1,13 +1,14 @@
 <template>
   <view class="group-page">
     <scroll-view scroll-y class="group-scroll">
+<view class="mobile-scroll-content">
       <view class="group-list card">
         <u-cell-group :border="false">
           <u-cell-item title="账号管理" icon="account" @click="navigateTo('/pages/setting/account-manage/account-manage')" />
           <u-cell-item title="环境切换" icon="setting" @click="navigateTo('/pages/setting/env/env')" />
           <u-cell-item title="关于我们" icon="info-circle" @click="navigateTo('/pages/setting/about/about')" />
         </u-cell-group>
-      </view>
+      </view> </view>
     </scroll-view>
 
     <view class="setting-footer">

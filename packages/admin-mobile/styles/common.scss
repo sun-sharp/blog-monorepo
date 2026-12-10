@@ -32,6 +32,14 @@ page {
   box-sizing: border-box;
 }
 
+.mobile-show-scroll {
+  height: 100%;
+}
+
+.mobile-scroll-content {
+  padding: 16rpx 20rpx;
+}
+
 .mobile-edit-card {
   padding: 24rpx;
   margin-bottom: 16rpx;
@@ -67,10 +75,17 @@ page {
 
 .card {
   background-color: var(--y-card-bg);
-  border-radius: $uni-border-radius-lg;
+  border-radius: 16rpx;
   padding: 24rpx;
-  margin-bottom: 16rpx;
   box-shadow: 0 2rpx 8rpx var(--y-bg-mask);
+
+& + & {
+  margin-bottom: 16rpx;
+}
+
+&:first-child {
+margin-top: 10rpx;
+}
 }
 
 .flex-row {
@@ -150,12 +165,18 @@ page {
 .group-scroll {
   flex: 1;
   height: 0;
-  padding: 20rpx;
   padding-bottom: calc(140rpx + env(safe-area-inset-bottom));
   box-sizing: border-box;
 }
 
 .group-list {
-  padding: 0 !important;
   transition: background-color 0.2s;
+
+&.card {
+padding: 0 20rpx;
+}
+
+&:first-child {
+margin-top: 16rpx;
+}
 }

@@ -27,6 +27,7 @@
     </view>
 
     <!-- 一级入口 -->
+<view class="mobile-scroll-content">
     <view class="mine-section card">
       <u-cell-group :border="false">
         <u-cell-item title="尿酸血糖测量" icon="file-text" @click="navigateTo('/pages/system/uric/uric')" />
@@ -41,7 +42,7 @@
         <u-cell-item title="文件管理" icon="photo" @click="navigateTo('/pages/setting/group-file/group-file')" />
         <u-cell-item title="系统管理" icon="setting" @click="navigateTo('/pages/setting/group-system/group-system')" />
       </u-cell-group>
-    </view>
+    </view> </view>
 
     <!-- 主题色选择面板 -->
     <u-popup v-model="themePanelVisible" mode="bottom" :round="24" safe-area-inset-bottom>
@@ -109,7 +110,6 @@
 <style lang="scss" scoped>
   .mine-page {
     height: 100%;
-    padding: 20rpx;
     box-sizing: border-box;
     background-color: $u-bg-color;
     transition: background-color 0.2s;
@@ -169,11 +169,14 @@
 
   .mine-section {
     margin-bottom: 20rpx;
-    padding: 0 !important;
     background-color: var(--y-card-bg, #ffffff);
     border-radius: 16rpx;
     overflow: hidden;
     transition: background-color 0.2s;
+
+&.card {
+padding: 0 20rpx;
+}
   }
 
   .theme-panel {

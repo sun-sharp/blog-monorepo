@@ -81,7 +81,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin: 0 20rpx 16rpx;
+    margin: 0 0 16rpx;
     padding: 30rpx;
 
     &:first-child {

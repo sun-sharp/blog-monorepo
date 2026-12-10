@@ -1,6 +1,7 @@
 <template>
   <view class="group-page">
     <scroll-view scroll-y class="group-scroll">
+<view class="mobile-scroll-content">
       <view class="group-list card">
         <u-cell-group :border="false">
           <u-cell-item v-if="userStore.hasMobilePermission('system:user')" title="用户管理" icon="account" @click="navigateTo('/pages/system/user/user')" />
@@ -25,7 +26,7 @@
             icon="file-text"
             @click="navigateTo('/pages/system/statistics/statistics')" />
         </u-cell-group>
-      </view>
+      </view> </view>
     </scroll-view>
   </view>
 </template>
