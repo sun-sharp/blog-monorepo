@@ -1,6 +1,6 @@
 <template>
   <view class="mobile-page">
-    <scroll-view scroll-y class="mobile-scroll">
+    <scroll-view scroll-y>
       <view class="home-stats card">
         <view class="home-stats-header">
           <view class="home-section-title-row">
@@ -372,6 +372,11 @@
   .theme-cyan {
     background: linear-gradient(135deg, #43e97b, #38bdf8);
   }
+
+.home-stat {
+padding: 20rpx;
+    border-radius: 24rpx;
+}
 
   .home-stat-meta {
     flex: 1;

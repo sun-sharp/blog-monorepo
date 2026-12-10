@@ -409,6 +409,7 @@
     display: flex;
     flex-direction: column;
     height: 100%;
+    padding-top: 10rpx;
     background-color: var(--y-page-bg, #f8f8f8);
     transition: background-color 0.2s;
   }

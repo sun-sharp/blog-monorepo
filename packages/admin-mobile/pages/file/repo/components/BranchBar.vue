@@ -219,7 +219,7 @@ const doPull = async () => {
     .branch-label {
       margin-left: 12rpx;
       font-size: 24rpx;
-      color: $u-type-primary;
+      color: #999;
     }
     .branch-name {
       margin-left: 12rpx;
