@@ -69,6 +69,13 @@
 <script setup lang="ts">
   import { ref, reactive, onMounted } from 'vue';
   import { reposApi } from '../../../../api';
+import { useToast } from '../../../../uni_modules/uview-pro';
+import { useLoadingStore } from '../../../../store';
+import { useModal } from '../../../../uni_modules/uview-pro';
+
+const toast = useToast();
+const loading = useLoadingStore();
+const modal = useModal();
 
   const props = defineProps<{ repoId: string }>();
   const emit = defineEmits<{
@@ -109,63 +116,82 @@
     branchVisible.value = true;
   }
 
+const doCheckout = async (target: string) => {
+  branchVisible.value = false;
+  loading.show('切换中...'); // 替代 uni.showLoading
+
+  try {
+    const res = await reposApi.checkout(props.repoId, { branch: target });
+    const newBranch = res?.data?.branch ?? res?.branch ?? target;
+    currentBranch.value = newBranch;
+
+    loading.hide(); // 替代 uni.hideLoading
+    toast.success(`已切换到 ${newBranch}`); // 替代 uni.showToast({ icon: 'success' })
+
+    await loadBranches();
+    emit('branch-changed');
+  } catch (e: any) {
+    loading.hide(); // 替代 uni.hideLoading
+    const detail = e?.response?.data?.detail;
+    const msg = e?.response?.data?.message || '切换分支失败';
+
+    // 错误提示使用 modal.show（单按钮模式）
+    modal.show({
+      title: '切换失败',
+      content: detail || msg,
+      confirmText: '知道了',
+    });
+  }
+};
+
   function selectBranch(target: string) {
     if (target === currentBranch.value) {
       branchVisible.value = false;
       return;
     }
-    uni.showModal({
-      title: '切换分支',
-      content: `确定切换到「${target}」？当前目录层级会重置到根目录。`,
-      success: async (r) => {
-        if (!r.confirm) return;
-        branchVisible.value = false;
-        uni.showLoading({ title: '切换中...', mask: true });
-        try {
-          const res = await reposApi.checkout(props.repoId, { branch: target });
-          const newBranch = res?.data?.branch ?? res?.branch ?? target;
-          currentBranch.value = newBranch;
-          uni.hideLoading();
-          uni.showToast({ title: `已切换到 ${newBranch}`, icon: 'success' });
-          await loadBranches();
-          emit('branch-changed');
-        } catch (e: any) {
-          uni.hideLoading();
-          const detail = e?.response?.data?.detail;
-          const msg = e?.response?.data?.message || '切换分支失败';
-          uni.showModal({ title: '切换失败', content: detail || msg, showCancel: false });
-        }
-      },
-    });
+    modal.confirm({
+  title: '切换分支',
+  content: `确定切换到「${target}」？当前目录层级会重置到根目录。`,
+  confirmText: '切换',
+  cancelText: '再想想',
+  onConfirm: () => doCheckout(target),
+});
   }
+
+const doPull = async () => {
+  pulling.value = true;
+  loading.show('拉取中...'); // 替代 uni.showLoading
+
+  try {
+    const res = await reposApi.pull(props.repoId);
+    const data = res?.data ?? res ?? {};
+    const msg = data?.message || '拉取完成';
+    toast.success(msg); // 替代 uni.showToast({ icon: 'success' })
+    await loadBranches();
+    emit('pulled');
+  } catch (e: any) {
+    const detail = e?.response?.data?.detail;
+    const msg = e?.response?.data?.message || '拉取失败';
+    modal.show({ // 单按钮模式，替代 showCancel: false
+      title: '拉取失败',
+      content: detail || msg,
+      confirmText: '知道了',
+    });
+  } finally {
+    loading.hide(); // 统一在 finally 隐藏，避免 try/catch 各写一次
+    pulling.value = false;
+  }
+};
 
   function handlePull() {
     if (pulling.value) return;
-    uni.showModal({
-      title: '拉取远端',
-      content: '将从远端拉取最新代码。若本地存在未提交改动，拉取可能失败，是否继续？',
-      success: async (r) => {
-        if (!r.confirm) return;
-        pulling.value = true;
-        uni.showLoading({ title: '拉取中...', mask: true });
-        try {
-          const res = await reposApi.pull(props.repoId);
-          const data = res?.data ?? res ?? {};
-          uni.hideLoading();
-          const msg = data?.message || '拉取完成';
-          uni.showToast({ title: msg, icon: 'success' });
-          await loadBranches();
-          emit('pulled');
-        } catch (e: any) {
-          uni.hideLoading();
-          const detail = e?.response?.data?.detail;
-          const msg = e?.response?.data?.message || '拉取失败';
-          uni.showModal({ title: '拉取失败', content: detail || msg, showCancel: false });
-        } finally {
-          pulling.value = false;
-        }
-      },
-    });
+    modal.confirm({
+  title: '拉取远端',
+  content: '将从远端拉取最新代码。若本地存在未提交改动，拉取可能失败，是否继续？',
+  confirmText: '继续拉取',
+  cancelText: '取消',
+  onConfirm: () => doPull(),
+});
   }
 
   defineExpose({ loadBranches });
@@ -181,7 +207,7 @@
     align-items: center;
     justify-content: space-between;
     padding: 20rpx 30rpx;
-    background: #fff;
+    background: var(--y-card-bg, #ffffff);
     border-bottom: 1rpx solid #f2f2f2;
 
     .branch-left {
@@ -193,12 +219,12 @@
     .branch-label {
       margin-left: 12rpx;
       font-size: 24rpx;
-      color: #909399;
+      color: $u-type-primary;
     }
     .branch-name {
       margin-left: 12rpx;
       font-size: 28rpx;
-      color: #2979ff;
+      color: $u-type-primary;
       font-weight: 500;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -221,12 +247,12 @@
       background: #f0f7ff;
       border-radius: 8rpx;
       font-size: 24rpx;
-      color: #2979ff;
+      color: $u-type-primary;
       gap: 6rpx;
 
       &.pull {
         background: #f0fdf4;
-        color: #19be6b;
+        color: $u-type-success;
       }
     }
 

@@ -31,6 +31,8 @@ export function useAppTheme() {
     return systemDark;
   });
 
+  const primaryColor = computed(() => currentTheme.value?.color?.primary || '#007aff');
+
   // 切换暗色模式（强制写入 light 或 dark，脱离 auto 状态）
   function toggleTheme() {
     const next = isDark.value ? 'light' : 'dark';
@@ -43,6 +45,7 @@ export function useAppTheme() {
 
   return {
     darkMode,
+    primaryColor,
     isDark,
     toggleTheme,
     currentTheme,

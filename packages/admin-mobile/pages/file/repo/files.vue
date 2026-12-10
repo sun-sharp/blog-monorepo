@@ -7,15 +7,15 @@
     <!-- 底部工具栏 -->
     <view class="footer" :class="{ dark: isDark }">
       <view class="action-btn" @click="fileRef?.openCreate('dir')">
-        <u-icon name="wenjianjia" size="30" color="#007aff" custom-prefix="sharp-icon" />
+        <u-icon name="wenjianjia" size="30" :color="primaryColor" custom-prefix="sharp-icon" />
         <text class="action-text">新建目录</text>
       </view>
       <view class="action-btn" @click="fileRef?.openCreate('file')">
-        <u-icon name="file-text" size="30" color="#007aff" />
+        <u-icon name="file-text" size="30" :color="primaryColor" />
         <text class="action-text">新建文件</text>
       </view>
       <view class="action-btn" @click="publishRef?.openPublish()">
-        <u-icon name="fabu1" size="40" color="#007aff" custom-prefix="sharp-icon" />
+        <u-icon name="fabu1" size="40" :color="primaryColor" custom-prefix="sharp-icon" />
         <text class="action-text">发布</text>
       </view>
       <view class="action-btn" @click="buildRef?.openBuildPanel()">
@@ -41,7 +41,7 @@
   import BuildDeploy from './components/BuildDeploy.vue';
   import { useAppTheme } from '../../../composables/useAppTheme.ts';
 
-  const { isDark } = useAppTheme();
+  const { isDark, primaryColor } = useAppTheme();
 
   const repoId = ref('');
   const repoName = ref('');
@@ -143,15 +143,15 @@ onBackPress(() => {
 
   .action-text {
     font-size: $uni-font-size-base;
-    color: #007aff;
+    color: $u-type-primary;
   }
 
   .action-text-success {
-    color: #4cd964;
+    color: $u-type-success;
   }
 
   .action-text-danger {
-    color: #dd524d;
+    color: $u-type-error;
   }
 
   .action-text-disabled {

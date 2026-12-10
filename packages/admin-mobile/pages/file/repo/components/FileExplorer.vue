@@ -266,7 +266,7 @@ defineExpose({ openCreate, reload, reset, handleBack });
 <style lang="scss" scoped>
   .file-explorer {
     flex: 1;
-    min-height: 0;
+    height: 0;
     display: flex;
     flex-direction: column;
     overflow: hidden;
@@ -285,7 +285,7 @@ defineExpose({ openCreate, reload, reset, handleBack });
 
     .crumb {
       font-size: 26rpx;
-      color: #2979ff;
+      color: $u-type-primary;
       padding: 0 8rpx;
       flex-shrink: 0;
     }
