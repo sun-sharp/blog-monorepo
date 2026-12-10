@@ -90,7 +90,7 @@ export class MedicationService {
 
       return { code: ApiCode.SUCCESS, result, message: '查询成功' };
     } catch (error) {
-      return { code: ApiCode.ERROR, message: '查询失败' };
+      return { code: ApiCode.ERROR, message: `${error}` || '查询失败' };
     }
   }
 

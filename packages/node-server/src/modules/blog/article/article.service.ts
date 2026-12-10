@@ -12,7 +12,6 @@ import { imageIsHasHttpOrHttps } from 'src/common/validator/image-validator';
 import { ApiArticleDetails, ApiArticleMobileDetails, ApiLiteArticleItem } from '/#/api/blog/article';
 import { IResponse } from '/#/common/common';
 import { useCustomConfig } from 'src/config';
-import { logger } from 'src/common/journal';
 import { LitePageArticleDto } from './dto/lite-page-article.dto';
 import { BatchUpdatePrivateArticleDto } from './dto/batch-update-private-article.dto';
 import puppeteer from 'puppeteer';
@@ -67,7 +66,7 @@ export class ArticleService {
         })
         // 返回错误
         .catch((err) => {
-          logger.error(`新增文章 失败! ${err}`);
+          this.logger.error(`新增文章 失败! ${err}`);
           return {
             code: ApiCode.ERROR,
             message: err || '添加失败！',
@@ -95,7 +94,7 @@ export class ArticleService {
         })
         // 返回错误
         .catch((err) => {
-          logger.error(`修改文章 失败! ${err}`);
+          this.logger.error(`修改文章 失败! ${err}`);
           return {
             code: ApiCode.ERROR,
             message: err || '修改失败！',
@@ -122,7 +121,7 @@ export class ArticleService {
         })
         // 返回错误
         .catch((err) => {
-          logger.error(`修改文章 失败! ${err}`);
+          this.logger.error(`修改文章 失败! ${err}`);
           return {
             code: ApiCode.ERROR,
             message: JSON.stringify(err) || '修改失败！',
@@ -147,7 +146,7 @@ export class ArticleService {
         })
         // 返回错误
         .catch((err) => {
-          logger.error(`删除文章 失败! ${err}`);
+          this.logger.error(`删除文章 失败! ${err}`);
           return {
             code: ApiCode.ERROR,
             message: JSON.stringify(err) || '删除失败！',
@@ -204,7 +203,7 @@ export class ArticleService {
         })
         // 返回错误
         .catch((err) => {
-          logger.error(`获取文章详情 失败! ${err}`);
+          this.logger.error(`获取文章详情 失败! ${err}`);
           return {
             code: ApiCode.ERROR,
             message: err || '查询失败！',
@@ -260,7 +259,7 @@ export class ArticleService {
         })
         // 返回错误
         .catch((err) => {
-          logger.error(`获取文章详情 失败! ${err}`);
+          this.logger.error(`获取文章详情 失败! ${err}`);
           return {
             code: ApiCode.ERROR,
             message: err || '查询失败！',
@@ -349,7 +348,7 @@ export class ArticleService {
             `</div>` +
             `</body>` +
             `</html>`;
-          logger.log(`导出文章 htmlBody`);
+          this.logger.log(`导出文章 htmlBody`);
 
           const browser = await puppeteer.launch({
             args: ['--no-sandbox'],
@@ -357,13 +356,13 @@ export class ArticleService {
               DISPLAY: ':10.0',
             },
           });
-          logger.log(`导出文章 puppeteer.launch`);
+          this.logger.log(`导出文章 puppeteer.launch`);
 
           const page = await browser.newPage();
-          logger.log(`导出文章 newPage`);
+          this.logger.log(`导出文章 newPage`);
 
           await page.setContent(htmlBody);
-          logger.log(`导出文章 setContent`);
+          this.logger.log(`导出文章 setContent`);
 
           const pdfBuffer = await page.pdf({
             format: 'A4',
@@ -383,7 +382,7 @@ export class ArticleService {
               right: '20px',
             },
           });
-          logger.log(`导出文章 pdf`);
+          this.logger.log(`导出文章 pdf`);
 
           res.setHeader('Content-Type', 'application/pdf');
           res.setHeader('Content-Disposition', 'attachment; filename=article.pdf');
@@ -393,7 +392,7 @@ export class ArticleService {
         })
         // 返回错误
         .catch((err) => {
-          logger.error(`导出文章 失败! ${JSON.stringify(err)}`);
+          this.logger.error(`导出文章 失败! ${JSON.stringify(err)}`);
           return {
             code: ApiCode.ERROR,
             message: err || '导出文章！',
@@ -462,7 +461,7 @@ export class ArticleService {
         })
         // 返回错误
         .catch((err) => {
-          logger.error(`条件并分页获取文章列表 失败! ${err}`);
+          this.logger.error(`条件并分页获取文章列表 失败! ${err}`);
           return {
             code: ApiCode.ERROR,
             message: err || '查询失败！',
@@ -482,7 +481,7 @@ export class ArticleService {
       const mdText = decodeBuffer(file.buffer);
       if (!mdText.trim()) throw '文件内容为空';
       const [htmlContent, cssContent] = await Promise.all([await markdownToHtml(mdText), await this.articleCssService.findOneByName(cssName)]);
-      logger.log(`上传 MD 文件并解析为 HTML 成功！`);
+      this.logger.log(`上传 MD 文件并解析为 HTML 成功！`);
       return {
         code: ApiCode.SUCCESS,
         result: {
@@ -493,7 +492,7 @@ export class ArticleService {
         message: '解析成功',
       };
     } catch (err) {
-      logger.error(`上传 MD 文件并解析为 HTML 失败! ${JSON.stringify(err)}`);
+      this.logger.error(`上传 MD 文件并解析为 HTML 失败! ${JSON.stringify(err)}`);
       return {
         code: ApiCode.ERROR,
         message: `${JSON.stringify(err)}` || '上传 MD 文件并解析为 HTML 失败！',
@@ -510,7 +509,7 @@ export class ArticleService {
   public async renderHtml(pid: string, res: Response): Promise<Response> {
     try {
       if (!pid) {
-        logger.warn('请求缺少 pid 参数');
+        this.logger.warn('请求缺少 pid 参数');
         return res.status(400).send('缺少参数 pid');
       }
 
@@ -519,11 +518,11 @@ export class ArticleService {
       if (articleId) {
         const article = await this.articleModel.findOne({ _id: articleId }).lean();
         if (!article) {
-          logger.warn(`文章不存在: ${articleId}`);
+          this.logger.warn(`文章不存在: ${articleId}`);
           return res.status(404).send('文章不存在');
         }
         const html = await this.articlePreviewService.buildRenderHtml(article.markdownContent, article.cssName, article.title);
-        logger.log(`渲染已保存文章 html 成功`);
+        this.logger.log(`渲染已保存文章 html 成功`);
         res.setHeader('Content-Type', 'text/html');
         return res.send(html);
       }
@@ -535,11 +534,11 @@ export class ArticleService {
       }
 
       const html = await this.articlePreviewService.buildRenderHtml(preview.markdownContent, preview.cssName, '文章预览');
-      logger.log(`渲染临时预览 html 成功`);
+      this.logger.log(`渲染临时预览 html 成功`);
       res.setHeader('Content-Type', 'text/html');
       return res.send(html);
     } catch (err) {
-      logger.error(`根据 pid 查询文章并处理成 html 失败! ${JSON.stringify(err)}`);
+      this.logger.error(`根据 pid 查询文章并处理成 html 失败! ${JSON.stringify(err)}`);
       return res.status(500).send('服务器内部错误，请稍后重试');
     }
   }

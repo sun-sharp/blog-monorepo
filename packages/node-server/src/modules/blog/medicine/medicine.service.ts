@@ -1,4 +1,4 @@
-import { Injectable, BadRequestException } from '@nestjs/common';
+import { Injectable, BadRequestException, Logger } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { Medicine } from 'src/schemas/blog/medicine.schema';
@@ -15,6 +15,8 @@ const { blogDatabaseName } = customConfig;
 
 @Injectable()
 export class MedicineService {
+  private readonly logger = new Logger(MedicineService.name);
+
   constructor(
     @InjectModel(Medicine.name, blogDatabaseName)
     private readonly medicineModel: Model<Medicine>,
@@ -48,16 +50,18 @@ export class MedicineService {
           isLowStock: box.stock <= box.stockThreshold,
         };
       });
-
+      this.logger.log(`查询我的药箱成功！`);
       return { code: ApiCode.SUCCESS, result, message: '查询成功' };
     } catch (error) {
-      return { code: ApiCode.ERROR, message: '查询失败' };
+      this.logger.error(`查询我的药箱失败! ${JSON.stringify(error)}`);
+      return { code: ApiCode.ERROR, message: `${JSON.stringify(error)}` || '查询失败' };
     }
   }
 
   public async getOne(userId: string, id: string): Promise<IResponse> {
     const medicine = await this.medicineModel.findOne({ _id: id, userId }).lean();
     if (!medicine) throw new BadRequestException('药品不存在');
+    this.logger.log(`查询药品成功！`);
     return { code: ApiCode.SUCCESS, result: medicine, message: '查询成功' };
   }
 
@@ -75,9 +79,11 @@ export class MedicineService {
           updateTime: nowDateFun(),
         });
       }
+      this.logger.log(`保存药品信息成功！`);
       return { code: ApiCode.SUCCESS, message: '保存成功' };
     } catch (error) {
-      return { code: ApiCode.ERROR, message: '保存失败' };
+      this.logger.error(`保存药品信息失败! ${JSON.stringify(error)}`);
+      return { code: ApiCode.ERROR, message: `${JSON.stringify(error)}` || '保存失败' };
     }
   }
 }
