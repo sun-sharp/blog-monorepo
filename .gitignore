@@ -48,3 +48,4 @@ packages/admin-mobile-x/.hbuilderx
 
 # 打包
 .build_*/
+node_modules/
