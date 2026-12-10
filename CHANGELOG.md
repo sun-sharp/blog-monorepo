@@ -7,6 +7,17 @@
 - bm-am-xxx 表示修改了子项目admin-mobile的代码
 - bm-ns-www-aw-am-xxx 表示修改了子项目node-server、website、admin-web、admin-mobile的代码
 
+## bm-ns-am-4.5.31 (2026-12-11)
+- server 端
+  1. 修改文件提交保存行尾的CRLF 问题
+- 移动管理端
+  1. 修改全局样式布局问题
+  2. 主题色问题
+  3. h5端文章详细预览问题
+  4. 新增长按按钮实现，登录页可以长按2秒进入环境切换页面
+  5. 用uview pro 的modal，来替换原生的， uni.showLoading 用u-loading-popup， uni.showToast用uview pro 的useToast 
+  6. 文章详情对 小程序端进行限制
+
 ## bm-am-4.5.21 (2026-12-09)
 - 移动管理端
   1. 修改 uni.scss 里的导入
