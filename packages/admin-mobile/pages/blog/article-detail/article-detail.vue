@@ -106,7 +106,7 @@
   }
 
   function goToHtmlCont(pid: string) {
-    uni.navigateTo({ url: `/pages/blog/web/full?pid=${pid}` });
+    uni.navigateTo({ url: `/pages/blog/web/full?pid=${pid}&&title=${encodeURIComponent(article.value?.title || '')}` });
   }
 
   function handleCopyMd() {

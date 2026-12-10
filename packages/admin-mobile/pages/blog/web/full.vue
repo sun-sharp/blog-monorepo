@@ -4,7 +4,7 @@
   <!-- #endif -->
 
   <!-- #ifdef H5 -->
-  <iframe :src="htmlUrl" style="width: 100%; height: 100vh; border: none"></iframe>
+  <iframe :src="htmlUrl" style="width: 100%; height: 100%; border: none"></iframe>
   <!-- #endif -->
 </template>
 
@@ -34,6 +34,12 @@
   onLoad((options: any) => {
     console.log('onLoad 参数:', options);
     htmlUrl.value = `${blogReqUrl(`/article/render?pid=${options.pid}`)}`;
+    // #ifdef H5
+    const webTitle = decodeURIComponent(options?.title || '');
+    if (webTitle) {
+      uni.setNavigationBarTitle({ title: webTitle });
+    }
+    // #endif
     // 根据主题设置导航栏颜色
     uni.setNavigationBarColor({
       frontColor: isDark.value ? DARK_NAV_BAR_FRONT_COLOR : LIGHT_NAV_BAR_FRONT_COLOR,

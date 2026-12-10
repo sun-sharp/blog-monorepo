@@ -390,7 +390,7 @@
     try {
       const res = await articleAPi.previewTemp({ markdownContent: form.markdownContent, cssName: form.cssName || 'default' });
       if (res?.previewId) {
-        uni.navigateTo({ url: `/pages/blog/web/full?pid=${res.previewId}` });
+        uni.navigateTo({ url: `/pages/blog/web/full?pid=${res.previewId}&&title=${encodeURIComponent(form.title || '')}` });
       } else {
         uni.showToast({ title: '生成预览失败', icon: 'none' });
       }
