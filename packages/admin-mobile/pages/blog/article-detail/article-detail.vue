@@ -38,9 +38,11 @@
           </view>
         </view>
 
+        <!-- #ifndef MP-WEIXIN -->
         <view class="article-detail-action">
           <u-button type="primary" shape="circle" icon="eye" @click="goToHtmlCont(article.pid)">详细内容</u-button>
         </view>
+        <!-- #endif -->
       </template>
 
       <view v-else class="article-detail-empty">
