@@ -12,6 +12,8 @@
   initTheme(THEME_LIST, DEFAULT_THEME_NAME, false);
 
   const themeName = computed(() => currentTheme.value?.name);
+
+  const primaryColor = computed(() => currentTheme.value?.color?.primary || '#007aff');
 </script>
 
 <template>
@@ -19,6 +21,6 @@
     <slot />
     <u-modal global />
     <u-toast global />
-    <u-loading-popup v-model="loadingState.visible" :text="loadingState.text" />
+    <u-loading-popup v-model="loadingState.visible" :text="loadingState.text" :color="primaryColor" />
   </u-config-provider>
 </template>
