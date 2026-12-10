@@ -552,9 +552,9 @@
     border-radius: 24rpx;
     transition: background-color 0.2s;
 
-&:first-child {
- margin-top: 10rpx;
-}
+    &:first-child {
+      margin-top: 10rpx;
+    }
   }
 
   .article-item-main {

@@ -28,12 +28,14 @@ export class MedicationService {
   public async getDailyTasks(userId: string, date: string): Promise<IResponse> {
     try {
       // 1. 查当天的所有计划
-      const plans = await this.planModel.find({
-        userId,
-        status: 1,
-        startDate: { $lte: date },
-        endDate: { $gte: date },
-      }).lean();
+      const plans = await this.planModel
+        .find({
+          userId,
+          status: 1,
+          startDate: { $lte: date },
+          endDate: { $gte: date },
+        })
+        .lean();
 
       // 2. 懒生成当天的记录 (upsert)
       if (plans.length > 0) {
@@ -84,9 +86,7 @@ export class MedicationService {
         });
       });
 
-      const result = Object.values(groupMap).sort((a: any, b: any) =>
-        a.time.localeCompare(b.time),
-      );
+      const result = Object.values(groupMap).sort((a: any, b: any) => a.time.localeCompare(b.time));
 
       return { code: ApiCode.SUCCESS, result, message: '查询成功' };
     } catch (error) {
@@ -124,13 +124,13 @@ export class MedicationService {
       if (records.length === 0) throw new Error('没有需要打卡的记录');
 
       const nowTime = format(new Date(), 'HH:mm');
-      
+
       await Promise.all(
         records.map(async (r) => {
           r.status = 1;
           r.takenTime = nowTime;
           await r.save();
-          
+
           const box = await this.medicineModel.findById(r.medicineId);
           if (box) {
             const newStock = Math.max(0, box.stock - r.dosage);

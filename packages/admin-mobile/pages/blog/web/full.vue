@@ -1,11 +1,11 @@
 <template>
-<!-- #ifdef APP-PLUS -->
-<web-view :src="htmlUrl" @message="handleMessage"></web-view>
-<!-- #endif -->
+  <!-- #ifdef APP-PLUS -->
+  <web-view :src="htmlUrl" @message="handleMessage"></web-view>
+  <!-- #endif -->
 
-<!-- #ifdef H5 -->
-<iframe :src="htmlUrl" style="width:100%; height:100vh; border:none;"></iframe>
-<!-- #endif -->
+  <!-- #ifdef H5 -->
+  <iframe :src="htmlUrl" style="width: 100%; height: 100vh; border: none"></iframe>
+  <!-- #endif -->
 </template>
 
 <script lang="ts" setup>

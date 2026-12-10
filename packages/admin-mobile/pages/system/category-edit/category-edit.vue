@@ -1,42 +1,40 @@
 <template>
-  <u-config-provider :dark-mode="mode">
-    <view class="category-edit-page" :class="{ dark: isDark }">
-      <scroll-view scroll-y class="category-edit-scroll">
-        <u-form ref="formRef" :model="form" :rules="rules" label-position="top">
-          <view class="category-edit-card card" :class="{ dark: isDark }">
-            <text class="category-edit-section-title" :class="{ dark: isDark }">分类信息</text>
-            <u-form-item label="类型" prop="type" required>
-              <view class="category-edit-select" :class="{ dark: isDark }" @click="showTypeSelect = true">
-                <text :class="form.type ? 'category-edit-select-value' : 'category-edit-select-placeholder'">
-                  {{ typeLabel || '请选择类型' }}
-                </text>
-                <u-icon name="arrow-right" size="28" :color="isDark ? '#7d8085' : '#999'" />
-              </view>
-            </u-form-item>
-            <u-form-item label="标签" prop="label" required>
-              <u-input v-model="form.label" placeholder="请输入标签" :cursor-spacing="20" />
-            </u-form-item>
-          </view>
+  <view class="category-edit-page" :class="{ dark: isDark }">
+    <scroll-view scroll-y class="category-edit-scroll">
+      <u-form ref="formRef" :model="form" :rules="rules" label-position="top">
+        <view class="category-edit-card card" :class="{ dark: isDark }">
+          <text class="category-edit-section-title" :class="{ dark: isDark }">分类信息</text>
+          <u-form-item label="类型" prop="type" required>
+            <view class="category-edit-select" :class="{ dark: isDark }" @click="showTypeSelect = true">
+              <text :class="form.type ? 'category-edit-select-value' : 'category-edit-select-placeholder'">
+                {{ typeLabel || '请选择类型' }}
+              </text>
+              <u-icon name="arrow-right" size="28" :color="isDark ? '#7d8085' : '#999'" />
+            </view>
+          </u-form-item>
+          <u-form-item label="标签" prop="label" required>
+            <u-input v-model="form.label" placeholder="请输入标签" :cursor-spacing="20" />
+          </u-form-item>
+        </view>
 
-          <view class="category-edit-card card" :class="{ dark: isDark }">
-            <text class="category-edit-section-title" :class="{ dark: isDark }">数值设置</text>
-            <u-form-item label="数值" prop="value">
-              <u-number-box v-model="form.value" :min="0" :disabled="!!form.valueStr" />
-            </u-form-item>
-            <u-form-item label="字符串值" prop="valueStr">
-              <u-input v-model="form.valueStr" placeholder="请输入字符串值" :disabled="!!form.value" :cursor-spacing="20" />
-            </u-form-item>
-          </view>
-        </u-form>
-      </scroll-view>
+        <view class="category-edit-card card" :class="{ dark: isDark }">
+          <text class="category-edit-section-title" :class="{ dark: isDark }">数值设置</text>
+          <u-form-item label="数值" prop="value">
+            <u-number-box v-model="form.value" :min="0" :disabled="!!form.valueStr" />
+          </u-form-item>
+          <u-form-item label="字符串值" prop="valueStr">
+            <u-input v-model="form.valueStr" placeholder="请输入字符串值" :disabled="!!form.value" :cursor-spacing="20" />
+          </u-form-item>
+        </view>
+      </u-form>
+    </scroll-view>
 
-      <share-select v-model="showTypeSelect" :current-value="form.type" :list="categoryTypeList" title="选择类型" @confirm="onTypeConfirm" />
+    <share-select v-model="showTypeSelect" :current-value="form.type" :list="categoryTypeList" title="选择类型" @confirm="onTypeConfirm" />
 
-      <view class="fixed-bottom-btn" :class="{ dark: isDark }">
-        <u-button type="primary" shape="circle" :loading="loading" @click="handleSave">保存</u-button>
-      </view>
+    <view class="fixed-bottom-btn" :class="{ dark: isDark }">
+      <u-button type="primary" shape="circle" :loading="loading" @click="handleSave">保存</u-button>
     </view>
-  </u-config-provider>
+  </view>
 </template>
 
 <script lang="ts" setup>
@@ -48,7 +46,7 @@
   import { useApiTypeStore } from '../../../store';
   import { useAppTheme } from '../../../composables/useAppTheme';
 
-  const { isDark, mode } = useAppTheme();
+  const { isDark } = useAppTheme();
 
   const formRef = ref();
   const loading = ref(false);

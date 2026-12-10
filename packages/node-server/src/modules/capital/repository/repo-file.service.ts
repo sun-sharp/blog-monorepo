@@ -5,7 +5,7 @@ import { Repository } from 'src/schemas/capital/repository.schema';
 
 const IGNORED = new Set(['.git', 'node_modules', 'dist', '.next']);
 const MAX_EDIT_BYTES = 1024 * 1024; // 1MB，超过不给手机端编辑
-const EOL_PROBE_BYTES = 8192;       // 探测行尾/BOM 只读头部
+const EOL_PROBE_BYTES = 8192; // 探测行尾/BOM 只读头部
 
 export type Eol = 'crlf' | 'lf';
 
@@ -82,10 +82,7 @@ export class RepoFileService {
   /** 原子写：先写临时文件再 rename，避免写一半崩溃留下半截文件 */
   private async atomicWrite(full: string, text: string): Promise<void> {
     const dir = path.dirname(full);
-    const tmp = path.join(
-      dir,
-      `.${path.basename(full)}.${process.pid}.${Date.now()}.tmp`,
-    );
+    const tmp = path.join(dir, `.${path.basename(full)}.${process.pid}.${Date.now()}.tmp`);
     try {
       await fs.writeFile(tmp, text, 'utf8');
       await fs.rename(tmp, full);
@@ -97,10 +94,7 @@ export class RepoFileService {
 
   private assertSize(size: number, message = '文件过大，请在电脑端编辑') {
     if (size > MAX_EDIT_BYTES) {
-      throw new HttpException(
-        { message, size },
-        HttpStatus.PAYLOAD_TOO_LARGE,
-      );
+      throw new HttpException({ message, size }, HttpStatus.PAYLOAD_TOO_LARGE);
     }
   }
 
@@ -119,10 +113,7 @@ export class RepoFileService {
     const buf = await fs.readFile(full);
     if (buf.includes(0)) {
       // 含 NUL 字节，基本可判定为二进制，禁止当文本编辑
-      throw new HttpException(
-        '二进制文件不支持在线编辑',
-        HttpStatus.UNSUPPORTED_MEDIA_TYPE,
-      );
+      throw new HttpException('二进制文件不支持在线编辑', HttpStatus.UNSUPPORTED_MEDIA_TYPE);
     }
 
     const content = buf.toString('utf8');
@@ -135,12 +126,7 @@ export class RepoFileService {
     };
   }
 
-  async writeFile(
-    repo: Repository,
-    relPath: string,
-    content: string,
-    opts: WriteFileOptions = {},
-  ) {
+  async writeFile(repo: Repository, relPath: string, content: string, opts: WriteFileOptions = {}) {
     if (typeof content !== 'string') {
       throw new HttpException('content 必须是字符串', HttpStatus.BAD_REQUEST);
     }
@@ -157,8 +143,7 @@ export class RepoFileService {
 
     // 1) 决定目标 EOL：显式传 > 探测原文件 > 新文件默认
     const probe = await this.probe(full);
-    const eol: Eol =
-      opts.eol ?? (probe.exists ? probe.eol : (opts.defaultEol ?? 'crlf'));
+    const eol: Eol = opts.eol ?? (probe.exists ? probe.eol : (opts.defaultEol ?? 'crlf'));
 
     // 2) 归一化行尾
     let text = this.normalizeEol(content, eol);

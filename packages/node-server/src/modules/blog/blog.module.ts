@@ -59,13 +59,14 @@ import { MedicationModule } from './medication/medication.module';
             module: BlogSummaryModule,
           },
           {
-            path: '/', 
+            path: '/',
             module: MedicineModule,
           },
           {
-            path: '/', 
+            path: '/',
             module: MedicationModule,
-          },{
+          },
+          {
             path: '/money',
             children: [
               {

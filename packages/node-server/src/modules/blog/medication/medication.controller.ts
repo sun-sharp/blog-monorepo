@@ -24,7 +24,7 @@ export class MedicationController {
 
   @Post('check_all')
   @ApiOperation({ summary: '一键打卡' })
-  checkAll(@Request() req: any, @Body() body: { date: string, time: string }) {
+  checkAll(@Request() req: any, @Body() body: { date: string; time: string }) {
     return this.service.checkAll(req.user._id, body.date, body.time);
   }
 }

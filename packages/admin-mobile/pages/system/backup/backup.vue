@@ -1,7 +1,7 @@
 <template>
-    <view class="mobile-page">
-      <scroll-view scroll-y class="mobile-scroll" :refresher-enabled="true" :refresher-triggered="refreshing" @refresherrefresh="onRefresh">
-<view class="mobile-scroll-content">
+  <view class="mobile-page">
+    <scroll-view scroll-y class="mobile-scroll" :refresher-enabled="true" :refresher-triggered="refreshing" @refresherrefresh="onRefresh">
+      <view class="mobile-scroll-content">
         <view class="backup-action card" :class="{ dark: isDark }">
           <view class="backup-action-header">
             <view class="backup-action-icon">
@@ -92,23 +92,23 @@
         <view v-else-if="!loading" class="backup-empty">
           <u-empty mode="data" text="暂无备份记录" icon-size="120" />
         </view>
- </view>
-      </scroll-view>
+      </view>
+    </scroll-view>
 
-      <share-select v-model="showDbSelect" :current-value="selectedDb" :list="dbOptions" title="选择数据库" @confirm="onDbSelectConfirm"></share-select>
-      <share-select
-        v-model="showDbSelectForCollection"
-        :current-value="selectedDbForCollection"
-        :list="dbOptions"
-        title="选择数据库"
-        @confirm="onDbSelectForCollectionConfirm"></share-select>
-      <share-select
-        v-model="showCollectionSelect"
-        :current-value="selectedCollection"
-        :list="collectionOptions"
-        title="选择集合"
-        @confirm="onCollectionSelectConfirm"></share-select>
-    </view>
+    <share-select v-model="showDbSelect" :current-value="selectedDb" :list="dbOptions" title="选择数据库" @confirm="onDbSelectConfirm"></share-select>
+    <share-select
+      v-model="showDbSelectForCollection"
+      :current-value="selectedDbForCollection"
+      :list="dbOptions"
+      title="选择数据库"
+      @confirm="onDbSelectForCollectionConfirm"></share-select>
+    <share-select
+      v-model="showCollectionSelect"
+      :current-value="selectedCollection"
+      :list="collectionOptions"
+      title="选择集合"
+      @confirm="onCollectionSelectConfirm"></share-select>
+  </view>
 </template>
 
 <script lang="ts" setup>

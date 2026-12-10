@@ -128,15 +128,15 @@ export class RepoController {
     return this.fileService.readFile(repo, p);
   }
 
-@Put(':id/file')
-async writeFile(@Req() req, @Param('id') id: string, @Body() dto: WriteFileDto) {
-  const repo = await this.repoService.findOwned(id, this.uid(req));
-  return this.fileService.writeFile(repo, dto.path, dto.content, {
-    eol: dto.eol,
-    defaultEol: dto.defaultEol,
-    ensureFinalNewline: dto.ensureFinalNewline,
-  });
-}
+  @Put(':id/file')
+  async writeFile(@Req() req, @Param('id') id: string, @Body() dto: WriteFileDto) {
+    const repo = await this.repoService.findOwned(id, this.uid(req));
+    return this.fileService.writeFile(repo, dto.path, dto.content, {
+      eol: dto.eol,
+      defaultEol: dto.defaultEol,
+      ensureFinalNewline: dto.ensureFinalNewline,
+    });
+  }
 
   @Delete(':id/file')
   async removeFile(@Req() req, @Param('id') id: string, @Query('path') path: string) {

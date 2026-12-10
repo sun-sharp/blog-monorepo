@@ -15,8 +15,7 @@ export class WriteFileDto {
 
   @ApiPropertyOptional({
     enum: ['crlf', 'lf'],
-    description:
-      '目标行尾风格。不传则：已有文件按原文件探测，新文件用 defaultEol',
+    description: '目标行尾风格。不传则：已有文件按原文件探测，新文件用 defaultEol',
   })
   @IsOptional()
   @IsIn(['crlf', 'lf'])

@@ -42,13 +42,13 @@
 <script setup lang="ts">
   import { ref, reactive } from 'vue';
   import { reposApi } from '../../../../api';
-import { useToast } from '../../../../uni_modules/uview-pro';
-import { useLoadingStore } from '../../../../store';
-import { useModal } from '../../../../uni_modules/uview-pro';
+  import { useToast } from '../../../../uni_modules/uview-pro';
+  import { useLoadingStore } from '../../../../store';
+  import { useModal } from '../../../../uni_modules/uview-pro';
 
-const toast = useToast();
-const loading = useLoadingStore();
-const modal = useModal()
+  const toast = useToast();
+  const loading = useLoadingStore();
+  const modal = useModal();
 
   interface ChangeFile {
     path: string;
@@ -81,21 +81,21 @@ const modal = useModal()
 
   async function openPublish() {
     statusLoading.value = true;
-loading.show("检查变更...");
+    loading.show('检查变更...');
     try {
       await refreshStatus();
-loading.hide();
+      loading.hide();
     } catch (e) {
-loading.hide();
+      loading.hide();
       console.error('获取状态失败', e);
-toast.error('获取变更失败');
+      toast.error('获取变更失败');
       return;
     } finally {
       statusLoading.value = false;
     }
 
     if (isClean.value) {
-toast.show('没有变更需要发布');
+      toast.show('没有变更需要发布');
       return;
     }
 
@@ -148,67 +148,66 @@ toast.show('没有变更需要发布');
 
   // ============ 还原 ============
   const doDiscardFile = async (f: ChangeFile) => {
-  loading.show('还原中...'); // 替代 uni.showLoading
+    loading.show('还原中...'); // 替代 uni.showLoading
 
-  try {
-    await reposApi.discardFile(props.repoId, { path: f.path });
-    loading.hide(); // 先隐藏 loading 再提示，避免被遮罩挡住
-    toast.success('已还原'); // 替代 uni.showToast({ icon: 'success' })
+    try {
+      await reposApi.discardFile(props.repoId, { path: f.path });
+      loading.hide(); // 先隐藏 loading 再提示，避免被遮罩挡住
+      toast.success('已还原'); // 替代 uni.showToast({ icon: 'success' })
 
-    await refreshStatus();
-    if (isClean.value) {
+      await refreshStatus();
+      if (isClean.value) {
+        publishVisible.value = false;
+        emit('published');
+      }
+    } catch (e: any) {
+      loading.hide();
+      const msg = e?.response?.data?.detail || e?.response?.data?.message || '还原失败';
+      toast.error(msg); // 替代 uni.showToast({ icon: 'none' })
+    }
+  };
+
+  function handleDiscardFile(ft: ChangeFile) {
+    modal.confirm({
+      title: '还原文件',
+      content: `确定还原「${ft.path}」？该文件的所有改动将被丢弃。`,
+      confirmText: '还原',
+      cancelText: '取消',
+      confirmColor: '#e54d42', // 危险操作，保留红色确认按钮
+      onConfirm: () => doDiscardFile(ft),
+    });
+  }
+
+  const doDiscardAll = async () => {
+    loading.show('还原中...'); // 替代 uni.showLoading
+
+    try {
+      await reposApi.discardAll(props.repoId);
+      loading.hide(); // 先隐藏 loading，再弹 toast，避免被遮罩挡住
+      toast.success('已全部还原'); // 替代 uni.showToast({ icon: 'success' })
+
+      changeFiles.value = [];
+      isClean.value = true;
+      aheadCount.value = 0;
+      behindCount.value = 0;
       publishVisible.value = false;
       emit('published');
+    } catch (e: any) {
+      loading.hide();
+      const msg = e?.response?.data?.detail || e?.response?.data?.message || '还原失败';
+      toast.error(msg); // 替代 uni.showToast({ icon: 'none' })
     }
-  } catch (e: any) {
-    loading.hide();
-    const msg = e?.response?.data?.detail || e?.response?.data?.message || '还原失败';
-    toast.error(msg); // 替代 uni.showToast({ icon: 'none' })
-  }
-};
-
-function handleDiscardFile(ft: ChangeFile) {
-  modal.confirm({
-    title: '还原文件',
-    content: `确定还原「${ft.path}」？该文件的所有改动将被丢弃。`,
-    confirmText: '还原',
-    cancelText: '取消',
-    confirmColor: '#e54d42', // 危险操作，保留红色确认按钮
-    onConfirm: () => doDiscardFile(ft),
-  });
-}
-
-const doDiscardAll = async () => {
-  loading.show('还原中...'); // 替代 uni.showLoading
-
-  try {
-    await reposApi.discardAll(props.repoId);
-    loading.hide(); // 先隐藏 loading，再弹 toast，避免被遮罩挡住
-    toast.success('已全部还原'); // 替代 uni.showToast({ icon: 'success' })
-
-    changeFiles.value = [];
-    isClean.value = true;
-    aheadCount.value = 0;
-    behindCount.value = 0;
-    publishVisible.value = false;
-    emit('published');
-  } catch (e: any) {
-    loading.hide();
-    const msg = e?.response?.data?.detail || e?.response?.data?.message || '还原失败';
-    toast.error(msg); // 替代 uni.showToast({ icon: 'none' })
-  }
-};
+  };
 
   function handleDiscardAll() {
-
-modal.confirm({
-  title: '全部还原',
-  content: `确定还原全部 ${changeFiles.value.length} 个文件的改动？此操作不可恢复。`,
-  confirmText: '全部还原',
-  cancelText: '取消',
-  confirmColor: '#e54d42', // 保留红色危险按钮配色
-  onConfirm: () => doDiscardAll(),
-});
+    modal.confirm({
+      title: '全部还原',
+      content: `确定还原全部 ${changeFiles.value.length} 个文件的改动？此操作不可恢复。`,
+      confirmText: '全部还原',
+      cancelText: '取消',
+      confirmColor: '#e54d42', // 保留红色危险按钮配色
+      onConfirm: () => doDiscardAll(),
+    });
   }
 
   function tagType(type: string) {

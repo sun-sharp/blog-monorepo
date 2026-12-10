@@ -1,44 +1,44 @@
 <template>
-    <view class="mobile-page" :class="{ dark: isDark }">
-      <scroll-view scroll-y class="mobile-scroll">
-        <u-form ref="formRef" :model="form" :rules="rules" label-position="top">
-          <view class="mobile-edit-card card" :class="{ dark: isDark }">
-            <text class="mobile-edit-section-title" :class="{ dark: isDark }">角色信息</text>
-            <u-form-item label="角色名称" prop="name" required>
-              <u-input v-model="form.name" placeholder="请输入角色名称" :cursor-spacing="20" />
+  <view class="mobile-page" :class="{ dark: isDark }">
+    <scroll-view scroll-y class="mobile-scroll">
+      <u-form ref="formRef" :model="form" :rules="rules" label-position="top">
+        <view class="mobile-edit-card card" :class="{ dark: isDark }">
+          <text class="mobile-edit-section-title" :class="{ dark: isDark }">角色信息</text>
+          <u-form-item label="角色名称" prop="name" required>
+            <u-input v-model="form.name" placeholder="请输入角色名称" :cursor-spacing="20" />
+          </u-form-item>
+          <u-form-item label="角色编码" prop="roleCode" required>
+            <u-input v-model="form.roleCode" placeholder="请输入角色编码" :cursor-spacing="20" />
+          </u-form-item>
+          <u-form-item label="角色类型" prop="roleType" required>
+            <view class="mobile-edit-select" @click="showRoleTypeSelect = true">
+              <text :class="form.roleType ? 'mobile-edit-select-value' : 'mobile-edit-select-placeholder'">
+                {{ roleTypeLabel || '请选择角色类型' }}
+              </text>
+              <u-icon name="arrow-right" size="28" color="#999" />
+            </view>
+          </u-form-item>
+          <template v-if="form.roleType === 2">
+            <u-form-item label="pc端菜单权限">
+              <MultiLevelMultiPicker v-model="form.menuPermission" :data="menuData" show-path title="选择PC端菜单权限" />
             </u-form-item>
-            <u-form-item label="角色编码" prop="roleCode" required>
-              <u-input v-model="form.roleCode" placeholder="请输入角色编码" :cursor-spacing="20" />
+            <u-form-item label="接口权限">
+              <MultiLevelMultiPicker v-model="form.apiPermission" :data="apiAllData" show-path title="选择接口权限" />
             </u-form-item>
-            <u-form-item label="角色类型" prop="roleType" required>
-              <view class="mobile-edit-select" @click="showRoleTypeSelect = true">
-                <text :class="form.roleType ? 'mobile-edit-select-value' : 'mobile-edit-select-placeholder'">
-                  {{ roleTypeLabel || '请选择角色类型' }}
-                </text>
-                <u-icon name="arrow-right" size="28" color="#999" />
-              </view>
+            <u-form-item label="移动端权限">
+              <MultiLevelMultiPicker v-model="form.mobilePermission" :data="mobilePermissionData" show-path title="选择移动端权限" />
             </u-form-item>
-            <template v-if="form.roleType === 2">
-              <u-form-item label="pc端菜单权限">
-                <MultiLevelMultiPicker v-model="form.menuPermission" :data="menuData" show-path title="选择PC端菜单权限" />
-              </u-form-item>
-              <u-form-item label="接口权限">
-                <MultiLevelMultiPicker v-model="form.apiPermission" :data="apiAllData" show-path title="选择接口权限" />
-              </u-form-item>
-              <u-form-item label="移动端权限">
-                <MultiLevelMultiPicker v-model="form.mobilePermission" :data="mobilePermissionData" show-path title="选择移动端权限" />
-              </u-form-item>
-            </template>
-          </view>
-        </u-form>
-      </scroll-view>
+          </template>
+        </view>
+      </u-form>
+    </scroll-view>
 
-      <view class="fixed-bottom-btn">
-        <u-button type="primary" shape="circle" :loading="loading" @click="handleSave">保存</u-button>
-      </view>
-
-<share-select v-model="showRoleTypeSelect" :current-value="form.roleType" :list="roleTypeList" title="选择角色类型" @confirm="onRoleTypeConfirm" />
+    <view class="fixed-bottom-btn">
+      <u-button type="primary" shape="circle" :loading="loading" @click="handleSave">保存</u-button>
     </view>
+
+    <share-select v-model="showRoleTypeSelect" :current-value="form.roleType" :list="roleTypeList" title="选择角色类型" @confirm="onRoleTypeConfirm" />
+  </view>
 </template>
 
 <script lang="ts" setup>
@@ -56,7 +56,7 @@
   const apiAllData = ref<TreeNode[]>([]);
   const menuData = ref<TreeNode[]>([]);
   const mobilePermissionData = ref<TreeNode[]>(levelMenu(ALL_MOBILE_MENUS));
-  const { isDark, mode } = useAppTheme();
+  const { isDark } = useAppTheme();
   const formRef = ref();
   const loading = ref(false);
   const editId = ref('');

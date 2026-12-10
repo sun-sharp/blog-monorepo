@@ -1,40 +1,38 @@
 <template>
-  <u-config-provider :dark-mode="mode">
-    <view class="role-page" :class="{ dark: isDark }">
-      <list-page
-        ref="listPageRef"
-        :api-fn="roleApi.getPage"
-        search-placeholder="搜索角色"
-        search-key="name"
-        show-fab
-        @fabClick="goToAdd"
-        @itemLongpress="onLongPress">
-        <template #default="{ list, longpress }">
-          <view
-            v-for="item in list"
-            :key="item.roleId"
-            class="role-item card"
-            :class="{ dark: isDark }"
-            @click="goToEdit(item.roleId)"
-            @longpress="longpress(item)">
-            <view class="role-item-left">
-              <view class="role-item-icon">
-                <u-icon name="account" size="32" color="#fff" />
-              </view>
-              <view class="role-item-info">
-                <text class="role-item-name" :class="{ dark: isDark }">{{ item.name }}</text>
-                <text class="role-item-code" :class="{ dark: isDark }">{{ item.roleCode }}</text>
-              </view>
+  <view class="role-page" :class="{ dark: isDark }">
+    <list-page
+      ref="listPageRef"
+      :api-fn="roleApi.getPage"
+      search-placeholder="搜索角色"
+      search-key="name"
+      show-fab
+      @fabClick="goToAdd"
+      @itemLongpress="onLongPress">
+      <template #default="{ list, longpress }">
+        <view
+          v-for="item in list"
+          :key="item.roleId"
+          class="role-item card"
+          :class="{ dark: isDark }"
+          @click="goToEdit(item.roleId)"
+          @longpress="longpress(item)">
+          <view class="role-item-left">
+            <view class="role-item-icon">
+              <u-icon name="account" size="32" color="#fff" />
             </view>
-            <view class="role-item-right">
-              <u-tag :text="roleTypeObj[item.roleType] || '未知'" type="info" size="mini" plain />
-              <u-icon name="arrow-right" size="28" :color="isDark ? '#7d8085' : '#ccc'" />
+            <view class="role-item-info">
+              <text class="role-item-name" :class="{ dark: isDark }">{{ item.name }}</text>
+              <text class="role-item-code" :class="{ dark: isDark }">{{ item.roleCode }}</text>
             </view>
           </view>
-        </template>
-      </list-page>
-    </view>
-  </u-config-provider>
+          <view class="role-item-right">
+            <u-tag :text="roleTypeObj[item.roleType] || '未知'" type="info" size="mini" plain />
+            <u-icon name="arrow-right" size="28" :color="isDark ? '#7d8085' : '#ccc'" />
+          </view>
+        </view>
+      </template>
+    </list-page>
+  </view>
 </template>
 
 <script lang="ts" setup>
@@ -49,7 +47,7 @@
   import ListPage from '../../../components/list-page/list-page.vue';
 
   const listPageRef = ref();
-  const { isDark, mode } = useAppTheme();
+  const { isDark } = useAppTheme();
 
   useFilterBackPress(listPageRef);
 

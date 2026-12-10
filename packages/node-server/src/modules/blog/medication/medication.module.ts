@@ -23,11 +23,7 @@ const MEDICATION_MONGO_MODULE = MongooseModule.forFeature(
 );
 
 @Module({
-  imports: [
-    MEDICATION_MONGO_MODULE,
-    UserModule,
-    forwardRef(() => RoleModule),
-  ],
+  imports: [MEDICATION_MONGO_MODULE, UserModule, forwardRef(() => RoleModule)],
   controllers: [MedicationController],
   providers: [MedicationService, JwtStrategy],
   exports: [MedicationService],

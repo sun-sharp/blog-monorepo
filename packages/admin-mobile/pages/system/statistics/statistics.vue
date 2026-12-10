@@ -1,51 +1,52 @@
 <template>
   <view class="mobile-page">
     <scroll-view scroll-y class="mobile-show-scroll">
-<view class="mobile-scroll-content">
-      <view class="home-stats card">
-        <view class="home-stats-header">
-          <view class="home-section-title-row">
-            <u-icon name="trending-up" size="32" color="#007aff" />
-            <text class="home-section-title">数据统计</text>
-          </view>
-        </view>
-
-        <view v-if="statLoading" class="home-stats-center">
-          <u-loading mode="circle" />
-        </view>
-        <view v-else-if="statItems.length === 0" class="home-stats-center">
-          <u-empty mode="data" text="暂无统计数据" icon-size="120" />
-        </view>
-
-        <view v-else class="home-stats-list">
-          <view v-for="item in statItems" :key="item.label" class="home-stat-card">
-            <view class="home-stat-main" :class="{ 'home-stat-main-clickable': item.url || item.tab !== undefined }" @click="onStatClick(item)">
-              <view :class="['home-stat-icon', item.theme]">
-                <u-icon v-if="item.iconType === 'sharp-icon'" :name="item.icon" size="36" color="#fff" custom-prefix="sharp-icon" />
-                <u-icon v-else :name="item.icon" size="36" color="#fff" />
-              </view>
-              <view class="home-stat-meta">
-                <text class="home-stat-value">{{ item.value }}</text>
-                <text class="home-stat-label">{{ item.label }}</text>
-              </view>
-              <u-icon v-if="item.url || item.tab !== undefined" name="arrow-right" size="28" color="var(--y-text-color, #333)" />
-            </view>
-
-            <view v-if="item.children && item.children.length > 0" class="home-stat-children">
-              <u-grid :col="item.gridCol || 2" :border="false">
-                <u-grid-item v-for="child in item.children" :key="child.label" bg-color="var(--y-card-color, #ffffff)" @click="onStatChildrenClick(child)">
-                  <view class="home-stat-child-icon" :class="child.theme || 'nav-icon-green'">
-                    <u-icon v-if="child.iconType === 'sharp-icon'" :name="child.icon" size="36" color="#fff" custom-prefix="sharp-icon" />
-                    <u-icon v-else :name="child.icon" size="36" color="#fff" />
-                  </view>
-                  <text class="home-stat-child-label">{{ child.label }}</text>
-                  <text class="home-stat-child-value">{{ child.count }}</text>
-                </u-grid-item>
-              </u-grid>
+      <view class="mobile-scroll-content">
+        <view class="home-stats card">
+          <view class="home-stats-header">
+            <view class="home-section-title-row">
+              <u-icon name="trending-up" size="32" color="#007aff" />
+              <text class="home-section-title">数据统计</text>
             </view>
           </view>
+
+          <view v-if="statLoading" class="home-stats-center">
+            <u-loading mode="circle" />
+          </view>
+          <view v-else-if="statItems.length === 0" class="home-stats-center">
+            <u-empty mode="data" text="暂无统计数据" icon-size="120" />
+          </view>
+
+          <view v-else class="home-stats-list">
+            <view v-for="item in statItems" :key="item.label" class="home-stat-card">
+              <view class="home-stat-main" :class="{ 'home-stat-main-clickable': item.url || item.tab !== undefined }" @click="onStatClick(item)">
+                <view :class="['home-stat-icon', item.theme]">
+                  <u-icon v-if="item.iconType === 'sharp-icon'" :name="item.icon" size="36" color="#fff" custom-prefix="sharp-icon" />
+                  <u-icon v-else :name="item.icon" size="36" color="#fff" />
+                </view>
+                <view class="home-stat-meta">
+                  <text class="home-stat-value">{{ item.value }}</text>
+                  <text class="home-stat-label">{{ item.label }}</text>
+                </view>
+                <u-icon v-if="item.url || item.tab !== undefined" name="arrow-right" size="28" color="var(--y-text-color, #333)" />
+              </view>
+
+              <view v-if="item.children && item.children.length > 0" class="home-stat-children">
+                <u-grid :col="item.gridCol || 2" :border="false">
+                  <u-grid-item v-for="child in item.children" :key="child.label" bg-color="var(--y-card-color, #ffffff)" @click="onStatChildrenClick(child)">
+                    <view class="home-stat-child-icon" :class="child.theme || 'nav-icon-green'">
+                      <u-icon v-if="child.iconType === 'sharp-icon'" :name="child.icon" size="36" color="#fff" custom-prefix="sharp-icon" />
+                      <u-icon v-else :name="child.icon" size="36" color="#fff" />
+                    </view>
+                    <text class="home-stat-child-label">{{ child.label }}</text>
+                    <text class="home-stat-child-value">{{ child.count }}</text>
+                  </u-grid-item>
+                </u-grid>
+              </view>
+            </view>
+          </view>
         </view>
-      </view> </view>
+      </view>
     </scroll-view>
   </view>
 </template>

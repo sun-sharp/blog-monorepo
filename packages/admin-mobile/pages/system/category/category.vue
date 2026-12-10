@@ -1,41 +1,39 @@
 <template>
-  <u-config-provider :dark-mode="mode">
-    <view class="category-page" :class="{ dark: isDark }">
-      <list-page
-        ref="listPageRef"
-        :api-fn="categoryApi.getPage"
-        search-placeholder="搜索分类标签"
-        search-key="label"
-        :dropdown-items="dropdownItems"
-        show-fab
-        @fabClick="goToAdd"
-        @itemLongpress="onLongPress">
-        <template #default="{ list, longpress }">
-          <view
-            v-for="item in list"
-            :key="item.categoryId"
-            class="category-item card"
-            :class="{ dark: isDark }"
-            @click="goToEdit(item.categoryId)"
-            @longpress="longpress(item)">
-            <view class="category-item-left">
-              <view class="category-item-icon" :style="{ background: getCategoryColor(item.type) }">
-                <u-icon name="tags" size="32" color="#fff" />
-              </view>
-              <view class="category-item-info">
-                <text class="category-item-label" :class="{ dark: isDark }">{{ item.label }}</text>
-                <text class="category-item-type" :class="{ dark: isDark }">{{ getTypeLabel(item.type) }}</text>
-              </view>
+  <view class="category-page" :class="{ dark: isDark }">
+    <list-page
+      ref="listPageRef"
+      :api-fn="categoryApi.getPage"
+      search-placeholder="搜索分类标签"
+      search-key="label"
+      :dropdown-items="dropdownItems"
+      show-fab
+      @fabClick="goToAdd"
+      @itemLongpress="onLongPress">
+      <template #default="{ list, longpress }">
+        <view
+          v-for="item in list"
+          :key="item.categoryId"
+          class="category-item card"
+          :class="{ dark: isDark }"
+          @click="goToEdit(item.categoryId)"
+          @longpress="longpress(item)">
+          <view class="category-item-left">
+            <view class="category-item-icon" :style="{ background: getCategoryColor(item.type) }">
+              <u-icon name="tags" size="32" color="#fff" />
             </view>
-            <view class="category-item-right">
-              <text class="category-item-value" :class="{ dark: isDark }">{{ item.valueStr || item.value }}</text>
-              <u-icon name="arrow-right" size="28" :color="isDark ? '#7d8085' : '#ccc'" />
+            <view class="category-item-info">
+              <text class="category-item-label" :class="{ dark: isDark }">{{ item.label }}</text>
+              <text class="category-item-type" :class="{ dark: isDark }">{{ getTypeLabel(item.type) }}</text>
             </view>
           </view>
-        </template>
-      </list-page>
-    </view>
-  </u-config-provider>
+          <view class="category-item-right">
+            <text class="category-item-value" :class="{ dark: isDark }">{{ item.valueStr || item.value }}</text>
+            <u-icon name="arrow-right" size="28" :color="isDark ? '#7d8085' : '#ccc'" />
+          </view>
+        </view>
+      </template>
+    </list-page>
+  </view>
 </template>
 
 <script lang="ts" setup>
@@ -52,7 +50,7 @@
 
   const listPageRef = ref();
   const apiTypeStore = useApiTypeStore();
-  const { isDark, mode } = useAppTheme();
+  const { isDark } = useAppTheme();
 
   useFilterBackPress(listPageRef);
 

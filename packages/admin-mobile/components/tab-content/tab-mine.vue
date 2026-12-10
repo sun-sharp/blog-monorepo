@@ -27,22 +27,23 @@
     </view>
 
     <!-- 一级入口 -->
-<view class="mobile-scroll-content">
-    <view class="mine-section card">
-      <u-cell-group :border="false">
-        <u-cell-item title="尿酸血糖测量" icon="file-text" @click="navigateTo('/pages/system/uric/uric')" />
-      </u-cell-group>
-    </view>
+    <view class="mobile-scroll-content">
+      <view class="mine-section card">
+        <u-cell-group :border="false">
+          <u-cell-item title="尿酸血糖测量" icon="file-text" @click="navigateTo('/pages/system/uric/uric')" />
+        </u-cell-group>
+      </view>
 
-    <!-- 分组入口 -->
-    <view class="mine-section card">
-      <u-cell-group :border="false">
-        <u-cell-item title="博客管理" icon="calendar" @click="navigateTo('/pages/setting/group-blog/group-blog')" />
-        <u-cell-item title="财务管理" icon="red-packet" @click="navigateTo('/pages/setting/group-finance/group-finance')" />
-        <u-cell-item title="文件管理" icon="photo" @click="navigateTo('/pages/setting/group-file/group-file')" />
-        <u-cell-item title="系统管理" icon="setting" @click="navigateTo('/pages/setting/group-system/group-system')" />
-      </u-cell-group>
-    </view> </view>
+      <!-- 分组入口 -->
+      <view class="mine-section card">
+        <u-cell-group :border="false">
+          <u-cell-item title="博客管理" icon="calendar" @click="navigateTo('/pages/setting/group-blog/group-blog')" />
+          <u-cell-item title="财务管理" icon="red-packet" @click="navigateTo('/pages/setting/group-finance/group-finance')" />
+          <u-cell-item title="文件管理" icon="photo" @click="navigateTo('/pages/setting/group-file/group-file')" />
+          <u-cell-item title="系统管理" icon="setting" @click="navigateTo('/pages/setting/group-system/group-system')" />
+        </u-cell-group>
+      </view>
+    </view>
 
     <!-- 主题色选择面板 -->
     <u-popup v-model="themePanelVisible" mode="bottom" :round="24" safe-area-inset-bottom>
@@ -174,9 +175,9 @@
     overflow: hidden;
     transition: background-color 0.2s;
 
-&.card {
-padding: 0 20rpx;
-}
+    &.card {
+      padding: 0 20rpx;
+    }
   }
 
   .theme-panel {

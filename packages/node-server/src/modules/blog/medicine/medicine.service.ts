@@ -25,7 +25,7 @@ export class MedicineService {
   public async getMyBox(userId: string): Promise<IResponse> {
     try {
       const boxes = await this.medicineModel.find({ userId, status: 1 }).lean();
-      
+
       // 查所有生效计划，计算每日消耗量
       const plans = await this.planModel.find({ userId, status: 1 }).lean();
       const dailyUsageMap: Record<string, number> = {};
@@ -36,7 +36,7 @@ export class MedicineService {
       const result = boxes.map((box) => {
         const dailyUse = dailyUsageMap[box._id.toString()] || 0;
         let canTakeUntil = '';
-        
+
         if (dailyUse > 0) {
           const days = Math.floor(box.stock / dailyUse);
           canTakeUntil = format(addDays(new Date(), days), 'MM-dd');
@@ -65,10 +65,7 @@ export class MedicineService {
     try {
       const { id, ...data } = body;
       if (id) {
-        await this.medicineModel.updateOne(
-          { _id: id, userId },
-          { ...data, updateTime: nowDateFun() },
-        );
+        await this.medicineModel.updateOne({ _id: id, userId }, { ...data, updateTime: nowDateFun() });
       } else {
         await this.medicineModel.create({
           ...data,

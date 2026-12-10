@@ -1,18 +1,8 @@
 <template>
   <view class="mobile-page">
-    <list-page
-      ref="listPageRef"
-      :api-fn="fetchRepos"
-      search-placeholder="搜索仓库名称/路径"
-      :search-key="searchKey"
-    >
+    <list-page ref="listPageRef" :api-fn="fetchRepos" search-placeholder="搜索仓库名称/路径" :search-key="searchKey">
       <template #default="{ list }">
-        <view
-          v-for="repo in list"
-          :key="repo._id"
-          class="repo-item card"
-          @click="goFiles(repo)"
-        >
+        <view v-for="repo in list" :key="repo._id" class="repo-item card" @click="goFiles(repo)">
           <view class="repo-left">
             <u-icon name="server-fill" size="24" color="var(--y-primary-color, #2979ff)" />
             <view class="repo-info">
@@ -46,13 +36,7 @@
     const arr: any[] = res?.data ?? res ?? [];
 
     const keyword = (params?.[searchKey] ?? params?.keyword ?? '').toString().trim().toLowerCase();
-    const list = keyword
-      ? arr.filter(
-          (r) =>
-            (r.name || '').toLowerCase().includes(keyword) ||
-            (r.localPath || '').toLowerCase().includes(keyword),
-        )
-      : arr;
+    const list = keyword ? arr.filter((r) => (r.name || '').toLowerCase().includes(keyword) || (r.localPath || '').toLowerCase().includes(keyword)) : arr;
 
     return { list, total: list.length };
   }
