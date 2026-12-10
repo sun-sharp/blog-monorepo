@@ -136,14 +136,22 @@ page {
 }
 
 .group-page {
+  display: flex;
+  flex-direction: column;
   height: 100vh;
+  overflow: hidden;
+  /* #ifdef H5 */
+  height: 100%;
+  /* #endif */
   background-color: $u-bg-color;
   transition: background-color 0.2s;
 }
 
 .group-scroll {
-  height: 100%;
+  flex: 1;
+  height: 0;
   padding: 20rpx;
+  padding-bottom: calc(140rpx + env(safe-area-inset-bottom));
   box-sizing: border-box;
 }
 

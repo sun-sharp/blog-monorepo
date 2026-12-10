@@ -5,7 +5,12 @@
       <view class="login-content" :style="{ paddingTop: `calc(${customNavHeight}px + 100rpx)` }">
         <view class="login-header">
           <view class="login-logo-wrap">
+<share-long-press
+    :duration="2000"
+    @longpress="handleLongPress"
+  >
             <image class="login-logo" src="/static/logo.png" mode="aspectFit" />
+  </share-long-press>
           </view>
           <text class="login-title">{{ appTitle }}</text>
           <text class="login-subtitle">欢迎回来，请登录你的账号</text>
@@ -81,6 +86,12 @@
       loading.value = false;
     }
   }
+
+function handleLongPress(e, touch) {
+  console.log('长按触发', e, touch)
+  uni.showToast({ title: '长按成功', icon: 'none' });
+  uni.navigateTo({ url: '/pages/setting/env/env' });
+}
 </script>
 
 <style lang="scss" scoped>

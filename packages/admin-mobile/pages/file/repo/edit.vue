@@ -6,16 +6,16 @@
     <!-- 工具栏：撤回 / 清空 / 保存，跟随路径一起固定 -->
     <view class="toolbar">
       <view class="toolbar-btn" @click="handleUndo">
-        <u-icon name="reload" size="20" color="#606266"></u-icon>
+        <u-icon name="reload" size="25" color="#606266"></u-icon>
         <text class="toolbar-label">撤回</text>
       </view>
       <view class="toolbar-btn" @click="handleClear">
-        <u-icon name="trash" size="20" color="#f56c6c"></u-icon>
+        <u-icon name="trash" size="25" color="#f56c6c"></u-icon>
         <text class="toolbar-label">清空</text>
       </view>
       <view class="toolbar-btn" @click="handleSave">
         <u-loading v-if="saving" mode="circle" size="18"></u-loading>
-        <u-icon v-else name="checkmark" size="20" color="#2979ff"></u-icon>
+        <u-icon v-else name="checkmark" size="25" color="#2979ff"></u-icon>
         <text class="toolbar-label">保存</text>
       </view>
     </view>
@@ -242,7 +242,7 @@ async function handleSave() {
 }
 
 .toolbar-label {
-  font-size: 24rpx;
+  font-size: 30rpx;
   color: #606266;
 }
 

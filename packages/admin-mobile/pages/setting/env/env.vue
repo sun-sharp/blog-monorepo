@@ -1,6 +1,6 @@
 <template>
-  <view class="env-page">
-    <scroll-view scroll-y class="env-scroll">
+  <view class="mobile-page">
+    <scroll-view scroll-y class="mobile-scroll">
       <!-- 当前生效环境卡片 -->
       <view class="env-card" :style="{ background: config.theme }">
         <view class="env-card__tag">
@@ -73,7 +73,7 @@
     </scroll-view>
 
     <!-- 底部操作 -->
-    <view class="env-footer">
+    <view class="fixed-bottom-btn">
       <u-button type="info" shape="circle" :disabled="!isCustom || switching" :loading="switching" @click="handleReset">
         恢复构建默认（{{ builtinConfig.name }}）
       </u-button>
