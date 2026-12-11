@@ -396,7 +396,7 @@ export class MoneyService {
               )
               .concat(
                 bankOtherMoneyArr.map((m) => ({
-                  billType: m.bankBillType,
+                  billType: m.billType,
                   inflowOrOutflow: m.inflowOrOutflow,
                   moneyAmount: m.moneyAmount,
                 })),
@@ -544,11 +544,11 @@ export class MoneyService {
           explain: m.explain,
           place: m.place,
           balance: m.balance,
-          bankType: m.bankType,
+          bankType: m.billMethod,
           voucherType: m.voucherType,
           voucherNo: m.voucherNo,
           tradeOtherPersonAccount: m.tradeOtherPersonAccount,
-          bankBillType: m.bankBillType,
+          bankBillType: m.billType,
         });
 
         const mapAliPay = (m: any): ApiAggregateBillItem => ({
@@ -713,14 +713,14 @@ export class MoneyService {
             explain: m.explain,
             place: m.place,
             balance: m.balance,
-            bankType: m.bankType,
+            bankType: m.billMethod,
             voucherType: m.voucherType,
             voucherNo: m.voucherNo,
             tradeOtherPersonAccount: m.tradeOtherPersonAccount,
-            bankBillType: m.bankBillType,
+            bankBillType: m.billType,
           };
           // 附加银行卡片报废信息
-          const bankCard = await this.bankCardModel.findOne({ userId: m.userId, bankType: m.bankType, cardNo: m.voucherNo }).lean();
+          const bankCard = await this.bankCardModel.findOne({ userId: m.userId, bankType: m.billMethod, cardNo: m.voucherNo }).lean();
           if (bankCard && bankCard.status === 2) {
             result.isRetiredBankCard = true;
             result.bankCardRemark = bankCard.cardRemark || '';

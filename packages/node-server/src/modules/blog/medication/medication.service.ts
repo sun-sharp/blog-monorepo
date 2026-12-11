@@ -144,4 +144,38 @@ export class MedicationService {
       return { code: ApiCode.ERROR, message: `${error}` || '一键打卡失败' };
     }
   }
+
+/** 获取某药品的打卡日历统计 */
+public async getCalendar(userId: string, medicineId: string, month: string): Promise<IResponse> {
+  try {
+    // month 格式: '2026-12'
+    const records = await this.recordModel.find({
+      userId,
+      medicineId,
+      date: { $regex: `^${month}` },
+    }).lean();
+
+    // 按日期分组，计算每天的状态
+    // 0 漏服 (没有记录或都没打卡) / 1 已打完 (全都打卡) / 2 未打全 (部分打卡)
+    const calendarData: Record<string, number> = {};
+    
+    records.forEach(r => {
+      if (r.status === 1) {
+        calendarData[r.date] = calendarData[r.date] === 2 ? 2 : 1;
+      } else {
+        calendarData[r.date] = 2;
+      }
+    });
+
+    // 转换数组返回
+    const result = Object.keys(calendarData).map(date => ({
+      date,
+      status: calendarData[date]
+    }));
+
+    return { code: ApiCode.SUCCESS, result, message: '查询成功' };
+  } catch (error) {
+    return { code: ApiCode.ERROR, message: '查询失败' };
+  }
+}
 }

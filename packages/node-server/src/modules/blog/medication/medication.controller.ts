@@ -27,4 +27,14 @@ export class MedicationController {
   checkAll(@Request() req: any, @Body() body: { date: string; time: string }) {
     return this.service.checkAll(req.user._id, body.date, body.time);
   }
+
+@Get('calendar')
+@ApiOperation({ summary: '获取某药品打卡日历' })
+getCalendar(
+  @Request() req: any, 
+  @Query('medicineId') medicineId: string,
+  @Query('month') month: string
+) {
+  return this.service.getCalendar(req.user._id, medicineId, month);
+}
 }

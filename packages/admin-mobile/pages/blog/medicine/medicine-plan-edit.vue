@@ -1,343 +1,297 @@
 <template>
-  <view class="plan-edit-page">
-    <view class="top-spacer"></view>
-
-    <scroll-view scroll-y class="scroll-content">
-      <!-- 药品信息 -->
-      <view class="med-info card">
-        <image :src="medImage || defaultIcon" class="med-icon" mode="aspectFill"></image>
-        <text class="med-name">{{ medName || '未知药品' }}</text>
-      </view>
-
-      <!-- 表单配置 -->
-      <view class="form-group card">
-        <!-- 频次 -->
-        <view class="form-row">
-          <text class="label">频次</text>
-          <view class="value-box">
-            <picker :range="freqRange" @change="onFreqChange">
-              <text class="val">{{ freqText }}</text>
-            </picker>
+  <view class="mobile-page">
+    <scroll-view scroll-y class="mobile-scroll">
+      <u-form ref="formRef" class="mobile-scroll-content" :model="form" :rules="rules" label-position="top">
+        
+        <!-- 药品信息展示 -->
+        <view class="mobile-edit-card card">
+          <view class="medicine-info">
+            <image :src="medImage || defaultIcon" class="med-icon" mode="aspectFill"></image>
+            <text class="med-name">{{ medName || '未知药品' }}</text>
           </view>
         </view>
 
-        <!-- 每次用量 -->
-        <view class="form-row">
-          <text class="label">每次用量</text>
-          <view class="value-box">
-            <input v-model="form.dosage" type="digit" class="input-right" />
-            <text class="unit">{{ medUnit }}</text>
-          </view>
-        </view>
-
-        <!-- 提醒时间 -->
-        <view class="form-row">
-          <text class="label">提醒时间</text>
-          <view class="value-box" @click="showTimePopup = true">
-            <text class="val" :class="{ placeholder: !form.time }">{{ form.time || '请选择时间' }}</text>
-            <text class="arrow">></text>
-          </view>
-        </view>
-
-        <!-- 日期范围 -->
-        <picker mode="date" @change="(e) => (form.startDate = e.detail.value)">
-          <view class="form-row">
-            <text class="label">开始日期</text>
-            <view class="value-box">
-              <text class="val">{{ form.startDate }}</text>
-              <text class="arrow">></text>
+        <!-- 计划配置 -->
+        <view class="mobile-edit-card card">
+          <text class="mobile-edit-section-title">用药计划</text>
+          
+          <u-form-item label="频次" prop="freq">
+            <view class="mobile-edit-select" @click="showFreqPicker = true">
+              <text class="mobile-edit-select-value">{{ freqList[freqIndex] }}</text>
+              <u-icon name="arrow-right" size="28" color="#999" />
             </view>
-          </view>
-        </picker>
-        <picker mode="date" @change="(e) => (form.endDate = e.detail.value)">
-          <view class="form-row">
-            <text class="label">结束日期</text>
-            <view class="value-box">
-              <text class="val">{{ form.endDate }}</text>
-              <text class="arrow">></text>
+          </u-form-item>
+
+          <u-form-item label="每次用量" prop="dosage" required>
+            <view class="dosage-input-group">
+              <u-input v-model.number="form.dosage" type="number" placeholder="请输入用量" border="none" class="dosage-input" />
+              <text class="dosage-unit">{{ medUnit }}</text>
             </view>
-          </view>
-        </picker>
-      </view>
+          </u-form-item>
 
-      <!-- 删除按钮 (如果在编辑模式下) -->
-      <view v-if="isEditPlan" class="delete-btn" @click="deletePlan">删除该用药提醒</view>
+          <u-form-item label="提醒时间" prop="time" required>
+            <view class="mobile-edit-select" @click="showTimePicker = true">
+              <text :class="form.time ? 'mobile-edit-select-value' : 'mobile-edit-select-placeholder'">
+                {{ form.time || '请选择提醒时间' }}
+              </text>
+              <u-icon name="arrow-right" size="28" color="#999" />
+            </view>
+          </u-form-item>
+          
+          <u-form-item label="开始日期" prop="startDate" required>
+            <view class="mobile-edit-select" @click="showStartDatePicker = true">
+              <text :class="form.startDate ? 'mobile-edit-select-value' : 'mobile-edit-select-placeholder'">
+                {{ form.startDate || '请选择开始日期' }}
+              </text>
+              <u-icon name="arrow-right" size="28" color="#999" />
+            </view>
+          </u-form-item>
 
-      <view style="height: 160rpx"></view>
+          <u-form-item label="结束日期" prop="endDate" required>
+            <view class="mobile-edit-select" @click="showEndDatePicker = true">
+              <text :class="form.endDate ? 'mobile-edit-select-value' : 'mobile-edit-select-placeholder'">
+                {{ form.endDate || '请选择结束日期' }}
+              </text>
+              <u-icon name="arrow-right" size="28" color="#999" />
+            </view>
+          </u-form-item>
+        </view>
+
+        <!-- 删除按钮 (仅在编辑模式下显示) -->
+        <view v-if="isEditPlan" class="delete-plan-btn" @click="handleDelete">
+          <text>删除该用药计划</text>
+        </view>
+
+      </u-form>
     </scroll-view>
 
-    <!-- 底部按钮 -->
-    <view class="bottom-actions">
-      <button class="btn-primary" @click="save">保存计划</button>
+    <!-- 底部固定按钮 -->
+    <view class="fixed-bottom-btn">
+      <u-button type="primary" shape="circle" :loading="loading" @click="handleSave">保存计划</u-button>
     </view>
 
-    <!-- 时间选择弹窗 -->
-    <view v-if="showTimePopup" class="custom-mask" @click.self="showTimePopup = false">
-      <view class="bottom-sheet">
-        <view class="sheet-header">
-          <text class="cancel" @click="showTimePopup = false">取消</text>
-          <text class="title">选择时间</text>
-          <text class="confirm" @click="confirmTime">确定</text>
-        </view>
-        <picker-view :value="[hourIndex, minuteIndex]" class="time-picker" @change="onTimeChange">
-          <picker-view-column>
-            <view v-for="(h, i) in hours" :key="i" class="picker-item">{{ h }} 时</view>
-          </picker-view-column>
-          <picker-view-column>
-            <view v-for="(m, i) in minutes" :key="i" class="picker-item">{{ m }} 分</view>
-          </picker-view-column>
-        </picker-view>
-      </view>
-    </view>
+    <!-- 时间选择 -->
+    <u-datetime-picker
+      v-model="showTimePicker"
+      mode="time"
+      :default-value="timeDefaultValue"
+      @confirm="onTimeConfirm"
+      @close="showTimePicker = false"
+    />
+
+    <!-- 日期选择 (开始) -->
+    <u-datetime-picker
+      v-model="showStartDatePicker"
+      mode="date"
+      :default-value="form.startDate ? new Date(form.startDate).getTime() : Date.now()"
+      @confirm="(e) => onDateConfirm(e, 'startDate')"
+      @close="showStartDatePicker = false"
+    />
+
+    <!-- 日期选择 (结束) -->
+    <u-datetime-picker
+      v-model="showEndDatePicker"
+      mode="date"
+      :default-value="form.endDate ? new Date(form.endDate).getTime() : Date.now()"
+      @confirm="(e) => onDateConfirm(e, 'endDate')"
+      @close="showEndDatePicker = false"
+    />
+
+    <!-- 频次选择 -->
+    <u-action-sheet
+      :actions="freqActions"
+      :show="showFreqPicker"
+      cancelText="取消"
+      @close="showFreqPicker = false"
+      @select="onFreqSelect"
+    />
   </view>
 </template>
 
 <script setup lang="ts">
-  import { ref, computed } from 'vue';
-  import { onLoad } from '@dcloudio/uni-app';
-  import { format } from 'date-fns';
+import { ref, reactive, computed } from 'vue';
+import { onLoad } from '@dcloudio/uni-app';
+import { saveMedicationPlan, removeMedicationPlan } from '../../../api/blog/medication';
+import { format } from 'date-fns';
 
-  const isEditPlan = ref(false);
-  const medId = ref('');
-  const medName = ref('');
-  const medImage = ref('');
-  const medUnit = ref('片');
-  const defaultIcon = 'https://via.placeholder.com/120?text=药';
+const formRef = ref();
+const loading = ref(false);
+const isEditPlan = ref(false);
+const defaultIcon = 'https://via.placeholder.com/120?text=药';
 
-  // 时间选择器数据
-  const hours = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0'));
-  const minutes = Array.from({ length: 60 }, (_, i) => String(i).padStart(2, '0'));
-  const hourIndex = ref(21); // 默认 21
-  const minuteIndex = ref(0); // 默认 00
-  const showTimePopup = ref(false);
+// 接收上个页面的参数
+const medId = ref('');
+const medName = ref('');
+const medImage = ref('');
+const medUnit = ref('片');
 
-  const todayStr = format(new Date(), 'yyyy-MM-dd');
-  const nextMonthStr = format(new Date(new Date().setMonth(new Date().getMonth() + 1)), 'yyyy-MM-dd');
+// 表单数据
+const form = reactive({
+  id: '',
+  time: '',
+  dosage: 1,
+  startDate: '',
+  endDate: '',
+});
 
-  const form = ref({
-    id: '',
-    time: '',
-    dosage: 1,
-    startDate: todayStr,
-    endDate: nextMonthStr,
-  });
+const rules = {
+  dosage: [{ required: true, message: '请输入每次用量', trigger: 'blur' }],
+  time: [{ required: true, message: '请选择提醒时间', trigger: 'change' }],
+  startDate: [{ required: true, message: '请选择开始日期', trigger: 'change' }],
+  endDate: [{ required: true, message: '请选择结束日期', trigger: 'change' }],
+};
 
-  // 频次选择
-  const freqRange = ['每日1次', '每日2次', '每日3次', '隔日1次'];
-  const freqIndex = ref(0);
-  const freqText = computed(() => freqRange[freqIndex.value]);
-  const onFreqChange = (e: any) => {
-    freqIndex.value = e.detail.value;
-  };
+// --- 频次选择相关 ---
+const freqList = ['每日1次', '每日2次', '每日3次', '隔日1次'];
+const freqIndex = ref(0);
+const showFreqPicker = ref(false);
 
-  onLoad((options: any) => {
-    // 假设从上一个页面传入了 medicineId 和必要的展示信息（实际项目可能需要根据ID请求详情）
-    medId.value = options.medicineId;
-    medName.value = options.medName || '阿达帕林凝胶';
-    medImage.value = options.medImage || '';
+const freqActions = computed(() => {
+  return freqList.map((label, index) => ({
+    name: label,
+    index,
+    color: freqIndex.value === index ? '#007aff' : '#333'
+  }));
+});
 
-    if (options.planId) {
-      isEditPlan.value = true;
-      form.value.id = options.planId;
-      // 模拟回显
-      form.value.time = '21:00';
-      hourIndex.value = 21;
-      minuteIndex.value = 0;
-    }
-  });
+const onFreqSelect = (item: any) => {
+  freqIndex.value = item.index;
+  showFreqPicker.value = false;
+};
 
-  const onTimeChange = (e: any) => {
-    const val = e.detail.value;
-    hourIndex.value = val[0];
-    minuteIndex.value = val[1];
-  };
+// --- 时间与日期选择 ---
+const showTimePicker = ref(false);
+const showStartDatePicker = ref(false);
+const showEndDatePicker = ref(false);
 
-  const confirmTime = () => {
-    form.value.time = `${hours[hourIndex.value]}:${minutes[minuteIndex.value]}`;
-    showTimePopup.value = false;
-  };
+// 计算时间选择器的默认值（将 HH:mm 转为时间戳）
+const timeDefaultValue = computed(() => {
+  const d = new Date();
+  if (form.time) {
+    const [h, m] = form.time.split(':');
+    d.setHours(Number(h), Number(m));
+  }
+  return d.getTime();
+});
 
-  const deletePlan = () => {
-    uni.showModal({
-      title: '提示',
-      content: '确认删除该提醒吗？',
-      success: (res) => {
-        if (res.confirm) {
-          /* 调用删除API */ uni.navigateBack();
+const onTimeConfirm = (e: any) => {
+  const date = new Date(e.value);
+  const h = String(date.getHours()).padStart(2, '0');
+  const m = String(date.getMinutes()).padStart(2, '0');
+  form.time = `${h}:${m}`;
+  showTimePicker.value = false;
+};
+
+const onDateConfirm = (e: any, field: 'startDate' | 'endDate') => {
+  const date = new Date(e.value);
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  form[field] = `${y}-${m}-${d}`;
+  
+  if (field === 'startDate') showStartDatePicker.value = false;
+  else showEndDatePicker.value = false;
+};
+
+// --- 初始化与保存 ---
+onLoad((options) => {
+  medId.value = options?.medicineId || '';
+  // 解码参数防止中文乱码
+  medName.value = options?.medName ? decodeURIComponent(options.medName) : '未知药品';
+  medImage.value = options?.medImage ? decodeURIComponent(options.medImage) : '';
+  medUnit.value = options?.medUnit ? decodeURIComponent(options.medUnit) : '片';
+
+  const today = new Date();
+  const nextMonth = new Date();
+  nextMonth.setMonth(today.getMonth() + 1);
+
+  if (options?.planId) {
+    // 编辑模式
+    isEditPlan.value = true;
+    form.id = options.planId;
+    form.time = options.time || '08:00';
+    form.dosage = Number(options.dosage) || 1;
+    form.startDate = options.startDate || format(today, 'yyyy-MM-dd');
+    form.endDate = options.endDate || format(nextMonth, 'yyyy-MM-dd');
+    uni.setNavigationBarTitle({ title: '编辑用药计划' });
+  } else {
+    // 新增模式
+    form.startDate = format(today, 'yyyy-MM-dd');
+    form.endDate = format(nextMonth, 'yyyy-MM-dd');
+    uni.setNavigationBarTitle({ title: '新增用药计划' });
+  }
+});
+
+async function handleSave() {
+  try {
+    await formRef.value?.validate();
+  } catch {
+    return;
+  }
+  loading.value = true;
+  try {
+    const submitData = {
+      id: form.id,
+      medicineId: medId.value,
+      time: form.time,
+      dosage: Number(form.dosage) || 1,
+      startDate: form.startDate,
+      endDate: form.endDate,
+    };
+    await saveMedicationPlan(submitData);
+    uni.showToast({ title: '保存成功', icon: 'success' });
+    setTimeout(() => uni.navigateBack(), 500);
+  } finally {
+    loading.value = false;
+  }
+}
+
+function handleDelete() {
+  uni.showModal({
+    title: '确认删除',
+    content: '确定要删除这个用药计划吗？',
+    success: async (res) => {
+      if (res.confirm && form.id) {
+        try {
+          await removeMedicationPlan(form.id);
+          uni.showToast({ title: '删除成功', icon: 'success' });
+          setTimeout(() => uni.navigateBack(), 500);
+        } catch (e) {
+          console.error(e);
         }
-      },
-    });
-  };
-
-  const save = async () => {
-    if (!form.value.time) return uni.showToast({ title: '请选择提醒时间', icon: 'none' });
-    if (form.value.dosage <= 0) return uni.showToast({ title: '用量必须大于0', icon: 'none' });
-
-    try {
-      uni.showLoading({ title: '保存中...' });
-      // const res = await saveMedicationPlan({ medicineId: medId.value, ...form.value });
-      uni.showToast({ title: '保存成功', icon: 'success' });
-      setTimeout(() => uni.navigateBack({ delta: 2 }), 1000); // 返回药品详情页并刷新
-    } finally {
-      uni.hideLoading();
+      }
     }
-  };
+  });
+}
 </script>
 
 <style lang="scss" scoped>
-  .plan-edit-page {
-    display: flex;
-    flex-direction: column;
-    height: 100vh;
-    background: #f5f7fa;
-  }
-  .top-spacer {
-    height: 40rpx;
-  }
-  .scroll-content {
-    flex: 1;
-    padding: 0 20rpx 20rpx;
-    box-sizing: border-box;
-  }
-  .card {
-    background: #fff;
-    border-radius: 20rpx;
-    margin-bottom: 20rpx;
-    padding: 30rpx;
-  }
+/* 药品信息头部 */
+.medicine-info {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  .med-icon { width: 100rpx; height: 100rpx; border-radius: 12rpx; background: #f0f0f0; }
+  .med-name { font-size: 32rpx; font-weight: bold; color: #333; }
+}
 
-  /* 药品信息 */
-  .med-info {
-    display: flex;
-    align-items: center;
-    gap: 20rpx;
-  }
-  .med-icon {
-    width: 100rpx;
-    height: 100rpx;
-    border-radius: 12rpx;
-    background: #eee;
-  }
-  .med-name {
-    font-size: 32rpx;
-    font-weight: bold;
-    color: #333;
-  }
+.dosage-input-group {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  .dosage-input { flex: 1; }
+  .dosage-unit { font-size: 30rpx; color: #666; margin-left: 20rpx; }
+}
 
-  /* 表单 */
-  .form-group {
-    padding: 0 30rpx;
-  }
-  .form-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 30rpx 0;
-    border-bottom: 1rpx solid #f0f0f0;
-    &:last-child {
-      border-bottom: none;
-    }
-    .label {
-      font-size: 30rpx;
-      color: #333;
-    }
-    .value-box {
-      display: flex;
-      align-items: center;
-      color: #333;
-      font-size: 30rpx;
-      .val {
-        color: #333;
-      }
-      .val.placeholder {
-        color: #999;
-      }
-      .input-right {
-        text-align: right;
-        font-size: 30rpx;
-        width: 120rpx;
-      }
-      .unit {
-        color: #666;
-        margin-left: 10rpx;
-      }
-      .arrow {
-        margin-left: 10rpx;
-        color: #ccc;
-      }
-    }
-  }
-
-  .delete-btn {
-    text-align: center;
-    color: #ef4444;
-    font-size: 30rpx;
-    padding: 30rpx;
-    margin-top: 20rpx;
-  }
-
-  .bottom-actions {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    background: #fff;
-    padding: 20rpx 30rpx 60rpx;
-    box-shadow: 0 -2rpx 10rpx rgba(0, 0, 0, 0.05);
-    .btn-primary {
-      width: 100%;
-      height: 88rpx;
-      line-height: 88rpx;
-      border-radius: 44rpx;
-      font-size: 32rpx;
-      background: #007aff;
-      color: #fff;
-    }
-  }
-
-  /* 时间选择弹窗 */
-  .custom-mask {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: rgba(0, 0, 0, 0.4);
-    z-index: 999;
-  }
-  .bottom-sheet {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    background: #fff;
-    border-radius: 32rpx 32rpx 0 0;
-    padding-bottom: 60rpx;
-    .sheet-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 30rpx 40rpx;
-      border-bottom: 1rpx solid #f0f0f0;
-      .cancel {
-        color: #ef4444;
-      }
-      .title {
-        font-size: 32rpx;
-        font-weight: bold;
-      }
-      .confirm {
-        color: #007aff;
-      }
-    }
-    .time-picker {
-      width: 100%;
-      height: 400rpx;
-    }
-    .picker-item {
-      line-height: 80rpx;
-      text-align: center;
-      font-size: 32rpx;
-    }
-  }
+/* 删除按钮 */
+.delete-plan-btn {
+  text-align: center;
+  padding: 30rpx;
+  margin-top: 20rpx;
+  color: #dd524d;
+  font-size: 30rpx;
+  background: #fff;
+  border-radius: 20rpx;
+  &:active { background: #f9f9f9; }
+}
 </style>

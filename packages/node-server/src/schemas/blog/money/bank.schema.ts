@@ -23,9 +23,9 @@ export class Bank extends Document {
   @Prop()
   tradeType: string;
 
-  // 银行类型
+  // 账单方式
   @Prop()
-  bankType: number;
+  billMethod: number;
 
   // 凭证类型
   @Prop()
@@ -77,7 +77,7 @@ export class Bank extends Document {
 
   // 银行账单类型
   @Prop()
-  bankBillType: number;
+  billType: number;
 }
 
 export const BankSchema = SchemaFactory.createForClass(Bank);

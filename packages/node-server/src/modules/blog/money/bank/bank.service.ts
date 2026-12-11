@@ -262,7 +262,7 @@ export class BankService {
       Promise.resolve({ userId, body })
         // 分页查询
         .then(async ({ userId, body }) => {
-          const { size, current, tradeTime, tradeOtherPerson, inflowOrOutflow, bankBillType, bankType } = body;
+          const { size, current, tradeTime, tradeOtherPerson, inflowOrOutflow, billType, billMethod } = body;
           const { limit, skip } = PaginateHandle(size, current);
           const findData: FilterQuery<Bank> = { userId };
           if (tradeTime) {
@@ -273,8 +273,8 @@ export class BankService {
           }
           if (tradeOtherPerson) findData.$or = [{ tradeOtherPerson: { $regex: tradeOtherPerson } }, { tradeOtherPersonRemarks: { $regex: tradeOtherPerson } }];
           if (inflowOrOutflow) findData.inflowOrOutflow = inflowOrOutflow;
-          if (bankBillType) findData.bankBillType = bankBillType;
-          if (bankType) findData.bankType = bankType;
+          if (billType) findData.billType = billType;
+          if (billMethod) findData.billMethod = billMethod;
           const total = await this.bankModel.find(findData).count();
           const findArr = await this.bankModel.find(findData).sort({ tradeTime: -1 }).limit(limit).skip(skip);
           const list: ApiBankItem[] = findArr.map(
@@ -283,7 +283,7 @@ export class BankService {
               userId,
               tradeTime,
               tradeType,
-              bankType,
+              billMethod,
               voucherType,
               voucherNo,
               tradeOtherPerson,
@@ -296,13 +296,13 @@ export class BankService {
               inflowOrOutflow,
               explain,
               place,
-              bankBillType,
+              billType,
             }) => ({
               bankId: _id,
               userId,
               tradeTime: nowDateFun(tradeTime),
               tradeType,
-              bankType,
+              bankType: billMethod,
               voucherType,
               voucherNo,
               tradeOtherPerson,
@@ -315,7 +315,7 @@ export class BankService {
               inflowOrOutflow,
               explain,
               place,
-              bankBillType,
+              bankBillType: billType,
             }),
           );
           return {
@@ -344,8 +344,8 @@ export class BankService {
     return (
       Promise.resolve({ body })
         .then(async ({ body }) => {
-          const { bankId, tradeOtherPersonRemarks, inflowOrOutflow, explain, place, bankBillType, otherCost } = body;
-          await this.bankModel.updateOne({ _id: bankId }, { tradeOtherPersonRemarks, inflowOrOutflow, explain, place, bankBillType, otherCost });
+          const { bankId, tradeOtherPersonRemarks, inflowOrOutflow, explain, place, billType, otherCost } = body;
+          await this.bankModel.updateOne({ _id: bankId }, { tradeOtherPersonRemarks, inflowOrOutflow, explain, place, billType, otherCost });
           return {
             code: ApiCode.SUCCESS,
             message: '修改成功！',

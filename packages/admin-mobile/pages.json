@@ -63,6 +63,12 @@
 						"navigationBarTitleText": "用药计划编辑"
 					}
 				},
+{
+					"path": "medicine/medicine-plan-detail",
+					"style": {
+						"navigationBarTitleText": "用药计划详情"
+					}
+				},
 				{
 					"path": "schedule/schedule-edit",
 					"style": {

@@ -1,13 +1,24 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
-import { ArrayMinSize, IsArray, IsIn, IsNotEmpty, IsOptional, IsString, Matches, MaxLength, ValidateNested } from 'class-validator';
+import {
+  ArrayMinSize,
+  IsArray,
+  IsIn,
+  IsInt,
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+  Matches,
+  MaxLength,
+  Min,
+  ValidateNested,
+} from 'class-validator';
 import { IsDateFormat } from 'src/common/validator/is-date-format.validator';
 import { emptyToUndefined } from 'src/common/validator/trans-form';
 
-// ============ 枚举 ============
+// ============ 固定枚举（值域封闭、不会增长的才用 IsIn） ============
 export const INCOME_OR_PAY = ['收入', '支出', '不计收支'] as const;
 export const INFLOW_OR_OUTFLOW = [1, 2] as const;
-export const BANK_BILL_TYPE = [1, 2, 3] as const; // 按业务调整
 
 /** 金额：仅接受数字字符串，最多两位小数 */
 const MONEY_REGEX = /^-?\d+(\.\d{1,2})?$/;
@@ -26,12 +37,12 @@ export class CreateBankDto {
   @Transform(emptyToUndefined)
   tradeType?: string;
 
-  @ApiPropertyOptional({ description: '银行类型' })
-  @IsOptional()
-  @IsString()
-  @MaxLength(50)
-  @Transform(emptyToUndefined)
-  bankType?: string;
+  // ============ 账单方式（原 bankType，字典码，动态增长） ============
+  @ApiProperty({ description: '账单方式（字典码）', example: 1 })
+  @Type(() => Number)
+  @IsInt({ message: '账单方式必须是整数' })
+  @Min(1, { message: '账单方式必须为正整数' })
+  billMethod: number;
 
   @ApiPropertyOptional({ description: '凭证类型' })
   @IsOptional()
@@ -104,7 +115,7 @@ export class CreateBankDto {
   @IsString()
   @MaxLength(500)
   @Transform(emptyToUndefined)
-  explain?: string; // ⚠️ 改名，原 explain 与 Mongoose 方法冲突，后续改
+  explain?: string;
 
   @ApiPropertyOptional({ description: '使用地点' })
   @IsOptional()
@@ -113,10 +124,12 @@ export class CreateBankDto {
   @Transform(emptyToUndefined)
   place?: string;
 
-  @ApiProperty({ description: '银行账单类型', enum: BANK_BILL_TYPE })
+  // ============ 账单类型（原 bankBillType，字典码，动态增长） ============
+  @ApiProperty({ description: '账单类型（字典码）', example: 1 })
   @Type(() => Number)
-  @IsIn(BANK_BILL_TYPE as unknown as number[], { message: '银行账单类型不合法' })
-  bankBillType: number;
+  @IsInt({ message: '账单类型必须是整数' })
+  @Min(1, { message: '账单类型必须为正整数' })
+  billType: number;
 }
 
 export class CreateBankBatchDto {
