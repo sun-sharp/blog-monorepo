@@ -3,10 +3,8 @@
 // ─────────────────────────────────────────────
 // 导航栏颜色
 // ─────────────────────────────────────────────
-// dark
 export const DARK_NAV_BAR_FRONT_COLOR = "#ffffff";
 export const DARK_NAV_BAR_BG_COLOR = "#1b1b1f";
-// light
 export const LIGHT_NAV_BAR_FRONT_COLOR = "#000000";
 export const LIGHT_NAV_BAR_BG_COLOR = "#ffffff";
 
@@ -22,93 +20,6 @@ export interface AppTheme {
   darkCss: Record<string, string>;
 }
 
-/**
- * --u-background: #ffffff;
-    --u-surface: #f7f8fa;
-    --u-text: #303133;
-    --u-theme-mode: light;
-    --u-type-primary: #007aff;
-    --u-type-primary-rgb: 0, 122, 255;
-    --u-type-primary-dark: #2b85e4;
-    --u-type-primary-dark-rgb: 43, 133, 228;
-    --u-type-primary-disabled: #a0cfff;
-    --u-type-primary-disabled-rgb: 160, 207, 255;
-    --u-type-primary-light: #ecf5ff;
-    --u-type-primary-light-rgb: 236, 245, 255;
-    --u-type-success: #4cd964;
-    --u-type-success-rgb: 76, 217, 100;
-    --u-type-success-dark: #18b566;
-    --u-type-success-dark-rgb: 24, 181, 102;
-    --u-type-success-disabled: #71d5a1;
-    --u-type-success-disabled-rgb: 113, 213, 161;
-    --u-type-success-light: #dbf1e1;
-    --u-type-success-light-rgb: 219, 241, 225;
-    --u-type-warning: #f0ad4e;
-    --u-type-warning-rgb: 240, 173, 78;
-    --u-type-warning-dark: #f29100;
-    --u-type-warning-dark-rgb: 242, 145, 0;
-    --u-type-warning-disabled: #fcbd71;
-    --u-type-warning-disabled-rgb: 252, 189, 113;
-    --u-type-warning-light: #fdf6ec;
-    --u-type-warning-light-rgb: 253, 246, 236;
-    --u-type-error: #dd524d;
-    --u-type-error-rgb: 221, 82, 77;
-    --u-type-error-dark: #dd6161;
-    --u-type-error-dark-rgb: 221, 97, 97;
-    --u-type-error-disabled: #fab6b6;
-    --u-type-error-disabled-rgb: 250, 182, 182;
-    --u-type-error-light: #fef0f0;
-    --u-type-error-light-rgb: 254, 240, 240;
-    --u-type-info: #909399;
-    --u-type-info-rgb: 144, 147, 153;
-    --u-type-info-dark: #82848a;
-    --u-type-info-dark-rgb: 130, 132, 138;
-    --u-type-info-disabled: #c8c9cc;
-    --u-type-info-disabled-rgb: 200, 201, 204;
-    --u-type-info-light: #f4f4f5;
-    --u-type-info-light-rgb: 244, 244, 245;
-    --u-white-color: #ffffff;
-    --u-white-color-rgb: 255, 255, 255;
-    --u-black-color: #000000;
-    --u-black-color-rgb: 0, 0, 0;
-    --u-main-color: #000000;
-    --u-main-color-rgb: 0, 0, 0;
-    --u-content-color: #333333;
-    --u-content-color-rgb: 51, 51, 51;
-    --u-tips-color: #808080;
-    --u-tips-color-rgb: 128, 128, 128;
-    --u-light-color: #c0c0c0;
-    --u-light-color-rgb: 192, 192, 192;
-    --u-border-color: #c8c7cc;
-    --u-border-color-rgb: 200, 199, 204;
-    --u-divider-color: #e4e7ed;
-    --u-divider-color-rgb: 228, 231, 237;
-    --u-mask-color: rgba(0, 0, 0, 0.4);
-    --u-shadow-color: rgba(0, 0, 0, 0.1);
-    --u-bg-color: #f8f8f8;
-    --u-bg-color-rgb: 248, 248, 248;
-    --u-bg-white: #ffffff;
-    --u-bg-white-rgb: 255, 255, 255;
-    --u-bg-gray-light: #f1f1f1;
-    --u-bg-gray-light-rgb: 241, 241, 241;
-    --u-bg-gray-dark: #2f343c;
-    --u-bg-gray-dark-rgb: 47, 52, 60;
-    --u-bg-black: #000000;
-    --u-bg-black-rgb: 0, 0, 0;
-    --y-card-bg: #ffffff;
-    --y-card-bg-rgb: 255, 255, 255;
-    --y-bg-hover: #f1f1f1;
-    --y-bg-hover-rgb: 241, 241, 241;
-    --y-border-color: #c8c7cc;
-    --y-border-color-rgb: 200, 199, 204;
-    --y-input-bg: #ffffff;
-    --y-input-bg-rgb: 255, 255, 255;
- */
-
-// ─────────────────────────────────────────────
-// 共享 CSS 变量（y- 前缀，所有主题通用）
-// --y-card-bg 仅作兜底，各主题按 bgColor 覆盖
-// ─────────────────────────────────────────────
 const SHARED_CSS: Record<string, string> = {
   "--y-card-bg": "#ffffff",
   "--y-bg-hover": "#f1f1f1",
@@ -127,7 +38,7 @@ const SHARED_DARK_CSS: Record<string, string> = {
 };
 
 // ─────────────────────────────────────────────
-// 主题定义
+// 主题定义（color / darkColor 已补全全部 uview 键）
 // ─────────────────────────────────────────────
 
 /** 默认蓝 */
@@ -136,27 +47,97 @@ export const THEME_DEFAULT: AppTheme = {
   label: "默认蓝",
   color: {
     primary: "#007aff",
+    primaryDark: "#2b85e4",
+    primaryDisabled: "#a0cfff",
+    primaryLight: "#ecf5ff",
+
     success: "#4cd964",
+    successDark: "#18b566",
+    successDisabled: "#71d5a1",
+    successLight: "#dbf1e1",
+
     warning: "#f0ad4e",
+    warningDark: "#f29100",
+    warningDisabled: "#fcbd71",
+    warningLight: "#fdf6ec",
+
     error: "#dd524d",
+    errorDark: "#dd6161",
+    errorDisabled: "#fab6b6",
+    errorLight: "#fef0f0",
+
+    info: "#909399",
+    infoDark: "#82848a",
+    infoDisabled: "#c8c9cc",
+    infoLight: "#f4f4f5",
+
     mainColor: "#000000",
     contentColor: "#333333",
     tipsColor: "#808080",
     lightColor: "#c0c0c0",
-    bgColor: "#f8f8f8",
     borderColor: "#c8c7cc",
+    dividerColor: "#e4e7ed",
+
+    bgColor: "#f8f8f8",
+    bgWhite: "#ffffff",
+    bgGrayLight: "#f1f1f1",
+    bgGrayDark: "#2f343c",
+    bgBlack: "#000000",
+
+    whiteColor: "#ffffff",
+    blackColor: "#000000",
+
+    maskColor: "rgba(0, 0, 0, 0.4)",
+    shadowColor: "rgba(0, 0, 0, 0.1)",
   },
   css: {
     ...SHARED_CSS,
     "--y-card-bg": "#ffffff",
   },
   darkColor: {
+    primary: "#007aff",
+    primaryDark: "#2b85e4",
+    primaryDisabled: "#a0cfff",
+    primaryLight: "#ecf5ff",
+
+    success: "#4cd964",
+    successDark: "#18b566",
+    successDisabled: "#71d5a1",
+    successLight: "#dbf1e1",
+
+    warning: "#f0ad4e",
+    warningDark: "#f29100",
+    warningDisabled: "#fcbd71",
+    warningLight: "#fdf6ec",
+
+    error: "#dd524d",
+    errorDark: "#dd6161",
+    errorDisabled: "#fab6b6",
+    errorLight: "#fef0f0",
+
+    info: "#909399",
+    infoDark: "#82848a",
+    infoDisabled: "#c8c9cc",
+    infoLight: "#f4f4f5",
+
     mainColor: "#e8e8ea",
     contentColor: "#b0b3b8",
     tipsColor: "#7d8085",
     lightColor: "#7d8085",
-    bgColor: "#1b1b1f",
     borderColor: "#2c2c30",
+    dividerColor: "#2c2c30",
+
+    bgColor: "#1b1b1f",
+    bgWhite: "#2c2c30",
+    bgGrayLight: "#2c2c30",
+    bgGrayDark: "#2f343c",
+    bgBlack: "#000000",
+
+    whiteColor: "#ffffff",
+    blackColor: "#000000",
+
+    maskColor: "rgba(0, 0, 0, 0.6)",
+    shadowColor: "rgba(0, 0, 0, 0.3)",
   },
   darkCss: {
     ...SHARED_DARK_CSS,
@@ -170,17 +151,48 @@ export const THEME_MINT: AppTheme = {
   label: "薄荷绿",
   color: {
     primary: "#10b981",
-    primaryDisabled: "#a0cfff",
-    primaryLight: "#ecf5ff",
+    primaryDark: "#059669",
+    primaryDisabled: "#6ee7b7",
+    primaryLight: "#d1fae5",
+
     success: "#34d399",
+    successDark: "#10b981",
+    successDisabled: "#6ee7b7",
+    successLight: "#ecfdf5",
+
     warning: "#f59e0b",
+    warningDark: "#d97706",
+    warningDisabled: "#fcd34d",
+    warningLight: "#fffbeb",
+
     error: "#ef4444",
+    errorDark: "#dc2626",
+    errorDisabled: "#fca5a5",
+    errorLight: "#fef2f2",
+
+    info: "#9ca3af",
+    infoDark: "#6b7280",
+    infoDisabled: "#d1d5db",
+    infoLight: "#f9fafb",
+
     mainColor: "#1f2937",
     contentColor: "#6b7280",
     tipsColor: "#9ca3af",
     lightColor: "#d1d5db",
-    bgColor: "#ffffff",
     borderColor: "#e5e7eb",
+    dividerColor: "#f3f4f6",
+
+    bgColor: "#ffffff",
+    bgWhite: "#ffffff",
+    bgGrayLight: "#f3f4f6",
+    bgGrayDark: "#374151",
+    bgBlack: "#000000",
+
+    whiteColor: "#ffffff",
+    blackColor: "#000000",
+
+    maskColor: "rgba(0, 0, 0, 0.4)",
+    shadowColor: "rgba(16, 185, 129, 0.1)",
   },
   css: {
     ...SHARED_CSS,
@@ -188,12 +200,49 @@ export const THEME_MINT: AppTheme = {
     "--y-border-color": "#e5e7eb",
   },
   darkColor: {
+    primary: "#10b981",
+    primaryDark: "#059669",
+    primaryDisabled: "#065f46",
     primaryLight: "#34d399",
+
+    success: "#34d399",
+    successDark: "#10b981",
+    successDisabled: "#065f46",
+    successLight: "#064e3b",
+
+    warning: "#f59e0b",
+    warningDark: "#d97706",
+    warningDisabled: "#78350f",
+    warningLight: "#451a03",
+
+    error: "#ef4444",
+    errorDark: "#dc2626",
+    errorDisabled: "#7f1d1d",
+    errorLight: "#450a0a",
+
+    info: "#6b7280",
+    infoDark: "#4b5563",
+    infoDisabled: "#374151",
+    infoLight: "#1f2937",
+
     mainColor: "#f3f4f6",
     contentColor: "#9ca3af",
     tipsColor: "#6b7280",
-    bgColor: "#111827",
+    lightColor: "#4b5563",
     borderColor: "#374151",
+    dividerColor: "#1f2937",
+
+    bgColor: "#111827",
+    bgWhite: "#1f2937",
+    bgGrayLight: "#1f2937",
+    bgGrayDark: "#374151",
+    bgBlack: "#000000",
+
+    whiteColor: "#ffffff",
+    blackColor: "#000000",
+
+    maskColor: "rgba(0, 0, 0, 0.6)",
+    shadowColor: "rgba(0, 0, 0, 0.3)",
   },
   darkCss: {
     ...SHARED_DARK_CSS,
@@ -211,52 +260,48 @@ export const THEME_VIOLET: AppTheme = {
   label: "紫罗兰",
   color: {
     primary: "#7c3aed",
-    primaryDisabled: "#6d5c8a",
-    primaryLight: "#d2bcf8",
+    primaryDark: "#6d28d9",
+    primaryDisabled: "#c4b5fd",
+    primaryLight: "#ede9fe",
+
     success: "#10b981",
+    successDark: "#059669",
+    successDisabled: "#6ee7b7",
+    successLight: "#d1fae5",
+
     warning: "#f59e0b",
+    warningDark: "#d97706",
+    warningDisabled: "#fcd34d",
+    warningLight: "#fef3c7",
+
     error: "#ef4444",
+    errorDark: "#dc2626",
+    errorDisabled: "#fca5a5",
+    errorLight: "#fee2e2",
+
+    info: "#a78bfa",
+    infoDark: "#8b5cf6",
+    infoDisabled: "#ddd6fe",
+    infoLight: "#f5f3ff",
+
     mainColor: "#1e1b4b",
     contentColor: "#6b7280",
     tipsColor: "#9ca3af",
     lightColor: "#d1d5db",
-    bgColor: "#faf5ff",
     borderColor: "#e9d5ff",
-    // 'primary'
-    // | 'primaryDark'
-    // | 'primaryDisabled'
-    // | 'primaryLight'
-    // | 'bgColor'
-    // | 'bgWhite'
-    // | 'bgGrayLight'
-    // | 'bgGrayDark'
-    // | 'bgBlack'
-    // | 'info'
-    // | 'infoDark'
-    // | 'infoDisabled'
-    // | 'infoLight'
-    // | 'warning'
-    // | 'warningDark'
-    // | 'warningDisabled'
-    // | 'warningLight'
-    // | 'error'
-    // | 'errorDark'
-    // | 'errorDisabled'
-    // | 'errorLight'
-    // | 'success'
-    // | 'successDark'
-    // | 'successDisabled'
-    // | 'successLight'
-    // | 'mainColor'
-    // | 'contentColor'
-    // | 'tipsColor'
-    // | 'lightColor'
-    // | 'borderColor'
-    // | 'whiteColor'
-    // | 'blackColor'
-    // | 'dividerColor'
-    // | 'maskColor'
-    // | 'shadowColor'
+    dividerColor: "#f3e8ff",
+
+    bgColor: "#faf5ff",
+    bgWhite: "#ffffff",
+    bgGrayLight: "#f3e8ff",
+    bgGrayDark: "#4c1d95",
+    bgBlack: "#000000",
+
+    whiteColor: "#ffffff",
+    blackColor: "#000000",
+
+    maskColor: "rgba(30, 27, 75, 0.4)",
+    shadowColor: "rgba(124, 58, 237, 0.12)",
   },
   css: {
     ...SHARED_CSS,
@@ -264,12 +309,49 @@ export const THEME_VIOLET: AppTheme = {
     "--y-border-color": "#e9d5ff",
   },
   darkColor: {
-    primaryLight: "#a78bfa",
+    primary: "#a78bfa",
+    primaryDark: "#8b5cf6",
+    primaryDisabled: "#4c1d95",
+    primaryLight: "#ede9fe",
+
+    success: "#34d399",
+    successDark: "#10b981",
+    successDisabled: "#064e3b",
+    successLight: "#022c22",
+
+    warning: "#fbbf24",
+    warningDark: "#f59e0b",
+    warningDisabled: "#78350f",
+    warningLight: "#451a03",
+
+    error: "#f87171",
+    errorDark: "#ef4444",
+    errorDisabled: "#7f1d1d",
+    errorLight: "#450a0a",
+
+    info: "#8b5cf6",
+    infoDark: "#7c3aed",
+    infoDisabled: "#4c1d95",
+    infoLight: "#2e1065",
+
     mainColor: "#ede9fe",
     contentColor: "#a78bfa",
     tipsColor: "#7c3aed",
-    bgColor: "#1a1025",
+    lightColor: "#6d28d9",
     borderColor: "#3b2a5a",
+    dividerColor: "#2d1b4e",
+
+    bgColor: "#1a1025",
+    bgWhite: "#2d1b4e",
+    bgGrayLight: "#2d1b4e",
+    bgGrayDark: "#3b2a5a",
+    bgBlack: "#000000",
+
+    whiteColor: "#ffffff",
+    blackColor: "#000000",
+
+    maskColor: "rgba(0, 0, 0, 0.6)",
+    shadowColor: "rgba(0, 0, 0, 0.35)",
   },
   darkCss: {
     ...SHARED_DARK_CSS,
@@ -287,15 +369,48 @@ export const THEME_EMBER: AppTheme = {
   label: "琥珀橙",
   color: {
     primary: "#f97316",
+    primaryDark: "#ea580c",
+    primaryDisabled: "#fdba74",
+    primaryLight: "#ffedd5",
+
     success: "#22c55e",
+    successDark: "#16a34a",
+    successDisabled: "#86efac",
+    successLight: "#f0fdf4",
+
     warning: "#eab308",
+    warningDark: "#ca8a04",
+    warningDisabled: "#fde047",
+    warningLight: "#fefce8",
+
     error: "#dc2626",
+    errorDark: "#b91c1c",
+    errorDisabled: "#fca5a5",
+    errorLight: "#fef2f2",
+
+    info: "#a8a29e",
+    infoDark: "#78716c",
+    infoDisabled: "#d6d3d1",
+    infoLight: "#fafaf9",
+
     mainColor: "#292524",
     contentColor: "#78716c",
     tipsColor: "#a8a29e",
     lightColor: "#d6d3d1",
-    bgColor: "#fff7ed",
     borderColor: "#fed7aa",
+    dividerColor: "#ffedd5",
+
+    bgColor: "#fff7ed",
+    bgWhite: "#ffffff",
+    bgGrayLight: "#ffedd5",
+    bgGrayDark: "#7c2d12",
+    bgBlack: "#000000",
+
+    whiteColor: "#ffffff",
+    blackColor: "#000000",
+
+    maskColor: "rgba(41, 37, 36, 0.4)",
+    shadowColor: "rgba(249, 115, 22, 0.12)",
   },
   css: {
     ...SHARED_CSS,
@@ -303,12 +418,49 @@ export const THEME_EMBER: AppTheme = {
     "--y-border-color": "#fed7aa",
   },
   darkColor: {
-    primaryLight: "#fb923c",
+    primary: "#fb923c",
+    primaryDark: "#f97316",
+    primaryDisabled: "#7c2d12",
+    primaryLight: "#ffedd5",
+
+    success: "#4ade80",
+    successDark: "#22c55e",
+    successDisabled: "#14532d",
+    successLight: "#052e16",
+
+    warning: "#facc15",
+    warningDark: "#eab308",
+    warningDisabled: "#713f12",
+    warningLight: "#422006",
+
+    error: "#f87171",
+    errorDark: "#ef4444",
+    errorDisabled: "#7f1d1d",
+    errorLight: "#450a0a",
+
+    info: "#78716c",
+    infoDark: "#57534e",
+    infoDisabled: "#44403c",
+    infoLight: "#292524",
+
     mainColor: "#fef3c7",
     contentColor: "#d6d3d1",
     tipsColor: "#a8a29e",
-    bgColor: "#1c1410",
+    lightColor: "#78716c",
     borderColor: "#3f2d1f",
+    dividerColor: "#2a1f17",
+
+    bgColor: "#1c1410",
+    bgWhite: "#2a1f17",
+    bgGrayLight: "#2a1f17",
+    bgGrayDark: "#3f2d1f",
+    bgBlack: "#000000",
+
+    whiteColor: "#ffffff",
+    blackColor: "#000000",
+
+    maskColor: "rgba(0, 0, 0, 0.6)",
+    shadowColor: "rgba(0, 0, 0, 0.35)",
   },
   darkCss: {
     ...SHARED_DARK_CSS,
@@ -326,15 +478,48 @@ export const THEME_MOURNING: AppTheme = {
   label: "哀悼",
   color: {
     primary: "#4b5563",
+    primaryDark: "#374151",
+    primaryDisabled: "#9ca3af",
+    primaryLight: "#e5e7eb",
+
     success: "#6b7280",
+    successDark: "#4b5563",
+    successDisabled: "#9ca3af",
+    successLight: "#f3f4f6",
+
     warning: "#9ca3af",
+    warningDark: "#6b7280",
+    warningDisabled: "#d1d5db",
+    warningLight: "#f9fafb",
+
     error: "#9f1239",
+    errorDark: "#881337",
+    errorDisabled: "#fda4af",
+    errorLight: "#fff1f2",
+
+    info: "#9ca3af",
+    infoDark: "#6b7280",
+    infoDisabled: "#d1d5db",
+    infoLight: "#f3f4f6",
+
     mainColor: "#1f2937",
     contentColor: "#6b7280",
     tipsColor: "#9ca3af",
     lightColor: "#d1d5db",
-    bgColor: "#f3f4f6",
     borderColor: "#e5e7eb",
+    dividerColor: "#f3f4f6",
+
+    bgColor: "#f3f4f6",
+    bgWhite: "#ffffff",
+    bgGrayLight: "#e5e7eb",
+    bgGrayDark: "#374151",
+    bgBlack: "#000000",
+
+    whiteColor: "#ffffff",
+    blackColor: "#000000",
+
+    maskColor: "rgba(0, 0, 0, 0.4)",
+    shadowColor: "rgba(0, 0, 0, 0.1)",
   },
   css: {
     ...SHARED_CSS,
@@ -344,12 +529,49 @@ export const THEME_MOURNING: AppTheme = {
     "--y-input-bg": "#ffffff",
   },
   darkColor: {
+    primary: "#6b7280",
+    primaryDark: "#4b5563",
+    primaryDisabled: "#374151",
+    primaryLight: "#1f2937",
+
+    success: "#6b7280",
+    successDark: "#4b5563",
+    successDisabled: "#374151",
+    successLight: "#1f2937",
+
+    warning: "#9ca3af",
+    warningDark: "#6b7280",
+    warningDisabled: "#4b5563",
+    warningLight: "#1f2937",
+
+    error: "#be123c",
+    errorDark: "#9f1239",
+    errorDisabled: "#4c0519",
+    errorLight: "#1c0510",
+
+    info: "#6b7280",
+    infoDark: "#4b5563",
+    infoDisabled: "#374151",
+    infoLight: "#1f2937",
+
     mainColor: "#e5e7eb",
     contentColor: "#9ca3af",
     tipsColor: "#6b7280",
     lightColor: "#4b5563",
-    bgColor: "#0f1115",
     borderColor: "#262b33",
+    dividerColor: "#1a1e24",
+
+    bgColor: "#0f1115",
+    bgWhite: "#1a1e24",
+    bgGrayLight: "#1a1e24",
+    bgGrayDark: "#262b33",
+    bgBlack: "#000000",
+
+    whiteColor: "#ffffff",
+    blackColor: "#000000",
+
+    maskColor: "rgba(0, 0, 0, 0.65)",
+    shadowColor: "rgba(0, 0, 0, 0.4)",
   },
   darkCss: {
     ...SHARED_DARK_CSS,
@@ -370,7 +592,6 @@ export const THEME_LIST: AppTheme[] = [THEME_DEFAULT, THEME_MINT, THEME_VIOLET, 
 
 export const DEFAULT_THEME_NAME = "default";
 
-/** 主题切换 UI 预览色（用于取色圆点/色块） */
 export const THEME_PREVIEW_COLORS: Record<string, string> = {
   default: "#007aff",
   mint: "#10b981",
@@ -379,7 +600,6 @@ export const THEME_PREVIEW_COLORS: Record<string, string> = {
   mourning: "#4b5563",
 };
 
-/** 主题名称 -> label 快速查询 */
 export const THEME_LABEL_MAP: Record<string, string> = THEME_LIST.reduce(
   (acc, t) => {
     acc[t.name] = t.label;

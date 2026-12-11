@@ -747,7 +747,7 @@
   }
 
   .list-page-content {
-    padding: 0 20rpx;
+    padding: 10rpx 20rpx;
   }
 
   .list-page-loading,

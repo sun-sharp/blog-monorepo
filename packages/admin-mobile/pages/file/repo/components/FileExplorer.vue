@@ -312,8 +312,8 @@
   }
 
   .list {
-    background: #fff;
-    margin-top: 16rpx;
+    background: var(--y-card-bg);
+    padding: 16rpx 0;
   }
 
   .list-item {
@@ -337,7 +337,7 @@
     .item-name {
       margin-left: 20rpx;
       font-size: 30rpx;
-      color: #303133;
+      color: $u-main-color;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;

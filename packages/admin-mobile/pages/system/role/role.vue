@@ -84,10 +84,6 @@
     padding: 24rpx;
     margin: 0 0 16rpx;
 
-    &:first-child {
-      margin-top: 12rpx;
-    }
-
     &:active {
       opacity: 0.85;
     }

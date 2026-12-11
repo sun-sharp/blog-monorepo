@@ -316,6 +316,10 @@
     gap: 10rpx;
   }
 
+  .mobile-scroll-content {
+    padding-bottom: 10rpx;
+  }
+
   .home-stats-header {
     display: flex;
     justify-content: space-between;

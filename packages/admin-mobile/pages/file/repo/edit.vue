@@ -201,7 +201,7 @@
     height: 100%;
     /* #endif */
     overflow: hidden;
-    background: #fff;
+    background: $u-bg-color;
     box-sizing: border-box;
     overscroll-behavior-y: contain;
   }
@@ -210,8 +210,8 @@
     flex-shrink: 0;
     padding: 20rpx 30rpx;
     font-size: 24rpx;
-    color: #909399;
-    background: #f5f6f8;
+    color: $u-content-color;
+    background: $u-bg-gray-light;
     word-break: break-all;
   }
 
@@ -223,7 +223,7 @@
     justify-content: flex-end;
     gap: 48rpx;
     padding: 16rpx 30rpx;
-    background: #fff;
+    background: $u-bg-color;
     border-bottom: 1rpx solid #ebeef5;
   }
 
@@ -236,7 +236,7 @@
 
   .toolbar-label {
     font-size: 30rpx;
-    color: #606266;
+    color: $u-light-color;
   }
 
   .center {

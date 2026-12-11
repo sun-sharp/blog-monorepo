@@ -36,7 +36,8 @@ page {
 }
 
 .mobile-scroll-content {
-  padding: 0 20rpx;
+  box-size: border-box;
+  padding: 10rpx 20rpx;
 }
 
 .mobile-edit-card {
@@ -80,10 +81,6 @@ page {
 
 & + & {
   margin-bottom: 16rpx;
-}
-
-&:first-child {
-margin-top: 10rpx;
 }
 }
 
