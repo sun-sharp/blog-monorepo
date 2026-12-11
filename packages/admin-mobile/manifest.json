@@ -6,7 +6,8 @@
     "versionCode": 4531,
     "transformPx": false,
     "app-plus": {
-        "darkmode": true,
+    "darkmode": true,
+    "themeLocation": "theme.json",
         "usingComponents": true,
         "nvueStyleCompiler": "uni-app",
         "compilerVersion": 3,
@@ -63,7 +64,9 @@
         "setting": {
             "urlCheck": false
         },
-        "usingComponents": true
+        "usingComponents": true,
+    "darkmode": true,
+    "themeLocation": "theme.json"
     },
     "mp-alipay": {
         "usingComponents": true
@@ -79,6 +82,8 @@
     },
     "vueVersion": "3",
     "h5": {
+    "darkmode": true,
+    "themeLocation": "theme.json",
         "devServer": {
             "port": 7444,
             "proxy": {
@@ -118,6 +123,8 @@
         }
     },
     "app-harmony": {
+    "darkmode": true,
+    "themeLocation": "theme.json",
         "distribute": {
             "bundleName": "sun.sharp.huawei",
             "deviceTypes": [

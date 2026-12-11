@@ -236,7 +236,7 @@
 
   .toolbar-label {
     font-size: 30rpx;
-    color: $u-light-color;
+    color: $u-content-color;
   }
 
   .center {

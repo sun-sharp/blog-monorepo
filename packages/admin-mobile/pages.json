@@ -323,10 +323,9 @@
 		}
 	},
 	"globalStyle": {
-		"navigationBarTextStyle": "black",
-		"navigationBarTitleText": "管理后台",
-		"navigationBarBackgroundColor": "#ffffff",
-		"backgroundColor": "#f8f8f8"
+                "navigationBarBackgroundColor": "@navBgColor",
+                "navigationBarTextStyle": "@navTxtStyle",
+		"navigationBarTitleText": "管理后台"
 	},
 	"uniIdRouter": {}
 }

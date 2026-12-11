@@ -37,6 +37,7 @@ export function useAppTheme() {
   function toggleTheme() {
     const next = isDark.value ? 'light' : 'dark';
     setDarkMode(next);
+    uni.setAppTheme({ theme: next });
     uni.showToast({
       title: next === 'dark' ? '已开启深色模式' : '已开启浅色模式',
       icon: 'none',

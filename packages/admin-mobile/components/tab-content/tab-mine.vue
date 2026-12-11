@@ -13,9 +13,11 @@
         </view>
 
         <!-- 暗色切换 -->
+       <!-- #ifndef H5 -->
         <view class="mine-tool-btn" @click="toggleTheme">
           <u-icon :name="!isDark ? 'yueliang' : 'taiyang'" custom-prefix="sharp-icon" size="40" :color="!isDark ? '#333' : '#F9C626'" />
         </view>
+        <!-- #endif -->
       </view>
     </view>
 
