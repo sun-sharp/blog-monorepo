@@ -26,8 +26,8 @@ export class BankController {
   @UseInterceptors(FileInterceptor('file'))
   @Post('upload')
   @HttpCode(ApiHttpStatus.SUCCESS)
-  upload(@UploadedFile() file: UploadBankDto, @Body('bankType') bankType: number, @Query('bankType') queryBankType: number) {
-    return this.bankService.upload(file, bankType || queryBankType);
+  upload(@UploadedFile() file: UploadBankDto, @Body('billMethod') billMethod: number, @Query('billMethod') queryBillMethod: number) {
+    return this.bankService.upload(file, billMethod || queryBillMethod);
   }
 
   @Post('batch-save')
@@ -58,8 +58,8 @@ export class BankController {
 
   @Get('download')
   @ApiOperation({ summary: '下载银行账单模版文件' })
-  downloadFile(@Res() res: Response, @Query('bankType') bankType: number) {
-    this.bankService.downloadFile(res, bankType);
+  downloadFile(@Res() res: Response, @Query('billMethod') billMethod: number) {
+    this.bankService.downloadFile(res, billMethod);
   }
 
   @Delete('remove/:bankId')

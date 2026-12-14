@@ -1,22 +1,20 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { Transform } from 'class-transformer';
-import { IsIn, IsOptional, IsString } from 'class-validator';
+import { Transform, Type } from 'class-transformer';
+import { IsIn, IsInt, IsOptional, IsString, Min } from 'class-validator';
 import { PaginateDto } from 'src/common/paginate/paginate.dto';
 import { emptyToUndefined, toOptionalNumber } from 'src/common/validator/trans-form';
 
 // 与 CreateBankCardDto / CreateBankDto / UploadBankDto 共用
-const BANK_TYPES = [1, 2, 3, 4, 5] as const;
 const CARD_STATUS = [1, 2] as const;
 
 export class PageBankCardDto extends PaginateDto {
   @ApiPropertyOptional({
-    description: '银行类型(1-工商 2-农业 3-建设 4-民生 5-招商)',
-    enum: BANK_TYPES,
+    description: '账单方式',
   })
-  @IsOptional()
-  @Transform(toOptionalNumber) // ?bankType=1 → 1
-  @IsIn(BANK_TYPES as unknown as number[], { message: '银行类型不合法' })
-  bankType?: number;
+  @Type(() => Number)
+  @IsInt({ message: '账单方式必须是整数' })
+  @Min(1, { message: '账单方式必须为正整数' })
+  billMethod?: number;
 
   @ApiPropertyOptional({ description: '卡号（支持模糊匹配，可只传后几位）' })
   @IsOptional()

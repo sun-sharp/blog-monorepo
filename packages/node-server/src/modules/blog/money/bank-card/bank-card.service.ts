@@ -30,7 +30,7 @@ export class BankCardService {
     return Promise.resolve({ userId, body: createBankCardDto })
       .then(async ({ userId, body }) => {
         // 同一用户同一银行同一卡号只允许一条
-        const find = await this.bankCardModel.findOne({ userId, bankType: body.bankType, cardNo: body.cardNo });
+        const find = await this.bankCardModel.findOne({ userId, billMethod: body.billMethod, cardNo: body.cardNo });
         if (find) throw '该卡号已存在，请直接修改！';
         await this.bankCardModel.create({
           ...body,
@@ -60,17 +60,17 @@ export class BankCardService {
   public findPage(userId: string, body: PageBankCardDto): Promise<IResponse> {
     return Promise.resolve({ userId, body })
       .then(async ({ userId, body }) => {
-        const { size, current, bankType, cardNo, status } = body;
+        const { size, current, billMethod, cardNo, status } = body;
         const { limit, skip } = PaginateHandle(size, current);
         const findData: FilterQuery<BankCard> = { userId };
-        if (bankType) findData.bankType = bankType;
+        if (billMethod) findData.billMethod = billMethod;
         if (cardNo) findData.cardNo = { $regex: cardNo };
         if (status) findData.status = status;
         const total = await this.bankCardModel.find(findData).count();
-        const findArr = await this.bankCardModel.find(findData).sort({ bankType: 1, createTime: -1 }).limit(limit).skip(skip);
-        const list: ApiBankCardItem[] = findArr.map(({ _id, bankType, voucherType, cardNo, status, cardRemark, replaceCardNo, oldCardNo, replaceTime }) => ({
+        const findArr = await this.bankCardModel.find(findData).sort({ billMethod: 1, createTime: -1 }).limit(limit).skip(skip);
+        const list: ApiBankCardItem[] = findArr.map(({ _id, billMethod, voucherType, cardNo, status, cardRemark, replaceCardNo, oldCardNo, replaceTime }) => ({
           bankCardId: _id,
-          bankType,
+          billMethod,
           voucherType,
           cardNo,
           status,
@@ -106,7 +106,7 @@ export class BankCardService {
         if (!m) throw '银行卡片不存在';
         const result: ApiBankCardItem = {
           bankCardId: m._id,
-          bankType: m.bankType,
+          billMethod: m.billMethod,
           voucherType: m.voucherType,
           cardNo: m.cardNo,
           status: m.status,
@@ -138,8 +138,8 @@ export class BankCardService {
   public update(body: UpdateBankCardDto): Promise<IResponse> {
     return Promise.resolve({ body })
       .then(async ({ body }) => {
-        const { bankCardId, bankType, voucherType, status, cardRemark, replaceCardNo, oldCardNo, replaceTime } = body;
-        const updateData: any = { bankType, voucherType, status, cardRemark, replaceCardNo, oldCardNo };
+        const { bankCardId, billMethod, voucherType, status, cardRemark, replaceCardNo, oldCardNo, replaceTime } = body;
+        const updateData: any = { billMethod, voucherType, status, cardRemark, replaceCardNo, oldCardNo };
         if (replaceTime) updateData.replaceTime = new Date(replaceTime);
         await this.bankCardModel.updateOne({ _id: bankCardId }, updateData);
         return {
@@ -182,11 +182,11 @@ export class BankCardService {
   /**
    * @description: 校验卡号是否已报废
    * @param {string} userId
-   * @param {number} bankType
+   * @param {number} billMethod
    * @param {string} cardNo
    * @return {Promise<BankCard | null>}
    */
-  public findByCard(userId: string, bankType: number, cardNo: string): Promise<BankCard | null> {
-    return this.bankCardModel.findOne({ userId, bankType, cardNo });
+  public findByCard(userId: string, billMethod: number, cardNo: string): Promise<BankCard | null> {
+    return this.bankCardModel.findOne({ userId, billMethod, cardNo });
   }
 }

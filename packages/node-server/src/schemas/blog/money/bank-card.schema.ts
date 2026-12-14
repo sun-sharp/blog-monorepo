@@ -16,9 +16,9 @@ export class BankCard extends Document {
   @Prop()
   userId: string;
 
-  // 银行类型
+  // 账单方式
   @Prop()
-  bankType: number;
+  billMethod: number;
 
   // 凭证类型(1存折/2储蓄卡/3信用卡)
   @Prop()

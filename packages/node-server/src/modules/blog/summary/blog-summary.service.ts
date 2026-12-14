@@ -37,7 +37,7 @@ const billUploadTypeNameMap: Record<number, string> = {
 };
 
 // 银行类型(与 bankExcelCellMap 的 key 对应)
-const bankTypeNameMap: Record<number, string> = {
+const billMethodNameMap: Record<number, string> = {
   1: '工商银行',
   2: '农业银行',
   3: '建设银行',
@@ -95,7 +95,7 @@ export class BlogSummaryService {
         const bankChildren: ApiHomeStatFinancialTypeCount[] = (bankTypeGroup || [])
           .map((m) => ({
             source: `bank_${m._id}`,
-            label: bankTypeNameMap[m._id] || `银行${m._id}`,
+            label: billMethodNameMap[m._id] || `银行${m._id}`,
             count: m.count,
           }))
           .sort((a, b) => a.count - b.count);

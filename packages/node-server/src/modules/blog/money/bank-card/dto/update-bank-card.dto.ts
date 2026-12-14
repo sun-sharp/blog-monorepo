@@ -1,11 +1,10 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
-import { IsIn, IsMongoId, IsNotEmpty, IsOptional, IsString, Matches, MaxLength } from 'class-validator';
+import { IsIn, IsInt, IsMongoId, IsNotEmpty, IsOptional, IsString, Matches, MaxLength, Min } from 'class-validator';
 import { IsDateFormat } from 'src/common/validator/is-date-format.validator';
 import { emptyToUndefined } from 'src/common/validator/trans-form';
 
 // 与 CreateBankCardDto / CreateBankDto / PageBankCardDto / UploadBankDto 共用
-const BANK_TYPES = [1, 2, 3, 4, 5] as const;
 const VOUCHER_TYPES = [1, 2, 3] as const;
 const CARD_STATUS = [1, 2] as const;
 
@@ -18,13 +17,12 @@ export class UpdateBankCardDto {
   readonly bankCardId: string;
 
   @ApiPropertyOptional({
-    description: '银行类型(1-工商 2-农业 3-建设 4-民生 5-招商)',
-    enum: BANK_TYPES,
+    description: '账单方式',
   })
-  @IsOptional()
   @Type(() => Number)
-  @IsIn(BANK_TYPES as unknown as number[], { message: '银行类型不合法' })
-  bankType?: number;
+  @IsInt({ message: '账单方式必须是整数' })
+  @Min(1, { message: '账单方式必须为正整数' })
+  billMethod?: number;
 
   @ApiPropertyOptional({
     description: '凭证类型(1存折/2储蓄卡/3信用卡)',

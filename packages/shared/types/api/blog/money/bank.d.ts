@@ -7,8 +7,8 @@ export interface BankBaseFields {
   tradeTime: string;
   // 交易类型
   tradeType: string;
-  // 银行类型
-  bankType: number;
+  // 账单方式
+  billMethod: number;
   // 凭证类型
   voucherType: number;
   // 凭证号码
@@ -37,7 +37,7 @@ export interface BankCreateFields {
     // 流入/流出
   inflowOrOutflow: number;
   // 银行账单类型
-  bankBillType: number;
+  billType: number;
 }
 
 /** 银行账单 ID */
@@ -82,7 +82,7 @@ export type ApiBankBatchSaveData = {
  */
 export type ApiBankUpdateData = ApiBankId &
   Pick<BankBaseFields, 'otherCost' | 'tradeOtherPersonRemarks' | 'explain' | 'place'> &
-  Pick<BankCreateFields, 'inflowOrOutflow' | 'bankBillType'>;
+  Pick<BankCreateFields, 'inflowOrOutflow' | 'billType'>;
 
 /**
  * @description: 银行账单导入数据
@@ -93,8 +93,8 @@ export type ApiBankUpload = BankBaseFields & BankCreateFields;
  * @description: 银行账单查询传参
  */
 export type ApiBankSearchParams = Partial<
-  Pick<BankBaseFields, 'tradeOtherPerson' | 'bankType'> &
-    Pick<BankCreateFields, 'inflowOrOutflow' | 'bankBillType'>
+  Pick<BankBaseFields, 'tradeOtherPerson' | 'billMethod'> &
+    Pick<BankCreateFields, 'inflowOrOutflow' | 'billType'>
 >;
 
 /**

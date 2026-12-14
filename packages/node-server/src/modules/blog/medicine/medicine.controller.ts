@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Post, Param, Request, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Post, Param, Request, UseGuards, HttpCode } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from 'src/jwt/jwt-auth.guard';
 import { MedicineService } from './medicine.service';
@@ -25,7 +25,7 @@ export class MedicineController {
   }
 
   @Post('save')
-@HttpCode(ApiHttpStatus.SUCCESS)
+  @HttpCode(ApiHttpStatus.SUCCESS)
   @ApiOperation({ summary: '新增/编辑药品' })
   save(@Request() req: any, @Body() body: SaveMedicineDto) {
     return this.service.save(req.user._id, body);

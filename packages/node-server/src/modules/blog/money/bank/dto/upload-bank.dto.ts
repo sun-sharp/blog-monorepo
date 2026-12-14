@@ -22,5 +22,5 @@ export class UploadBankDto {
   @Type(() => Number) // multipart 文本 "1" → 1
   @IsIn(BANK_TYPES as unknown as number[], { message: '银行类型不合法' })
   @IsNotEmpty({ message: '银行类型不能为空' })
-  bankType: number;
+  billMethod: number;
 }

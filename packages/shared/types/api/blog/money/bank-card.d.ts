@@ -16,8 +16,8 @@ export interface ApiBankCardId {
 
 /** 银行卡片字段 */
 export interface BankCardFields {
-  // 银行类型(1-5)
-  bankType: number;
+  // 账单方式
+  billMethod: number;
   // 凭证类型(1存折/2储蓄卡/3信用卡)
   voucherType: number;
   // 本卡号（对应 bank.voucherNo）
@@ -45,7 +45,7 @@ export type ApiBankCardUpdateData = ApiBankCardId & Partial<Omit<BankCardFields,
 
 /** 银行卡片查询参数 */
 export type ApiBankCardSearchParams = Partial<
-  Pick<BankCardFields, 'bankType' | 'cardNo' | 'status'>
+  Pick<BankCardFields, 'billMethod' | 'cardNo' | 'status'>
 >;
 
 /** 分页查询参数 */

@@ -1,16 +1,12 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { Transform } from 'class-transformer';
-import { IsIn, IsOptional, IsString, Validate, ValidationArguments, ValidatorConstraint, ValidatorConstraintInterface } from 'class-validator';
+import { Transform, Type } from 'class-transformer';
+import { IsIn, IsInt, IsOptional, IsString, Min, Validate, ValidationArguments, ValidatorConstraint, ValidatorConstraintInterface } from 'class-validator';
 import { PaginateDto } from 'src/common/paginate/paginate.dto';
 import { IsDateFormat } from 'src/common/validator/is-date-format.validator';
 import { emptyToUndefined, toOptionalNumber } from 'src/common/validator/trans-form';
 
 // 与 Create / Page 各 DTO 共用同一份枚举
 const INFLOW_OR_OUTFLOW = [1, 2] as const;
-const BANK_TYPES = [1, 2, 3, 4, 5] as const;
-const BILL_TYPE = [1, 2, 3] as const;
-const BILL_METHOD = [1, 2, 3] as const;
-const BANK_BILL_TYPE = [1, 2, 3] as const;
 const SOURCE = ['bank', 'aliPay', 'weChat', 'manual'] as const;
 
 // startTime ≤ endTime
@@ -67,29 +63,15 @@ export class PageAggregateBillDto extends PaginateDto {
   @Validate(IsTimeRangeValid) // 挂在 endTime 上
   readonly endTime?: string;
 
-  @ApiPropertyOptional({ description: '银行类型', enum: BANK_TYPES })
-  @IsOptional()
-  @Transform(toOptionalNumber)
-  @IsIn(BANK_TYPES as unknown as number[], { message: '银行类型不合法' })
-  readonly bankType?: number;
-
-  @ApiPropertyOptional({ description: '账单类型（微信/支付宝）', enum: BILL_TYPE })
-  @IsOptional()
-  @Transform(toOptionalNumber)
-  @IsIn(BILL_TYPE as unknown as number[], { message: '账单类型不合法' })
+  @ApiPropertyOptional({ description: '账单类型（微信/支付宝）' })
+  @Type(() => Number)
+  @IsInt({ message: '账单类型必须是整数' })
+  @Min(1, { message: '账单类型必须为正整数' })
   readonly billType?: number;
 
-  @ApiPropertyOptional({ description: '账单方式（微信/支付宝）', enum: BILL_METHOD })
-  @IsOptional()
-  @Transform(toOptionalNumber)
-  @IsIn(BILL_METHOD as unknown as number[], { message: '账单方式不合法' })
+  @ApiPropertyOptional({ description: '账单方式（微信/支付宝/银行）' })
+  @Type(() => Number)
+  @IsInt({ message: '账单方式必须是整数' })
+  @Min(1, { message: '账单方式必须为正整数' })
   readonly billMethod?: number;
-
-  @ApiPropertyOptional({ description: '银行账单类型', enum: BANK_BILL_TYPE })
-  @IsOptional()
-  @Transform(toOptionalNumber)
-  @IsIn(BANK_BILL_TYPE as unknown as number[], {
-    message: '银行账单类型不合法',
-  })
-  readonly bankBillType?: number;
 }

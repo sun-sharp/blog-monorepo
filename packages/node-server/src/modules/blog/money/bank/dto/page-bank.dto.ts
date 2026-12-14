@@ -1,12 +1,11 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { Transform } from 'class-transformer';
-import { IsInt, IsIn, IsOptional, IsString } from 'class-validator';
+import { Transform, Type } from 'class-transformer';
+import { IsInt, IsIn, IsOptional, IsString, Min } from 'class-validator';
 import { PaginateDto } from 'src/common/paginate/paginate.dto';
 import { IsDateFormat } from 'src/common/validator/is-date-format.validator';
 import { emptyToUndefined, toOptionalNumber } from 'src/common/validator/trans-form';
 
 const INFLOW_OR_OUTFLOW = [1, 2] as const;
-const BANK_BILL_TYPE = [1, 2, 3] as const;
 
 export class PageBankDto extends PaginateDto {
   @ApiPropertyOptional({ description: '交易日期', example: '2026-11-30' })
@@ -30,15 +29,15 @@ export class PageBankDto extends PaginateDto {
   })
   readonly inflowOrOutflow?: number;
 
-  @ApiPropertyOptional({ description: '银行账单类型' })
-  @IsOptional()
-  @Transform(toOptionalNumber)
-  @IsInt()
+  @ApiPropertyOptional({ description: '账单类型' })
+  @Type(() => Number)
+  @IsInt({ message: '账单类型必须是整数' })
+  @Min(1, { message: '账单类型必须为正整数' })
   readonly billType?: number;
 
   @ApiPropertyOptional({ description: '银行类型', example: 1 })
-  // 如果 bankType 是数字 id，改成：
-  @Transform(toOptionalNumber)
-  @IsInt()
+  @Type(() => Number)
+  @IsInt({ message: '账单方式必须是整数' })
+  @Min(1, { message: '账单方式必须为正整数' })
   readonly billMethod?: number;
 }

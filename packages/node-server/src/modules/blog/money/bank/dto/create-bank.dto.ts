@@ -1,18 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
-import {
-  ArrayMinSize,
-  IsArray,
-  IsIn,
-  IsInt,
-  IsNotEmpty,
-  IsOptional,
-  IsString,
-  Matches,
-  MaxLength,
-  Min,
-  ValidateNested,
-} from 'class-validator';
+import { ArrayMinSize, IsArray, IsIn, IsInt, IsNotEmpty, IsOptional, IsString, Matches, MaxLength, Min, ValidateNested } from 'class-validator';
 import { IsDateFormat } from 'src/common/validator/is-date-format.validator';
 import { emptyToUndefined } from 'src/common/validator/trans-form';
 
@@ -37,7 +25,7 @@ export class CreateBankDto {
   @Transform(emptyToUndefined)
   tradeType?: string;
 
-  // ============ 账单方式（原 bankType，字典码，动态增长） ============
+  // ============ 账单方式 ============
   @ApiProperty({ description: '账单方式（字典码）', example: 1 })
   @Type(() => Number)
   @IsInt({ message: '账单方式必须是整数' })

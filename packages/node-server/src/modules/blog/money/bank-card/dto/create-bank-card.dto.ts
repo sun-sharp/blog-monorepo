@@ -1,8 +1,8 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
-import { IsIn, IsNotEmpty, IsOptional, IsString, Matches, MaxLength } from 'class-validator';
+import { IsIn, IsInt, IsNotEmpty, IsOptional, IsString, Matches, MaxLength } from 'class-validator';
 import { IsDateFormat } from 'src/common/validator/is-date-format.validator';
-import { emptyToUndefined } from 'src/common/validator/trans-form';
+import { emptyToUndefined, toOptionalNumber } from 'src/common/validator/trans-form';
 
 /** 与 CreateBankDto / UploadBankDto 共用同一份枚举 */
 export const BANK_TYPES = [1, 2, 3, 4, 5] as const;
@@ -14,14 +14,13 @@ const CARD_NO_REGEX = /^\d{13,19}$/;
 
 export class CreateBankCardDto {
   @ApiProperty({
-    description: '银行类型(1-工商 2-农业 3-建设 4-民生 5-招商)',
-    enum: BANK_TYPES,
+    description: '账单方式',
     example: 1,
   })
-  @Type(() => Number)
-  @IsIn(BANK_TYPES as unknown as number[], { message: '银行类型不合法' })
-  @IsNotEmpty({ message: '银行类型不能为空！' })
-  bankType: number;
+  @Transform(toOptionalNumber)
+  @IsInt()
+  @IsNotEmpty({ message: '账单方式不能为空！' })
+  billMethod: number;
 
   @ApiProperty({
     description: '凭证类型(1存折/2储蓄卡/3信用卡)',

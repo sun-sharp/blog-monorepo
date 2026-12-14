@@ -69,15 +69,15 @@ export class MoneyService {
           // 查询银行账单
           const bankModelAll = await this.bankService.findModelAll(userId, query.startTime, query.endTime);
           // 工商银行
-          const businessArr = bankModelAll.filter((f) => f.bankType === 1);
+          const businessArr = bankModelAll.filter((f) => f.billMethod === 1);
           // 农业银行
-          const agricultureArr = bankModelAll.filter((f) => f.bankType === 2);
+          const agricultureArr = bankModelAll.filter((f) => f.billMethod === 2);
           // 建设银行
-          const buildArr = bankModelAll.filter((f) => f.bankType === 3);
+          const buildArr = bankModelAll.filter((f) => f.billMethod === 3);
           // 民生银行
-          const civilArr = bankModelAll.filter((f) => f.bankType === 4);
+          const civilArr = bankModelAll.filter((f) => f.billMethod === 4);
           // 招商银行
-          const attractInvestmentArr = bankModelAll.filter((f) => f.bankType === 5);
+          const attractInvestmentArr = bankModelAll.filter((f) => f.billMethod === 5);
           // 获取银行数据
           const bankFlowFun = (flowArr: ApiBank[]) => {
             const bankFlow: ApiBankFlow = {
@@ -191,19 +191,19 @@ export class MoneyService {
           const bankModelAll = await this.bankService.findModelAll(userId);
           // 查询已报废的卡号（不参与余额合计）
           const retiredCards = await this.bankCardModel.find({ userId, status: 2 }).lean();
-          // 构造「bankType--voucherType--cardNo」集合，用于过滤报废卡
-          const retiredCardSet = new Set<string>(retiredCards.map((c) => `${c.bankType}--${c.voucherType}--${c.cardNo}`));
-          const filterRetired = (arr: ApiBank[]): ApiBank[] => arr.filter((f) => !retiredCardSet.has(`${f.bankType}--${f.voucherType}--${f.voucherNo}`));
+          // 构造「billMethod--voucherType--cardNo」集合，用于过滤报废卡
+          const retiredCardSet = new Set<string>(retiredCards.map((c) => `${c.billMethod}--${c.voucherType}--${c.cardNo}`));
+          const filterRetired = (arr: ApiBank[]): ApiBank[] => arr.filter((f) => !retiredCardSet.has(`${f.billMethod}--${f.voucherType}--${f.voucherNo}`));
           // 工商银行
-          const businessArr = filterRetired(bankModelAll.filter((f) => f.bankType === 1));
+          const businessArr = filterRetired(bankModelAll.filter((f) => f.billMethod === 1));
           // 农业银行
-          const agricultureArr = filterRetired(bankModelAll.filter((f) => f.bankType === 2));
+          const agricultureArr = filterRetired(bankModelAll.filter((f) => f.billMethod === 2));
           // 建设银行
-          const buildArr = filterRetired(bankModelAll.filter((f) => f.bankType === 3));
+          const buildArr = filterRetired(bankModelAll.filter((f) => f.billMethod === 3));
           // 民生银行
-          const civilArr = filterRetired(bankModelAll.filter((f) => f.bankType === 4));
+          const civilArr = filterRetired(bankModelAll.filter((f) => f.billMethod === 4));
           // 招商银行
-          const attractInvestmentArr = filterRetired(bankModelAll.filter((f) => f.bankType === 5));
+          const attractInvestmentArr = filterRetired(bankModelAll.filter((f) => f.billMethod === 5));
           // 获取银行每个凭证下的余额
           const bankVoucherBalanceFun = (balanceArr: ApiBank[]): ApiBankVoucherBalance[] => {
             // 判断数据是否为空
@@ -504,7 +504,7 @@ export class MoneyService {
   public findAggregatePage(userId: string, body: PageAggregateBillDto): Promise<IResponse> {
     return Promise.resolve({ userId, body })
       .then(async ({ userId, body }) => {
-        const { size, current, tradeOtherPerson, inflowOrOutflow, source, startTime, endTime, bankType, billType, billMethod, bankBillType } = body;
+        const { size, current, tradeOtherPerson, inflowOrOutflow, source, startTime, endTime, billType, billMethod } = body;
         const { limit, skip } = PaginateHandle(size, current);
 
         // 构建通用查询条件
@@ -520,7 +520,6 @@ export class MoneyService {
           if (inflowOrOutflow) match.inflowOrOutflow = inflowOrOutflow;
           if (billType) match.billType = billType;
           if (billMethod) match.billMethod = billMethod;
-          if (bankBillType) match.bankBillType = bankBillType;
           if (startTime && endTime) {
             const sTime = format(new Date(startTime), `yyyy-MM-dd 00:00:00`);
             const eTime = format(new Date(endTime), `yyyy-MM-dd 23:59:59`);
@@ -544,11 +543,11 @@ export class MoneyService {
           explain: m.explain,
           place: m.place,
           balance: m.balance,
-          bankType: m.billMethod,
+          billMethod: m.billMethod,
           voucherType: m.voucherType,
           voucherNo: m.voucherNo,
           tradeOtherPersonAccount: m.tradeOtherPersonAccount,
-          bankBillType: m.billType,
+          billType: m.billType,
         });
 
         const mapAliPay = (m: any): ApiAggregateBillItem => ({
@@ -627,8 +626,7 @@ export class MoneyService {
 
         // 指定来源：单表分页查询
         if (source) {
-          const extra = source === 'bank' && bankType ? { bankType } : undefined;
-          const findData = buildMatch(extra);
+          const findData = buildMatch();
           const [total, arr] = await Promise.all([
             modelMap[source].find(findData).count(),
             modelMap[source].find(findData).sort({ tradeTime: -1 }).limit(limit).skip(skip).lean(),
@@ -645,7 +643,7 @@ export class MoneyService {
         const pipeline: any[] = [];
 
         sources.forEach((src, idx) => {
-          const matchStage = buildMatch(src === 'bank' && bankType ? { bankType } : undefined);
+          const matchStage = buildMatch();
           const setStage = { $set: { _src: src } };
           if (idx === 0) {
             pipeline.push({ $match: matchStage }, setStage);
@@ -713,14 +711,14 @@ export class MoneyService {
             explain: m.explain,
             place: m.place,
             balance: m.balance,
-            bankType: m.billMethod,
+            billMethod: m.billMethod,
             voucherType: m.voucherType,
             voucherNo: m.voucherNo,
             tradeOtherPersonAccount: m.tradeOtherPersonAccount,
-            bankBillType: m.billType,
+            billType: m.billType,
           };
           // 附加银行卡片报废信息
-          const bankCard = await this.bankCardModel.findOne({ userId: m.userId, bankType: m.billMethod, cardNo: m.voucherNo }).lean();
+          const bankCard = await this.bankCardModel.findOne({ userId: m.userId, billMethod: m.billMethod, cardNo: m.voucherNo }).lean();
           if (bankCard && bankCard.status === 2) {
             result.isRetiredBankCard = true;
             result.bankCardRemark = bankCard.cardRemark || '';

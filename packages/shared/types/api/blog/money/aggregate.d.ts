@@ -1,9 +1,9 @@
-import { ApiPaginateParams } from '../../common';
+import { ApiPaginateParams } from "../../common";
 
 /**
  * @description: 账单来源类型：bank=银行, aliPay=支付宝, weChat=微信, manual=手写
  */
-export type BillSourceType = 'bank' | 'aliPay' | 'weChat' | 'manual';
+export type BillSourceType = "bank" | "aliPay" | "weChat" | "manual";
 
 /**
  * @description: 三表聚合账单列表项
@@ -35,6 +35,10 @@ export interface ApiAggregateBillItem {
   place: string;
   // 余额
   balance?: number;
+  // 账单类型（微信/支付宝/银行）
+  billType?: number;
+  // 账单方式（微信/支付宝/银行）
+  billMethod?: number;
   // --- 微信特有 ---
   goods?: string;
   paymentMethod?: string;
@@ -43,15 +47,11 @@ export interface ApiAggregateBillItem {
   // --- 支付宝特有 ---
   productDescription?: string;
   oppositeAccount?: string;
-  billType?: number;
-  billMethod?: number;
   balanceBaby?: number;
   // --- 银行特有 ---
-  bankType?: number;
   voucherType?: number;
   voucherNo?: string;
   tradeOtherPersonAccount?: string;
-  bankBillType?: number;
   // --- 银行报废卡信息 ---
   isRetiredBankCard?: boolean;
   bankCardRemark?: string;

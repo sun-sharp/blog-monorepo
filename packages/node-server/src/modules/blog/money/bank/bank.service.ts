@@ -40,19 +40,19 @@ export class BankService {
   /**
    * @description: 银行账单导入
    * @param {any} file
-   * @param {number} bankType 银行类型(1-工商 2-农业 3-建设 4-民生 5-招商)
+   * @param {number} billMethod 账单方式(1-工商 2-农业 3-建设 4-民生 5-招商)
    * @param {number} size
    * @return {Promise<IResponse>}
    */
-  public upload(file: any, bankType?: number, size: number = 50): Promise<IResponse> {
+  public upload(file: any, billMethod?: number, size: number = 50): Promise<IResponse> {
     return (
       Promise.resolve()
         // 导入数据处理
         .then(async () => {
           const originalName = file.originalname;
           logger.log(`银行账单 上传文件名: ${originalName}`);
-          const selectBankType = Number(bankType);
-          const bankMap = bankExcelCellMap[selectBankType];
+          const selectBillMethod = Number(billMethod);
+          const bankMap = bankExcelCellMap[selectBillMethod];
           if (!bankMap) throw '请先选择银行类型！';
           if (!/\.(xls|xlsx)$/i.test(originalName)) {
             throw '上传的文件类型必须为 XLSX 或 XLS！';
@@ -74,7 +74,7 @@ export class BankService {
             workbook,
             startNum: 2,
             cellHandler: excelCellHandle,
-            otherObj: { bankType: selectBankType },
+            otherObj: { billMethod: selectBillMethod },
           });
           if (!excelArr) throw sheetName + '表导入的数据失败！';
           const listFilter = excelArr.filter(
@@ -146,8 +146,8 @@ export class BankService {
                   continue;
                 } else if (isAssignment && f.handleType === 'billType') {
                   // 存在则不再次赋值
-                  if (!item.bankBillType) {
-                    item.bankBillType = f.billType;
+                  if (!item.billType) {
+                    item.billType = f.billType;
                   }
                   continue;
                 }
@@ -159,17 +159,17 @@ export class BankService {
             return formatBillUploadItem(m);
           });
           logger.log(`银行账单导入${total}个`);
-          // 保存文件到 api_store_dir/bank-upload/{bankType}/
+          // 保存文件到 api_store_dir/bank-upload/{billMethod}/
           if (!existsSync(BANK_UPLOAD_DIR)) mkdirSync(BANK_UPLOAD_DIR, { recursive: true });
-          const selectBankType = Number(bankType);
-          const bankMap = bankExcelCellMap[selectBankType];
-          const bankTypeDir = join(BANK_UPLOAD_DIR);
-          if (!existsSync(bankTypeDir)) mkdirSync(bankTypeDir, { recursive: true });
+          const selectBillMethod = Number(billMethod);
+          const bankMap = bankExcelCellMap[selectBillMethod];
+          const billMethodDir = join(BANK_UPLOAD_DIR);
+          if (!existsSync(billMethodDir)) mkdirSync(billMethodDir, { recursive: true });
           const saveFileName = `${bankMap.sheetName}.xlsx`;
-          const existingFiles = readdirSync(bankTypeDir).filter((f) => f.startsWith(bankMap.sheetName));
-          existingFiles.forEach((f) => unlinkSync(join(bankTypeDir, f)));
-          writeFileSync(join(bankTypeDir, saveFileName), file.buffer);
-          logger.log(`报错文件保存成功！路径: ${join(bankTypeDir, saveFileName)}`);
+          const existingFiles = readdirSync(billMethodDir).filter((f) => f.startsWith(bankMap.sheetName));
+          existingFiles.forEach((f) => unlinkSync(join(billMethodDir, f)));
+          writeFileSync(join(billMethodDir, saveFileName), file.buffer);
+          logger.log(`报错文件保存成功！路径: ${join(billMethodDir, saveFileName)}`);
           return {
             code: ApiCode.SUCCESS,
             result: {
@@ -193,12 +193,12 @@ export class BankService {
   /**
    * @description: 下载银行账单模版文件（按银行）
    * @param {Response} res
-   * @param {number} bankType 银行类型(1-工商 2-农业 3-建设 4-民生 5-招商)
+   * @param {number} billMethod 银行类型(1-工商 2-农业 3-建设 4-民生 5-招商)
    * @return {IResponse | void}
    */
-  public downloadFile(res: Response, bankType?: number): void {
-    const selectBankType = Number(bankType);
-    const bankMap = bankExcelCellMap[selectBankType];
+  public downloadFile(res: Response, billMethod?: number): void {
+    const selectBillMethod = Number(billMethod);
+    const bankMap = bankExcelCellMap[selectBillMethod];
     if (!bankMap) {
       res.status(404).json({ code: ApiCode.ERROR, message: '请先选择银行类型！' });
       return;
@@ -302,7 +302,7 @@ export class BankService {
               userId,
               tradeTime: nowDateFun(tradeTime),
               tradeType,
-              bankType: billMethod,
+              billMethod: billMethod,
               voucherType,
               voucherNo,
               tradeOtherPerson,

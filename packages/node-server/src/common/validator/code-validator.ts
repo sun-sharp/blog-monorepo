@@ -41,7 +41,7 @@ export const codeFieldWhitelist: Record<number, string[]> = {
   3: [
     'tradeTime',
     'tradeType',
-    'bankType',
+    'billMethod',
     'voucherType',
     'voucherNo',
     'tradeOtherPerson',
@@ -54,7 +54,7 @@ export const codeFieldWhitelist: Record<number, string[]> = {
     'explain',
     'place',
     'inflowOrOutflow',
-    'bankBillType',
+    'billType',
   ],
 };
 

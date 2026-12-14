@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Post, Query, Request, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Post, Query, Request, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from 'src/jwt/jwt-auth.guard';
 import { MedicationService } from './medication.service';
@@ -18,26 +18,22 @@ export class MedicationController {
   }
 
   @Post('check')
-@HttpCode(ApiHttpStatus.SUCCESS)
+  @HttpCode(ApiHttpStatus.SUCCESS)
   @ApiOperation({ summary: '单条打卡' })
   check(@Request() req: any, @Body('recordId') recordId: string) {
     return this.service.checkOne(req.user._id, recordId);
   }
 
   @Post('check_all')
-@HttpCode(ApiHttpStatus.SUCCESS)
+  @HttpCode(ApiHttpStatus.SUCCESS)
   @ApiOperation({ summary: '一键打卡' })
   checkAll(@Request() req: any, @Body() body: { date: string; time: string }) {
     return this.service.checkAll(req.user._id, body.date, body.time);
   }
 
-@Get('calendar')
-@ApiOperation({ summary: '获取某药品打卡日历' })
-getCalendar(
-  @Request() req: any, 
-  @Query('medicineId') medicineId: string,
-  @Query('month') month: string
-) {
-  return this.service.getCalendar(req.user._id, medicineId, month);
-}
+  @Get('calendar')
+  @ApiOperation({ summary: '获取某药品打卡日历' })
+  getCalendar(@Request() req: any, @Query('medicineId') medicineId: string, @Query('month') month: string) {
+    return this.service.getCalendar(req.user._id, medicineId, month);
+  }
 }
