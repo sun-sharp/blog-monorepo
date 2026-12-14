@@ -20,15 +20,15 @@
           </u-grid-item>
           <u-grid-item @click="navigateTo('/pages/finance/summary/summary')">
             <view class="nav-icon-wrap nav-icon-blue">
-              <u-icon name="grid" size="40" color="#fff" />
+              <u-icon name="huizongshuju" size="40" custom-prefix="sharp-icon" color="#fff" />
             </view>
-            <text class="nav-label">汇总</text>
+            <text class="nav-label">财务汇总</text>
           </u-grid-item>
           <u-grid-item @click="navigateTo('/pages/system/statistics/statistics')">
             <view class="nav-icon-wrap nav-icon-purple">
-              <u-icon name="trending-up" size="40" color="#fff" />
+              <u-icon name="huizong1" size="40" custom-prefix="sharp-icon" color="#fff" />
             </view>
-            <text class="nav-label">统计</text>
+            <text class="nav-label">数据汇总</text>
           </u-grid-item>
         </u-grid>
       </view>

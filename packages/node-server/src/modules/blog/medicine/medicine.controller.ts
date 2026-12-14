@@ -3,6 +3,7 @@ import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from 'src/jwt/jwt-auth.guard';
 import { MedicineService } from './medicine.service';
 import { SaveMedicineDto } from './dto/save-medicine.dto';
+import { ApiHttpStatus } from 'src/common/enums/api-code.enum';
 
 @Controller('medication/medicine') // 与前端请求前缀保持一致
 @ApiTags('家庭药箱')
@@ -24,6 +25,7 @@ export class MedicineController {
   }
 
   @Post('save')
+@HttpCode(ApiHttpStatus.SUCCESS)
   @ApiOperation({ summary: '新增/编辑药品' })
   save(@Request() req: any, @Body() body: SaveMedicineDto) {
     return this.service.save(req.user._id, body);

@@ -77,7 +77,7 @@
     </scroll-view>
 
     <!-- 悬浮按钮 -->
-    <view class="tab-finance-fab" :style="{ background: `linear-gradient(135deg, ${primaryColor}, ${primaryColor}cc)` }" @click="showFabMenu = true">
+    <view class="tab-finance-fab" @click="showFabMenu = true">
       <u-icon name="plus" size="44" color="#fff" />
     </view>
 
@@ -486,6 +486,7 @@
     width: 96rpx;
     height: 96rpx;
     border-radius: 50%;
+background: linear-gradient(135deg,  $u-type-primary, $u-type-primary-light);
     box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, 0.2);
     display: flex;
     align-items: center;

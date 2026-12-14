@@ -85,7 +85,7 @@
     </scroll-view>
 
     <!-- #ifndef MP-WEIXIN -->
-    <view class="tab-article-fab" :style="{ background: `linear-gradient(135deg, ${primaryColor}, ${primaryColor}cc)` }" @click="goToAdd">
+    <view class="tab-article-fab" @click="goToAdd">
       <u-icon name="plus" size="44" color="#fff" />
     </view>
     <!-- #endif -->
@@ -651,7 +651,8 @@
     width: 96rpx;
     height: 96rpx;
     border-radius: 50%;
-    box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, 0.2);
+background: linear-gradient(135deg, $u-type-primary, $u-type-primary-light);
+box-shadow: 0 8rpx 24rpx $u-shadow-color;
     display: flex;
     align-items: center;
     justify-content: center;

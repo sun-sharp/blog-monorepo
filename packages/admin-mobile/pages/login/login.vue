@@ -95,6 +95,7 @@
   .login-page {
     position: relative;
     height: 100vh;
+    height: 100dvh;
     background-color: $u-bg-color;
   }
 
@@ -104,6 +105,7 @@
     left: 0;
     right: 0;
     height: 60vh;
+    height: 60dvh;
     background: linear-gradient(135deg, #667eea, #007aff);
     border-radius: 0 0 60rpx 60rpx;
 

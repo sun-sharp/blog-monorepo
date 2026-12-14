@@ -772,10 +772,8 @@
     width: 96rpx;
     height: 96rpx;
     border-radius: 50%;
-    background: linear-gradient(135deg, $u-type-primary, #0055d5);
-    box-shadow:
-      0 8rpx 24rpx rgba(0, 122, 255, 0.35),
-      0 2rpx 8rpx $u-shadow-color;
+background: linear-gradient(135deg, $u-type-primary, $u-type-primary-light);
+box-shadow: 0 8rpx 24rpx $u-shadow-color;
     display: flex;
     align-items: center;
     justify-content: center;
