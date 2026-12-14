@@ -79,8 +79,8 @@
                 </view>
               </template>
               <view class="bill-edit-readonly-item">
-                <text class="bill-edit-readonly-label">银行类型</text>
-                <text class="bill-edit-readonly-value primary">{{ bankTypeLabel }}</text>
+                <text class="bill-edit-readonly-label">账单方式</text>
+                <text class="bill-edit-readonly-value primary">{{ billMethodLabel }}</text>
               </view>
             </template>
             <view v-if="detail.balance !== undefined && detail.balance !== null" class="bill-edit-readonly-item">
@@ -112,23 +112,11 @@
             </u-form-item>
           </view>
 
-          <view v-if="source === 'bank'" class="bill-edit-card card">
-            <text class="bill-edit-section-title">银行信息</text>
-            <u-form-item label="其它费用" prop="otherCost">
+          <view v-if="source === 'aliPay' || source === 'weChat' || source === 'bank'" class="bill-edit-card card">
+            <text class="bill-edit-section-title">{{ sourceLabel }}信息</text>
+            <u-form-item v-if="source === 'bank'" label="其它费用" prop="otherCost">
               <u-number-box v-model="form.otherCost" :min="0" :step="0.01" />
             </u-form-item>
-            <u-form-item label="银行账单类型" prop="bankBillType" required>
-              <view class="bill-edit-select" @click="showBankBillTypeSelect = true">
-                <text :class="form.bankBillType ? 'bill-edit-select-value' : 'bill-edit-select-placeholder'">
-                  {{ bankBillTypeLabel || '请选择' }}
-                </text>
-                <u-icon name="arrow-right" size="28" :color="isDark ? '#7d8085' : '#bbb'" />
-              </view>
-            </u-form-item>
-          </view>
-
-          <view v-if="source === 'aliPay' || source === 'weChat'" class="bill-edit-card card">
-            <text class="bill-edit-section-title">{{ source === 'aliPay' ? '支付宝' : '微信' }}信息</text>
             <u-form-item label="账单类型" prop="billType" required>
               <view class="bill-edit-select" @click="showBillTypeSelect = true">
                 <text :class="form.billType ? 'bill-edit-select-value' : 'bill-edit-select-placeholder'">
@@ -137,7 +125,7 @@
                 <u-icon name="arrow-right" size="28" :color="isDark ? '#7d8085' : '#bbb'" />
               </view>
             </u-form-item>
-            <u-form-item label="账单方式" prop="billMethod" required>
+            <u-form-item v-if="source !== 'bank'" label="账单方式" prop="billMethod" required>
               <view class="bill-edit-select" @click="showBillMethodSelect = true">
                 <text :class="form.billMethod ? 'bill-edit-select-value' : 'bill-edit-select-placeholder'">
                   {{ billMethodLabel || '请选择' }}
@@ -157,13 +145,6 @@
       :list="inflowOrOutflowList"
       :current-value="form.inflowOrOutflow || undefined"
       @confirm="(item: any) => (form.inflowOrOutflow = Number((Array.isArray(item) ? item[0] : item)?.value))" />
-    <option-select
-      ref="bankBillTypeRef"
-      v-model="showBankBillTypeSelect"
-      title="选择银行账单类型"
-      :list="billTypeSelectList"
-      :current-value="form.bankBillType || undefined"
-      @confirm="(item: any) => (form.bankBillType = Number((Array.isArray(item) ? item[0] : item)?.value))" />
     <option-select
       ref="billTypeRef"
       v-model="showBillTypeSelect"
@@ -203,7 +184,6 @@
   const source = ref('');
   const editId = ref('');
   const showInflowSelect = ref(false);
-  const showBankBillTypeSelect = ref(false);
   const showBillTypeSelect = ref(false);
   const showBillMethodSelect = ref(false);
   const inflowRef = ref();
@@ -212,6 +192,19 @@
   const billMethodRef = ref();
   const apiTypeStore = useApiTypeStore();
   const detail = ref<Partial<ApiAggregateBillDetail>>({});
+
+  const sourceLabel = computed(() => {
+    switch (source.value) {
+      case 'aliPay':
+        return '支付宝';
+      case 'weChat':
+        return '微信';
+      case 'bank':
+        return '银行';
+      default:
+        return '';
+    }
+  });
 
   const inflowOrOutflowList = inflowOrOutflowOption.map((item) => ({ label: item.label, value: item.value }));
   const billTypeSelectList = computed(() => apiTypeStore.getBillTypeOption as { label: string; value: number | string; [key: string]: string | number }[]);
@@ -223,22 +216,13 @@
     explain: '',
     place: '',
     otherCost: 0,
-    bankBillType: null as number | null,
     billType: null as number | null,
     billMethod: null as number | null,
   });
 
   const inflowLabel = computed(() => inflowOrOutflowList.find((r) => r.value === form.inflowOrOutflow)?.label || '');
-  const bankBillTypeLabel = computed(() => billTypeSelectList.value.find((r) => r.value === form.bankBillType)?.label || '');
   const billTypeLabel = computed(() => billTypeSelectList.value.find((r) => r.value === form.billType)?.label || '');
   const billMethodLabel = computed(() => billMethodSelectList.value.find((r) => r.value === form.billMethod)?.label || '');
-
-  const bankTypeLabel = computed(() => {
-    if (source.value !== 'bank') return '--';
-    const bankType = detail.value.bankType;
-    const found = apiTypeStore.getBankTypeOption.find((o) => o.value === bankType);
-    return found ? found.label : '--';
-  });
 
   function formatMoney(val: number | undefined | null): string {
     if (val === undefined || val === null) return '0.00';
@@ -247,7 +231,6 @@
 
   const rules = {
     inflowOrOutflow: [{ required: true, type: 'number', message: '请选择流入/流出', trigger: 'change' }],
-    bankBillType: [{ required: true, type: 'number', message: '请选择银行账单类型', trigger: 'change' }],
     billType: [{ required: true, type: 'number', message: '请选择账单类型', trigger: 'change' }],
     billMethod: [{ required: true, type: 'number', message: '请选择账单方式', trigger: 'change' }],
   };
@@ -262,7 +245,6 @@
       form.explain = res.explain || '';
       form.place = res.place || '';
       form.otherCost = res.otherCost ?? 0;
-      form.bankBillType = res.bankBillType ?? null;
       form.billType = res.billType ?? null;
       form.billMethod = res.billMethod ?? null;
     } catch (e) {
@@ -289,11 +271,9 @@
       };
       if (source.value === 'bank') {
         data.otherCost = form.otherCost;
-        data.bankBillType = form.bankBillType;
-      } else {
-        data.billType = form.billType;
-        data.billMethod = form.billMethod;
       }
+      data.billType = form.billType;
+      data.billMethod = form.billMethod;
       await aggregateBillApi.updateAggregate(data);
       uni.showToast({ title: '保存成功', icon: 'success' });
       setRefreshFlag('bill');

@@ -315,7 +315,7 @@ export class BankService {
               inflowOrOutflow,
               explain,
               place,
-              bankBillType: billType,
+              billType,
             }),
           );
           return {

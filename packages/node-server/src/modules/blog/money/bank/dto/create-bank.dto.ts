@@ -112,7 +112,7 @@ export class CreateBankDto {
   @Transform(emptyToUndefined)
   place?: string;
 
-  // ============ 账单类型（原 bankBillType，字典码，动态增长） ============
+  // ============ 账单类型 ============
   @ApiProperty({ description: '账单类型（字典码）', example: 1 })
   @Type(() => Number)
   @IsInt({ message: '账单类型必须是整数' })

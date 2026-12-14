@@ -1,5 +1,5 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { Transform, Type } from 'class-transformer';
+import { Transform } from 'class-transformer';
 import { IsIn, IsInt, IsOptional, IsString, Min, Validate, ValidationArguments, ValidatorConstraint, ValidatorConstraintInterface } from 'class-validator';
 import { PaginateDto } from 'src/common/paginate/paginate.dto';
 import { IsDateFormat } from 'src/common/validator/is-date-format.validator';
@@ -63,14 +63,16 @@ export class PageAggregateBillDto extends PaginateDto {
   @Validate(IsTimeRangeValid) // 挂在 endTime 上
   readonly endTime?: string;
 
-  @ApiPropertyOptional({ description: '账单类型（微信/支付宝）' })
-  @Type(() => Number)
+  @ApiPropertyOptional({ description: '账单类型（可不传）' })
+  @IsOptional()
+  @Transform(toOptionalNumber) // "1" → 1；"" / null / undefined → undefined
   @IsInt({ message: '账单类型必须是整数' })
   @Min(1, { message: '账单类型必须为正整数' })
   readonly billType?: number;
 
-  @ApiPropertyOptional({ description: '账单方式（微信/支付宝/银行）' })
-  @Type(() => Number)
+  @ApiPropertyOptional({ description: '账单方式（可不传）' })
+  @IsOptional()
+  @Transform(toOptionalNumber) // "1" → 1；"" / null / undefined → undefined
   @IsInt({ message: '账单方式必须是整数' })
   @Min(1, { message: '账单方式必须为正整数' })
   readonly billMethod?: number;

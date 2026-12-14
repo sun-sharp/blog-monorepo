@@ -63,5 +63,5 @@ manifestFiles.forEach((file) => {
   updateJsonFile(file, (manifest) => {
     manifest.versionName = newVersion;
     manifest.versionCode = newVersionCode;
-  }, true, 4); // 使用 JSON5
+  }, true, 2); // 使用 JSON5
 });

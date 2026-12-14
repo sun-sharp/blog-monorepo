@@ -36,7 +36,12 @@
   const tabArticleRef = ref();
   const tabFinanceRef = ref();
   const tabHomeRef = ref();
-  const financeInitialFilter = ref<{ source?: string; bankType?: number; billType?: number } | null>(null);
+
+  /**
+   * 传给 tab-finance 的初始筛选
+   * 已合并旧字段：bankType → billMethod；bankBillType → billType
+   */
+  const financeInitialFilter = ref<{ source?: string; billMethod?: number; billType?: number } | null>(null);
 
   // ✅ 从 useAppTheme 获取状态和当前主题
   const { isDark, currentTheme } = useAppTheme();
@@ -69,8 +74,13 @@
       if (target >= 0) {
         currentTab.value = target;
       }
-      if (target === 2 && (payload.source || payload.bankType)) {
-        financeInitialFilter.value = { source: payload.source, bankType: payload.bankType };
+      // 合并后：payload 用 billMethod / billType（旧 payload.bankType 需在发送方同步改）
+      if (target === 2 && (payload.source || payload.billMethod || payload.billType)) {
+        financeInitialFilter.value = {
+          source: payload.source,
+          billMethod: payload.billMethod,
+          billType: payload.billType,
+        };
       }
     }
   );
@@ -78,8 +88,11 @@
   onLoad((options) => {
     if (options?.tab === 'finance') {
       currentTab.value = 2;
-      if (options.billType) {
-        financeInitialFilter.value = { billType: Number(options.billType) };
+      const filter: { billMethod?: number; billType?: number } = {};
+      if (options.billType) filter.billType = Number(options.billType);
+      if (options.billMethod) filter.billMethod = Number(options.billMethod);
+      if (Object.keys(filter).length > 0) {
+        financeInitialFilter.value = filter;
       }
     }
   });

@@ -18,9 +18,8 @@
             <text class="bill-detail-time" :class="{ dark: isDark }">{{ bill.tradeTime || '' }}</text>
             <view class="bill-detail-tags">
               <u-tag v-if="inflowLabel" :text="inflowLabel" :type="bill.inflowOrOutflow === 1 ? 'success' : 'error'" size="mini" />
-              <u-tag v-if="source === 'bank' && bankTypeLabel !== '--'" :text="bankTypeLabel" type="warning" size="mini" plain />
               <u-tag
-                v-if="(source === 'aliPay' || source === 'weChat' || source === 'manual') && billMethodLabel !== '--'"
+                v-if="(source === 'aliPay' || source === 'weChat' || source === 'manual' || source === 'bank') && billMethodLabel !== '--'"
                 :text="billMethodLabel"
                 type="warning"
                 size="mini"
@@ -81,7 +80,7 @@
               </view>
             </template>
 
-            <template v-if="source === 'aliPay'">
+            <template v-else-if="source === 'aliPay'">
               <view class="info-row" :class="{ dark: isDark }">
                 <text class="info-label" :class="{ dark: isDark }">商品说明</text>
                 <text class="info-value" :class="{ dark: isDark }">{{ bill.productDescription || '--' }}</text>
@@ -100,14 +99,7 @@
               </view>
             </template>
 
-            <template v-if="source === 'aliPay' || source === 'weChat' || source === 'manual'">
-              <view class="info-row" :class="{ dark: isDark }">
-                <text class="info-label" :class="{ dark: isDark }">账单类型</text>
-                <text class="info-value type" :class="{ dark: isDark }">{{ billTypeLabel }}</text>
-              </view>
-            </template>
-
-            <template v-if="source === 'bank'">
+            <template v-else-if="source === 'bank'">
               <view class="info-row" :class="{ dark: isDark }">
                 <text class="info-label" :class="{ dark: isDark }">凭证号码</text>
                 <text class="info-value" :class="{ dark: isDark }">{{ bill.voucherNo || '--' }}</text>
@@ -130,9 +122,12 @@
                   <text class="info-value" :class="{ dark: isDark }">{{ bill.bankCardRemark }}</text>
                 </view>
               </template>
+            </template>
+
+            <template v-if="source === 'aliPay' || source === 'weChat' || source === 'manual' || source === 'bank'">
               <view class="info-row" :class="{ dark: isDark }">
-                <text class="info-label" :class="{ dark: isDark }">银行账单类型</text>
-                <text class="info-value type" :class="{ dark: isDark }">{{ bankBillTypeLabel }}</text>
+                <text class="info-label" :class="{ dark: isDark }">账单类型</text>
+                <text class="info-value type" :class="{ dark: isDark }">{{ billTypeLabel }}</text>
               </view>
             </template>
           </view>
@@ -187,21 +182,8 @@
     return found?.label || '';
   });
 
-  const bankTypeLabel = computed(() => {
-    if (source.value !== 'bank') return '--';
-    const bankType = bill.value.bankType;
-    const found = apiTypeStore.getBankTypeOption.find((o) => o.value === bankType);
-    return found ? found.label : '--';
-  });
-
-  const bankBillTypeLabel = computed(() => {
-    if (source.value !== 'bank') return '--';
-    const found = billTypeSelectList.value.find((o) => o.value === bill.value.bankBillType);
-    return found ? found.label : '--';
-  });
-
   const billTypeLabel = computed(() => {
-    if (!['weChat', 'aliPay', 'manual'].includes(source.value)) return '--';
+    if (!['weChat', 'aliPay', 'bank', 'manual'].includes(source.value)) return '--';
     const found = billTypeSelectList.value.find((o) => o.value === bill.value.billType);
     return found ? found.label : '--';
   });

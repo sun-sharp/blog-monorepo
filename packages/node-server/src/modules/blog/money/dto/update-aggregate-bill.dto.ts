@@ -1,13 +1,10 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
-import { IsIn, IsMongoId, IsNotEmpty, IsOptional, IsString, Matches, MaxLength } from 'class-validator';
+import { IsIn, IsInt, IsMongoId, IsNotEmpty, IsOptional, IsString, Matches, MaxLength, Min } from 'class-validator';
 import { emptyToUndefined } from 'src/common/validator/trans-form';
 
 const SOURCE = ['bank', 'aliPay', 'weChat', 'manual'] as const;
 const INFLOW_OR_OUTFLOW = [1, 2] as const;
-const BANK_BILL_TYPE = [1, 2, 3] as const;
-const BILL_TYPE = [1, 2, 3] as const;
-const BILL_METHOD = [1, 2, 3] as const;
 const MONEY_REGEX = /^-?\d+(\.\d{1,2})?$/;
 
 export class UpdateAggregateBillDto {
@@ -63,23 +60,15 @@ export class UpdateAggregateBillDto {
   @Transform(emptyToUndefined)
   otherCost?: string; // ⚠️ 从 number 改成 string，对齐 CreateBankDto
 
-  @ApiPropertyOptional({ description: '银行账单类型（银行）', enum: BANK_BILL_TYPE })
-  @IsOptional()
+  @ApiPropertyOptional({ description: '账单类型' })
   @Type(() => Number)
-  @IsIn(BANK_BILL_TYPE as unknown as number[], {
-    message: '银行账单类型不合法',
-  })
-  bankBillType?: number;
-
-  @ApiPropertyOptional({ description: '账单类型（微信/支付宝）', enum: BILL_TYPE })
-  @IsOptional()
-  @Type(() => Number)
-  @IsIn(BILL_TYPE as unknown as number[], { message: '账单类型不合法' })
+  @IsInt({ message: '账单类型必须是整数' })
+  @Min(1, { message: '账单类型必须为正整数' })
   billType?: number;
 
-  @ApiPropertyOptional({ description: '账单方式（微信/支付宝）', enum: BILL_METHOD })
-  @IsOptional()
+  @ApiPropertyOptional({ description: '账单方式' })
   @Type(() => Number)
-  @IsIn(BILL_METHOD as unknown as number[], { message: '账单方式不合法' })
+  @IsInt({ message: '账单方式必须是整数' })
+  @Min(1, { message: '账单方式必须为正整数' })
   billMethod?: number;
 }

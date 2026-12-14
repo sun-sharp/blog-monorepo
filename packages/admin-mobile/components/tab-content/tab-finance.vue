@@ -69,7 +69,6 @@
           <view class="finance-date-header">
             <text class="finance-date-text">{{ date }}</text>
           </view>
-          <!-- 使用抽取的账单组件 -->
           <FinanceBillItem v-for="item in group" :key="`${item.source}_${item.billId}`" :item="item" @click="goToDetail" />
         </template>
         <u-loadmore :status="loadMoreStatus" @loadmore="loadMore" />
@@ -84,6 +83,7 @@
     <!-- 弹出层组件 -->
     <FinanceFabPopup v-model="showFabMenu" @action="onFabAction" />
 
+    <!-- 已合并 bankType → billMethod，bankBillType → billType -->
     <FinanceFilterPopup
       ref="filterPopupRef"
       v-model="showFilterPopup"
@@ -91,8 +91,6 @@
       :flow="appliedFlow"
       :bill-type="appliedBillType"
       :bill-method="appliedBillMethod"
-      :bank-type="appliedBankType"
-      :bank-bill-type="appliedBankBillType"
       @confirm="onFilterConfirm" />
 
     <money-time-select v-model:show="showTimeSelect" @confirm="onTimeConfirm" />
@@ -113,7 +111,17 @@
   import FinanceFabPopup from '../finance/FinanceFabPopup.vue';
   import FinanceFilterPopup from '../finance/FinanceFilterPopup.vue';
 
-  const props = defineProps<{ active: boolean; externalFilter?: { source?: string; bankType?: number; billType?: number } | null }>();
+  /**
+   * externalFilter 由外部调用方（如某个银行 tab、首页统计卡片）传入。
+   * 已合并旧字段：
+   *   - bankType     → billMethod
+   *   - bankBillType → billType
+   * ⚠️ 若其他调用方仍传旧字段，需同步改为新字段
+   */
+  const props = defineProps<{
+    active: boolean;
+    externalFilter?: { source?: string; billMethod?: number; billType?: number } | null;
+  }>();
 
   const apiTypeStore = useApiTypeStore();
   const { currentTheme } = useAppTheme();
@@ -137,13 +145,11 @@
   const outflowTotal = ref('0.00');
   const inited = ref(false);
 
-  // 筛选应用值
+  // 筛选应用值（bankType/bankBillType 已合并）
   const appliedSource = ref(0);
   const appliedFlow = ref(0);
   const appliedBillType = ref<number | undefined>(undefined);
   const appliedBillMethod = ref<number | undefined>(undefined);
-  const appliedBankType = ref<number | undefined>(undefined);
-  const appliedBankBillType = ref<number | undefined>(undefined);
   const filterPopupRef = ref();
 
   const scrollTopOffset = ref(0);
@@ -183,19 +189,9 @@
   function getBillMethodLabel(val: number) {
     return apiTypeStore.getBillMethodOption.find((o) => o.value === val)?.label || '';
   }
-  function getBankTypeLabel(val: number) {
-    return apiTypeStore.getBankTypeOption.find((o) => o.value === val)?.label || '';
-  }
 
   const hasActiveFilter = computed(() => {
-    return !!(
-      appliedBillType.value ||
-      appliedBillMethod.value ||
-      appliedBankType.value ||
-      appliedBankBillType.value ||
-      appliedSource.value !== 0 ||
-      appliedFlow.value !== 0
-    );
+    return !!(appliedBillType.value || appliedBillMethod.value || appliedSource.value !== 0 || appliedFlow.value !== 0);
   });
 
   const activeFilterTags = computed(() => {
@@ -204,8 +200,6 @@
     if (appliedFlow.value !== 0) tags.push({ field: 'flow', label: flowOptions[appliedFlow.value] });
     if (appliedBillType.value) tags.push({ field: 'billType', label: getBillTypeLabel(appliedBillType.value) });
     if (appliedBillMethod.value) tags.push({ field: 'billMethod', label: getBillMethodLabel(appliedBillMethod.value) });
-    if (appliedBankType.value) tags.push({ field: 'bankType', label: getBankTypeLabel(appliedBankType.value) });
-    if (appliedBankBillType.value) tags.push({ field: 'bankBillType', label: getBillTypeLabel(appliedBankBillType.value) });
     return tags;
   });
 
@@ -214,8 +208,6 @@
     else if (field === 'flow') appliedFlow.value = 0;
     else if (field === 'billType') appliedBillType.value = undefined;
     else if (field === 'billMethod') appliedBillMethod.value = undefined;
-    else if (field === 'bankType') appliedBankType.value = undefined;
-    else if (field === 'bankBillType') appliedBankBillType.value = undefined;
     loadData(true);
   }
 
@@ -225,8 +217,6 @@
     appliedFlow.value = data.flow;
     appliedBillType.value = data.billType;
     appliedBillMethod.value = data.billMethod;
-    appliedBankType.value = data.bankType;
-    appliedBankBillType.value = data.bankBillType;
     loadData(true);
   }
 
@@ -249,10 +239,9 @@
         params.startTime = timeRange.value.startTime;
         params.endTime = timeRange.value.endTime;
       }
+      // 合并后仅传 billType / billMethod
       if (appliedBillType.value) params.billType = appliedBillType.value;
       if (appliedBillMethod.value) params.billMethod = appliedBillMethod.value;
-      if (appliedBankType.value) params.bankType = appliedBankType.value;
-      if (appliedBankBillType.value) params.bankBillType = appliedBankBillType.value;
 
       const res = await aggregateBillApi.findAggregatePage(params);
       if (isRefresh) list.value = res.list || [];
@@ -361,7 +350,8 @@
 
   onMounted(async () => {
     calcScrollHeight();
-    await Promise.all([apiTypeStore.getBillType(), apiTypeStore.getBillMethod(), apiTypeStore.getBankType()]);
+    // 已移除 getBankType()，本页不再用银行维度筛选
+    await Promise.all([apiTypeStore.getBillType(), apiTypeStore.getBillMethod()]);
     loadData(true);
     inited.value = true;
   });
@@ -377,11 +367,10 @@
       const sourceMap: Record<string, number> = { bank: 1, aliPay: 2, weChat: 3, manual: 4 };
       if (filter.source && sourceMap[filter.source] !== undefined) {
         appliedSource.value = sourceMap[filter.source];
-        appliedBankType.value = undefined;
       }
-      if (filter.bankType) {
-        appliedSource.value = 1;
-        appliedBankType.value = filter.bankType;
+      // 合并后：直接使用 billMethod（不再强制 appliedSource=1，因为是通用字段）
+      if (filter.billMethod) {
+        appliedBillMethod.value = filter.billMethod;
       }
       if (filter.billType) {
         appliedBillType.value = filter.billType;
@@ -486,7 +475,7 @@
     width: 96rpx;
     height: 96rpx;
     border-radius: 50%;
-background: linear-gradient(135deg,  $u-type-primary, $u-type-primary-light);
+    background: linear-gradient(135deg, $u-type-primary, $u-type-primary-light);
     box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, 0.2);
     display: flex;
     align-items: center;

@@ -33,8 +33,8 @@
             @change="(i) => (localFlow = i)" />
         </view>
 
-        <!-- 动态选择行 -->
-        <view v-if="localSource !== 1" class="finance-filter-popup-row">
+        <!-- 账单类型：所有来源都可选（原 bankBillType 已合并到这里） -->
+        <view class="finance-filter-popup-row">
           <view class="finance-filter-popup-label-row">
             <text class="finance-filter-popup-label">账单类型</text>
             <u-icon v-if="localBillType" name="close-circle-fill" size="28" color="var(--y-text-color-3, #999)" @click="localBillType = undefined" />
@@ -47,7 +47,8 @@
           </view>
         </view>
 
-        <view v-if="localSource !== 1" class="finance-filter-popup-row">
+        <!-- 账单方式：所有来源都可选（原 bankType 已合并到这里） -->
+        <view class="finance-filter-popup-row">
           <view class="finance-filter-popup-label-row">
             <text class="finance-filter-popup-label">账单方式</text>
             <u-icon v-if="localBillMethod" name="close-circle-fill" size="28" color="var(--y-text-color-3, #999)" @click="localBillMethod = undefined" />
@@ -55,32 +56,6 @@
           <view class="finance-filter-popup-select" @click="openSelect('billMethod')">
             <text :class="['finance-filter-popup-select-value', !localBillMethod && 'placeholder']">
               {{ localBillMethod ? getBillMethodLabel(localBillMethod) : '全部' }}
-            </text>
-            <u-icon name="arrow-right" size="24" color="var(--y-text-color-3, #999)" />
-          </view>
-        </view>
-
-        <view v-if="localSource === 0 || localSource === 1" class="finance-filter-popup-row">
-          <view class="finance-filter-popup-label-row">
-            <text class="finance-filter-popup-label">银行类型</text>
-            <u-icon v-if="localBankType" name="close-circle-fill" size="28" color="var(--y-text-color-3, #999)" @click="localBankType = undefined" />
-          </view>
-          <view class="finance-filter-popup-select" @click="openSelect('bankType')">
-            <text :class="['finance-filter-popup-select-value', !localBankType && 'placeholder']">
-              {{ localBankType ? getBankTypeLabel(localBankType) : '全部' }}
-            </text>
-            <u-icon name="arrow-right" size="24" color="var(--y-text-color-3, #999)" />
-          </view>
-        </view>
-
-        <view v-if="localSource === 0 || localSource === 1" class="finance-filter-popup-row">
-          <view class="finance-filter-popup-label-row">
-            <text class="finance-filter-popup-label">银行账单类型</text>
-            <u-icon v-if="localBankBillType" name="close-circle-fill" size="28" color="var(--y-text-color-3, #999)" @click="localBankBillType = undefined" />
-          </view>
-          <view class="finance-filter-popup-select" @click="openSelect('bankBillType')">
-            <text :class="['finance-filter-popup-select-value', !localBankBillType && 'placeholder']">
-              {{ localBankBillType ? getBillTypeLabel(localBankBillType) : '全部' }}
             </text>
             <u-icon name="arrow-right" size="24" color="var(--y-text-color-3, #999)" />
           </view>
@@ -116,8 +91,6 @@
     flow: number;
     billType?: number;
     billMethod?: number;
-    bankType?: number;
-    bankBillType?: number;
   }>();
 
   const emit = defineEmits<{
@@ -137,8 +110,6 @@
   const localFlow = ref(0);
   const localBillType = ref<number | undefined>(undefined);
   const localBillMethod = ref<number | undefined>(undefined);
-  const localBankType = ref<number | undefined>(undefined);
-  const localBankBillType = ref<number | undefined>(undefined);
 
   // 监听父组件打开弹窗，同步本地状态
   watch(
@@ -149,18 +120,15 @@
         localFlow.value = props.flow;
         localBillType.value = props.billType;
         localBillMethod.value = props.billMethod;
-        localBankType.value = props.bankType;
-        localBankBillType.value = props.bankBillType;
       }
     }
   );
 
   function onSourceChange(index: number) {
     localSource.value = index;
+    // 切换来源时清空类型/方式（不同来源使用的码段可能不同）
     localBillType.value = undefined;
     localBillMethod.value = undefined;
-    localBankType.value = undefined;
-    localBankBillType.value = undefined;
   }
 
   function getBillTypeLabel(val: number) {
@@ -169,36 +137,28 @@
   function getBillMethodLabel(val: number) {
     return apiTypeStore.getBillMethodOption.find((o) => o.value === val)?.label || '';
   }
-  function getBankTypeLabel(val: number) {
-    return apiTypeStore.getBankTypeOption.find((o) => o.value === val)?.label || '';
-  }
 
   // 子选择器逻辑
   const filterSelectVisible = ref(false);
   const filterSelectTitle = ref('');
   const filterSelectList = ref<any[]>([]);
-  const filterSelectField = ref('');
+  const filterSelectField = ref<'billType' | 'billMethod' | ''>('');
   const filterSelectRef = ref();
 
   const filterSelectCurrent = computed(() => {
     if (filterSelectField.value === 'billType') return localBillType.value;
     if (filterSelectField.value === 'billMethod') return localBillMethod.value;
-    if (filterSelectField.value === 'bankType') return localBankType.value;
-    if (filterSelectField.value === 'bankBillType') return localBankBillType.value;
     return undefined;
   });
 
-  function openSelect(field: 'billType' | 'billMethod' | 'bankType' | 'bankBillType') {
+  function openSelect(field: 'billType' | 'billMethod') {
     filterSelectField.value = field;
-    if (field === 'billType' || field === 'bankBillType') {
+    if (field === 'billType') {
       filterSelectList.value = apiTypeStore.getBillTypeOption;
       filterSelectTitle.value = '选择账单类型';
     } else if (field === 'billMethod') {
       filterSelectList.value = apiTypeStore.getBillMethodOption;
       filterSelectTitle.value = '选择账单方式';
-    } else if (field === 'bankType') {
-      filterSelectList.value = apiTypeStore.getBankTypeOption;
-      filterSelectTitle.value = '选择银行类型';
     }
     filterSelectVisible.value = true;
   }
@@ -207,8 +167,6 @@
     const val = (Array.isArray(item) ? item[0] : item)?.value as number;
     if (filterSelectField.value === 'billType') localBillType.value = val;
     else if (filterSelectField.value === 'billMethod') localBillMethod.value = val;
-    else if (filterSelectField.value === 'bankType') localBankType.value = val;
-    else if (filterSelectField.value === 'bankBillType') localBankBillType.value = val;
   }
 
   function reset() {
@@ -216,8 +174,6 @@
     localFlow.value = 0;
     localBillType.value = undefined;
     localBillMethod.value = undefined;
-    localBankType.value = undefined;
-    localBankBillType.value = undefined;
   }
 
   function confirm() {
@@ -226,8 +182,6 @@
       flow: localFlow.value,
       billType: localBillType.value,
       billMethod: localBillMethod.value,
-      bankType: localBankType.value,
-      bankBillType: localBankBillType.value,
     });
   }
 
@@ -280,6 +234,7 @@
     padding: 0 30rpx;
     max-height: 50vh;
     overflow-x: hidden;
+    box-sizing: border-box;
   }
   .finance-filter-popup-row {
     padding: 20rpx 0;

@@ -68,7 +68,8 @@
     url?: string;
     tab?: number;
     source?: string;
-    bankType?: number;
+    billMethod?: number;
+    billType?: number;
     query?: string;
   }
 
@@ -107,14 +108,14 @@
       };
       financialChildren.push(typeItem);
       (item.children || []).forEach((child: ApiHomeStatFinancialTypeCount) => {
-        const bankType = Number(child.source.replace('bank_', ''));
+        const billMethod = Number(child.source.replace('bank_', ''));
         financialChildren.push({
           label: child.label,
           count: child.count,
           ...childSourceIcon(child.source),
           tab: 2,
           source: 'bank',
-          bankType: Number.isNaN(bankType) ? undefined : bankType,
+          billMethod,
         });
       });
     });
@@ -223,7 +224,7 @@
     if (typeof child.tab === 'number') {
       uni.navigateBack();
       setTimeout(() => {
-        emitSwitchTab({ target: child.tab || 0, source: child.source, bankType: child.bankType });
+        emitSwitchTab({ target: child.tab || 0, source: child.source, billMethod: child.billMethod, billType: child.billType });
       }, 200);
       return;
     }

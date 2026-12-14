@@ -3,7 +3,8 @@ import { ref } from 'vue';
 export interface SwitchTabPayload {
   target: number;
   source?: string;
-  bankType?: number;
+  billMethod?: number;
+  billType?: number;
 }
 
 const pending = ref<SwitchTabPayload | null>(null);
