@@ -369,13 +369,16 @@
         appliedSource.value = sourceMap[filter.source];
       }
       // 合并后：直接使用 billMethod（不再强制 appliedSource=1，因为是通用字段）
-      if (filter.billMethod) {
+      if (filter.billMethod && apiTypeStore.getBillTypeOption.find((o) => o.value === filter.billMethod)) {
         appliedBillMethod.value = filter.billMethod;
       }
-      if (filter.billType) {
+      if (filter.billType && apiTypeStore.getBillTypeOption.find((o) => o.value === filter.billType)) {
         appliedBillType.value = filter.billType;
       }
       if (inited.value) loadData(true);
+    },
+    {
+      immediate: true,
     }
   );
 
