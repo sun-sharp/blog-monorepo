@@ -17,7 +17,6 @@
         <view v-if="hasTags(item)" class="finance-bill-sub-tag-row">
           <text v-if="getBillTypeLabel(item)" class="finance-bill-tag">{{ getBillTypeLabel(item) }}</text>
           <text v-if="getBillMethodLabel(item)" class="finance-bill-tag">{{ getBillMethodLabel(item) }}</text>
-          <text v-if="getBillBankTypeLabel(item)" class="finance-bill-tag">{{ getBillBankTypeLabel(item) }}</text>
         </view>
       </view>
     </view>
@@ -49,7 +48,7 @@
   }
 
   function getBillTypeLabel(item: ApiAggregateBillItem): string {
-    const found = apiTypeStore.getBillTypeOption.find((o) => o.value === (item.billType || item.bankBillType));
+    const found = apiTypeStore.getBillTypeOption.find((o) => o.value === item.billType);
     return found ? found.label : '';
   }
 
@@ -59,14 +58,8 @@
     return found ? found.label : '';
   }
 
-  function getBillBankTypeLabel(item: ApiAggregateBillItem): string {
-    if (!item.bankType) return '';
-    const found = apiTypeStore.getBankTypeOption.find((o) => o.value === item.bankType);
-    return found ? found.label : '';
-  }
-
   function hasTags(item: ApiAggregateBillItem): boolean {
-    return !!(getBillTypeLabel(item) || getBillMethodLabel(item) || getBillBankTypeLabel(item));
+    return !!(getBillTypeLabel(item) || getBillMethodLabel(item));
   }
 
   function formatMoney(val: number | undefined | null): string {

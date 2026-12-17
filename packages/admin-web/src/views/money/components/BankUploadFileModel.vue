@@ -2,11 +2,10 @@
   import TableAll from '@/components/table/TableAll.vue';
   import FormUploadExcel from '@/components/form/FormUploadExcel.vue';
   import { useBankUploadFileModel } from '../hooks/useBankUploadFileModel';
-  import { useApiType } from '@/hooks';
   import { downloadTemplate } from '@/api/blog/money/bank';
+  import { bankMethodOptions } from '@shared/constants';
 
   const emit = defineEmits(['refresh']);
-  const { getBankTypeOption } = useApiType();
 
   const {
     modalTitle,
@@ -21,15 +20,15 @@
     reload,
     excelUploadChange,
     confirmForm,
-    selectBankType,
+    selectBankMethod,
     init,
   } = useBankUploadFileModel(emit);
 
   defineExpose({ init });
 
   const handleDownloadTemplate = () => {
-    if (!selectBankType.value) return;
-    downloadTemplate(selectBankType.value);
+    if (!selectBankMethod.value) return;
+    downloadTemplate(selectBankMethod.value);
   };
 </script>
 
@@ -38,10 +37,10 @@
     <n-space vertical :size="12">
       <n-space align="center" justify="space-between">
         <n-space align="center" :size="12">
-          <span>选择银行类型</span>
-          <n-select v-model:value="selectBankType" style="width: 200px" placeholder="请选择银行" :options="getBankTypeOption" />
+          <span>选择账单方式</span>
+          <n-select v-model:value="selectBankMethod" style="width: 200px" placeholder="请选择账单方式" :options="bankMethodOptions" />
         </n-space>
-        <n-button size="small" :disabled="!selectBankType" @click="handleDownloadTemplate">下载该银行模版</n-button>
+        <n-button size="small" :disabled="!selectBankMethod" @click="handleDownloadTemplate">下载该账单模版</n-button>
       </n-space>
       <table-all :data="tableData" :columns="columns" :row-class-name="rowClassName" max-height="50vh" @reload="reload">
         <template #tableTitle>
@@ -49,7 +48,7 @@
             v-model:file-list="uploadFileList"
             :action="uploadAction"
             button-type="primary"
-            :disabled="!selectBankType"
+            :disabled="!selectBankMethod"
             :show-remove-button="false"
             @uploadChange="excelUploadChange" />
         </template>

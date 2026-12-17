@@ -75,7 +75,7 @@ export class Bank extends Document {
   @Prop()
   place: string;
 
-  // 银行账单类型
+  // 账单类型
   @Prop()
   billType: number;
 }

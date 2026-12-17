@@ -7,7 +7,6 @@ import { categoryTypeEnum } from '@/constant';
 
 export type IApiTypeState = {
   billTypeOption: CNumOption[]; // 账单类型
-  bankTypeOption: CNumOption[]; // 金额银行类型
   billMethodOption: CNumOption[]; // 金额账单方式
   imageSourceOption: CStrOption[]; // 图片来源
   waitForDoClassifyOption: CNumOption[]; // 待办分类
@@ -18,7 +17,6 @@ export const useApiTypeStore = defineStore({
   id: 'app-apiType',
   state: (): IApiTypeState => ({
     billTypeOption: [], // 账单类型
-    bankTypeOption: [], // 金额银行类型
     billMethodOption: [], // 金额账单方式
     imageSourceOption: [], // 图片来源
     waitForDoClassifyOption: [], // 待办分类
@@ -27,9 +25,6 @@ export const useApiTypeStore = defineStore({
   getters: {
     getBillTypeOption(): CNumOption[] {
       return this.billTypeOption;
-    },
-    getBankTypeOption(): CNumOption[] {
-      return this.bankTypeOption;
     },
     getBillMethodOption(): CNumOption[] {
       return this.billMethodOption;
@@ -57,22 +52,6 @@ export const useApiTypeStore = defineStore({
         return;
       }
       this.billTypeOption = resp.map((m) => ({
-        label: m.label || '',
-        value: m.value || 0,
-      }));
-    },
-    // 获取银行类型
-    async getBankType(bool: boolean = false) {
-      // 已经加载的数据，取消重复加载
-      if (!bool && this.bankTypeOption.length > 0) {
-        return;
-      }
-      const [err, resp] = await at(categoryApi.certainTypeAll(categoryTypeEnum.moneyBankType));
-      if (err || !resp) {
-        this.bankTypeOption = [];
-        return;
-      }
-      this.bankTypeOption = resp.map((m) => ({
         label: m.label || '',
         value: m.value || 0,
       }));
@@ -146,9 +125,6 @@ export const useApiTypeStore = defineStore({
       switch (type) {
         case categoryTypeEnum.moneyBillType:
           this.getBillType(true);
-          break;
-        case categoryTypeEnum.moneyBankType:
-          this.getBankType(true);
           break;
         case categoryTypeEnum.moneyBillMethod:
           this.getBillMethod(true);

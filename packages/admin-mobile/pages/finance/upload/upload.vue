@@ -19,9 +19,9 @@
           </view>
 
           <view v-if="uploadType === 3" class="upload-types card" :class="{ dark: isDark }">
-            <text class="upload-types-label">选择银行类型</text>
-            <u-radio-group v-model="selectBankType" placement="column">
-              <view v-for="item in bankTypeOptions" :key="item.value" class="upload-type-item" @click="selectBankType = item.value">
+            <text class="upload-types-label">选择银行方式</text>
+            <u-radio-group v-model="selectBankMethod" placement="column">
+              <view v-for="item in bankMethodOptions" :key="item.value" class="upload-type-item" @click="selectBankMethod = item.value">
                 <u-radio :name="item.value" :label="item.label" active-color="var(--u-type-primary)" />
               </view>
             </u-radio-group>
@@ -29,10 +29,10 @@
 
           <view class="upload-action card" :class="{ dark: isDark }">
             <view v-if="uploadType === 3" class="upload-download" @click="handleDownloadBankFile">
-              <u-icon name="download" size="32" :color="selectBankType ? 'var(--u-type-primary)' : '#999'" />
-              <text class="upload-download-text" :class="selectBankType ? '' : 'disabled'">下载该银行模版</text>
+              <u-icon name="download" size="32" :color="selectBankMethod ? 'var(--u-type-primary)' : '#999'" />
+              <text class="upload-download-text" :class="selectBankMethod ? '' : 'disabled'">下载该银行模版</text>
             </view>
-            <u-button type="primary" icon="file-text" :disabled="uploadType === 3 && !selectBankType" @click="chooseFile">选择文件</u-button>
+            <u-button type="primary" icon="file-text" :disabled="uploadType === 3 && !selectBankMethod" @click="chooseFile">选择文件</u-button>
             <text class="upload-tip">支持 CSV、XLSX、XLS 格式文件</text>
             <!-- #ifdef MP-WEIXIN -->
             <view class="upload-mp-guide">
@@ -310,14 +310,14 @@
               </u-radio-group>
             </view>
 
+            <view class="import-card-select" @click="openSelect(idx, 'billType')">
+              <text class="required">账单类型</text>
+              <text :class="['import-card-select-value', !item.billType && 'placeholder']">
+                {{ getLabel('billType', item.billType) || '请选择' }}
+              </text>
+              <u-icon name="arrow-right" size="28" color="#999" />
+            </view>
             <template v-if="uploadType !== 3">
-              <view class="import-card-select" @click="openSelect(idx, 'billType')">
-                <text class="required">账单类型</text>
-                <text :class="['import-card-select-value', !item.billType && 'placeholder']">
-                  {{ getLabel('billType', item.billType) || '请选择' }}
-                </text>
-                <u-icon name="arrow-right" size="28" color="#999" />
-              </view>
               <view class="import-card-select" @click="openSelect(idx, 'billMethod')">
                 <text class="required">账单方式</text>
                 <text :class="['import-card-select-value', !item.billMethod && 'placeholder']">
@@ -328,17 +328,10 @@
             </template>
 
             <template v-if="uploadType === 3">
-              <view class="import-card-select" @click="openSelect(idx, 'bankBillType')">
-                <text class="required">银行账单类型</text>
-                <text :class="['import-card-select-value', !item.bankBillType && 'placeholder']">
-                  {{ getLabel('billType', item.bankBillType) || '请选择' }}
-                </text>
-                <u-icon name="arrow-right" size="28" color="#999" />
-              </view>
               <view class="import-card-select">
-                <text class="required">银行类型</text>
-                <text :class="['import-card-select-value', !selectBankType && 'placeholder']">
-                  {{ getLabel('bankType', selectBankType) || '请选择' }}
+                <text class="required">账单类型</text>
+                <text :class="['import-card-select-value', !selectBankMethod && 'placeholder']">
+                  {{ getLabel('billMethod', selectBankMethod) || '请选择' }}
                 </text>
               </view>
             </template>
@@ -410,7 +403,7 @@
     { immediate: true }
   );
 
-  const selectBankType = ref<number | undefined>(undefined);
+  const selectBankMethod = ref<number | undefined>(undefined);
 
   const tableData = ref<any[]>([]);
   const excelUploadTotal = ref(0);
@@ -443,7 +436,13 @@
     { value: 3, label: '银行账单', desc: '先选择银行，再上传该银行的账单文件' },
   ];
 
-  const bankTypeOptions = computed(() => apiTypeStore.getBankTypeOption.map((o) => ({ label: o.label, value: o.value })));
+  const bankMethodOptions = [
+    { label: '工商银行', value: 1 },
+    { label: '农业银行', value: 2 },
+    { label: '建设银行', value: 3 },
+    { label: '民生银行', value: 4 },
+    { label: '招商银行', value: 5 },
+  ];
 
   // ---- 计算属性 ----
   const uploadTypeLabel = computed(() => {
@@ -454,9 +453,6 @@
 
   const saveDisabled = computed(() => {
     if (tableData.value.length === 0) return true;
-    if (uploadType.value === 3) {
-      return tableData.value.some((item) => !item.inflowOrOutflow || !item.bankBillType);
-    }
     return tableData.value.some((item) => !item.inflowOrOutflow || !item.billMethod || !item.billType);
   });
 
@@ -466,7 +462,7 @@
   });
 
   onLoad(async () => {
-    await Promise.all([apiTypeStore.getBillType(), apiTypeStore.getBillMethod(), apiTypeStore.getBankType()]);
+    await Promise.all([apiTypeStore.getBillType(), apiTypeStore.getBillMethod()]);
   });
 
   onBackPress(() => {
@@ -497,12 +493,10 @@
   function getLabel(field: string, value: number | undefined): string {
     if (value === undefined || value === null || value === 0) return '';
     let options: { label: string; value: number }[] = [];
-    if (field === 'billType' || field === 'bankBillType') {
+    if (field === 'billType') {
       options = apiTypeStore.getBillTypeOption;
     } else if (field === 'billMethod') {
       options = apiTypeStore.getBillMethodOption;
-    } else if (field === 'bankType') {
-      options = apiTypeStore.getBankTypeOption;
     }
     return options.find((o) => o.value === value)?.label || '';
   }
@@ -630,8 +624,8 @@
       }
       const formData = new FormData();
       formData.append('file', selectedFile.value);
-      if (uploadType.value === 3 && selectBankType.value) {
-        formData.append('bankType', String(selectBankType.value));
+      if (uploadType.value === 3 && selectBankMethod.value) {
+        formData.append('billMethod', String(selectBankMethod.value));
       }
       // 行号范围（仅微信/支付宝，可选）
       Object.entries(buildRangeParams()).forEach(([k, v]) => formData.append(k, v));
@@ -687,8 +681,8 @@
       const token = userStore.getToken;
       const authHead = import.meta.env.VITE_AUTHORIZATION_HEAD || 'Bearer ';
       const formData: Record<string, string> = {};
-      if (uploadType.value === 3 && selectBankType.value) {
-        formData.bankType = String(selectBankType.value);
+      if (uploadType.value === 3 && selectBankMethod.value) {
+        formData.billMethod = String(selectBankMethod.value);
       }
       Object.assign(formData, buildRangeParams());
       const task = uni.uploadFile({
@@ -736,8 +730,8 @@
 
   async function handleUpload() {
     if (!hasFile.value) return;
-    if (uploadType.value === 3 && !selectBankType.value) {
-      uni.showToast({ title: '请先选择银行类型', icon: 'none' });
+    if (uploadType.value === 3 && !selectBankMethod.value) {
+      uni.showToast({ title: '请先选择银行方式', icon: 'none' });
       return;
     }
     uploading.value = true;
@@ -751,12 +745,11 @@
         tableData.value = rawData.list.map((item: any) => {
           const row = { ...item };
           row.inflowOrOutflow = item.inflowOrOutflow || undefined;
+          row.billType = item.billType || undefined;
           if (uploadType.value !== 3) {
             row.billMethod = item.billMethod || undefined;
-            row.billType = item.billType || undefined;
           } else {
-            row.bankBillType = item.bankBillType || undefined;
-            row.bankType = selectBankType.value;
+            row.billMethod = selectBankMethod.value;
           }
           return row;
         });
@@ -776,15 +769,12 @@
   function openSelect(index: number, field: string) {
     selectIndex.value = index;
     selectField.value = field;
-    if (field === 'billType' || field === 'bankBillType') {
+    if (field === 'billType') {
       selectList.value = apiTypeStore.getBillTypeOption;
       selectTitle.value = '选择账单类型';
     } else if (field === 'billMethod') {
       selectList.value = apiTypeStore.getBillMethodOption;
       selectTitle.value = '选择账单方式';
-    } else if (field === 'bankType') {
-      selectList.value = apiTypeStore.getBankTypeOption;
-      selectTitle.value = '选择银行类型';
     }
     selectVisible.value = true;
   }
@@ -800,9 +790,6 @@
   // ---- 行状态 ----
   function isRowIncomplete(index: number): boolean {
     const item = tableData.value[index];
-    if (uploadType.value === 3) {
-      return !item.inflowOrOutflow || !item.bankBillType;
-    }
     return !item.inflowOrOutflow || !item.billMethod || !item.billType;
   }
 
@@ -892,11 +879,11 @@
   };
 
   function handleDownloadBankFile() {
-    if (!selectBankType.value) {
-      // uni.showToast({ title: '请先选择银行类型', icon: 'none' });
+    if (!selectBankMethod.value) {
+      uni.showToast({ title: '请先选择银行方式', icon: 'none' });
       return;
     }
-    const downloadUrl = bankApi.getDownloadUrl(selectBankType.value);
+    const downloadUrl = bankApi.getDownloadUrl(selectBankMethod.value);
     const token = userStore.getToken;
     const authHead = import.meta.env.VITE_AUTHORIZATION_HEAD || 'Bearer ';
 

@@ -259,7 +259,7 @@
   onLoad(async (options) => {
     if (options?.source) source.value = options.source;
     if (options?.id) id.value = options.id;
-    Promise.all([apiTypeStore.getBillType(), apiTypeStore.getBillMethod(), apiTypeStore.getBankType()]);
+    Promise.all([apiTypeStore.getBillType(), apiTypeStore.getBillMethod()]);
     loadBill();
   });
 

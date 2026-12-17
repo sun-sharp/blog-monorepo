@@ -10,8 +10,6 @@ export const useApiType = () => {
 
   const getBillTypeMap = computed(() => arrEnumToObj(getBillTypeOption.value));
 
-  const getBankTypeOption = computed<CNumOption[]>(() => apiTypeStore.getBankTypeOption);
-
   const getBillMethodOption = computed<CNumOption[]>(() => apiTypeStore.getBillMethodOption);
 
   const getImageSourceOption = computed<CStrOption[]>(() => apiTypeStore.getImageSourceOption);
@@ -23,7 +21,6 @@ export const useApiType = () => {
   return {
     getBillTypeOption,
     getBillTypeMap,
-    getBankTypeOption,
     getBillMethodOption,
     getImageSourceOption,
     getWaitForDoClassifyOption,
@@ -35,12 +32,6 @@ export const useApiType = () => {
 export const getBillTypeData = () => {
   const apiTypeStore = useApiTypeStore();
   apiTypeStore.getBillType();
-};
-
-// 获取银行类型数据
-export const getBankTypeData = () => {
-  const apiTypeStore = useApiTypeStore();
-  apiTypeStore.getBankType();
 };
 
 // 获取账单方式数据

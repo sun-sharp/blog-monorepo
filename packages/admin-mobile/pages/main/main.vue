@@ -39,7 +39,6 @@
 
   /**
    * 传给 tab-finance 的初始筛选
-   * 已合并旧字段：bankType → billMethod；bankBillType → billType
    */
   const financeInitialFilter = ref<{ source?: string; billMethod?: number; billType?: number } | null>(null);
 
@@ -74,7 +73,7 @@
       if (target >= 0) {
         currentTab.value = target;
       }
-      // 合并后：payload 用 billMethod / billType（旧 payload.bankType 需在发送方同步改）
+      // 合并后：payload 用 billMethod / billType
       if (target === 2 && (payload.source || payload.billMethod || payload.billType)) {
         financeInitialFilter.value = {
           source: payload.source,

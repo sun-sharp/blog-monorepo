@@ -4,7 +4,7 @@
 
   const emit = defineEmits(['refresh']);
 
-  const { showModal, modelId, modelFromRef, modelForm, modelRules, formBtnLoading, billTypeOption, bankTypeLabel, init, confirmForm } =
+  const { showModal, modelId, modelFromRef, modelForm, modelRules, formBtnLoading, billTypeOption, billMethodLabel, init, confirmForm } =
     useBankUpdateModel(emit);
 
   defineExpose({ init });
@@ -25,8 +25,8 @@
       <n-form-item label="凭证号码">
         {{ modelForm.voucherNo }}
       </n-form-item>
-      <n-form-item label="银行账单类型" path="bankType">
-        {{ bankTypeLabel }}
+      <n-form-item label="账单方式" path="billMethod">
+        {{ billMethodLabel }}
       </n-form-item>
       <n-form-item label="交易对方">
         {{ modelForm.tradeOtherPerson }}
@@ -63,8 +63,8 @@
         <n-input v-model:value="modelForm.place" type="textarea" :rows="2" placeholder="请输入使用地点" />
       </n-form-item>
 
-      <n-form-item label="银行账单类型" path="bankBillType">
-        <n-select v-model:value="modelForm.bankBillType" filterable :options="billTypeOption" placeholder="请选择银行账单类型" />
+      <n-form-item label="账单类型" path="billType">
+        <n-select v-model:value="modelForm.billType" filterable :options="billTypeOption" placeholder="请选择账单类型" />
       </n-form-item>
     </n-form>
 

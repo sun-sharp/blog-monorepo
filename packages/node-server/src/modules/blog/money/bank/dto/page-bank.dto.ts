@@ -35,7 +35,7 @@ export class PageBankDto extends PaginateDto {
   @Min(1, { message: '账单类型必须为正整数' })
   readonly billType?: number;
 
-  @ApiPropertyOptional({ description: '银行类型', example: 1 })
+  @ApiPropertyOptional({ description: '账单方式', example: 1 })
   @Type(() => Number)
   @IsInt({ message: '账单方式必须是整数' })
   @Min(1, { message: '账单方式必须为正整数' })

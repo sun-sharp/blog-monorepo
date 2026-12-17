@@ -9,7 +9,7 @@ import { CNumOption } from '/#/common/config';
 const modelFields = {
   tradeTime: '',
   tradeType: '',
-  bankType: null,
+  billMethod: null,
   voucherType: null,
   voucherNo: '',
   tradeOtherPerson: '',
@@ -22,7 +22,7 @@ const modelFields = {
   explain: '',
   place: '',
   inflowOrOutflow: null,
-  bankBillType: null,
+  billType: null,
 };
 
 // 修改银行账单 弹窗
@@ -40,20 +40,20 @@ export const useBankUpdateModel = (emit: (event: 'refresh', ...args: any[]) => v
       trigger: 'change',
       message: `请选择流入/流出`,
     },
-    bankBillType: {
+    billType: {
       type: 'number',
       required: true,
       trigger: 'change',
-      message: `请选择银行账单类型`,
+      message: `请选择账单类型`,
     },
   });
 
   // 获取账单类型
-  const { getBillTypeOption, getBankTypeOption } = useApiType();
+  const { getBillTypeOption, getBillMethodOption } = useApiType();
 
-  // 银行类型
-  const bankTypeLabel = computed(() => {
-    const find = unref(getBankTypeOption).find((f: CNumOption) => f.value === modelForm.bankType);
+  // 账单方式名称
+  const billMethodLabel = computed(() => {
+    const find = unref(getBillMethodOption).find((f: CNumOption) => f.value === modelForm.billMethod);
     return find ? find.label : '';
   });
 
@@ -89,7 +89,7 @@ export const useBankUpdateModel = (emit: (event: 'refresh', ...args: any[]) => v
             inflowOrOutflow: modelForm.inflowOrOutflow || 0,
             explain: modelForm.explain,
             place: modelForm.place,
-            bankBillType: modelForm.bankBillType || 0,
+            billType: modelForm.billType || 0,
           })
           .then(() => {
             showModal.value = false;
@@ -108,7 +108,7 @@ export const useBankUpdateModel = (emit: (event: 'refresh', ...args: any[]) => v
     modelRules,
     formBtnLoading,
     billTypeOption: getBillTypeOption,
-    bankTypeLabel,
+    billMethodLabel,
     init,
     confirmForm,
   };

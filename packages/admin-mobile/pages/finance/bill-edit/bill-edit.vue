@@ -187,7 +187,6 @@
   const showBillTypeSelect = ref(false);
   const showBillMethodSelect = ref(false);
   const inflowRef = ref();
-  const bankBillTypeRef = ref();
   const billTypeRef = ref();
   const billMethodRef = ref();
   const apiTypeStore = useApiTypeStore();
@@ -284,7 +283,7 @@
   }
 
   onMounted(() => {
-    Promise.all([apiTypeStore.getBillType(), apiTypeStore.getBillMethod(), apiTypeStore.getBankType()]);
+    Promise.all([apiTypeStore.getBillType(), apiTypeStore.getBillMethod()]);
   });
 
   onLoad((options) => {
@@ -296,7 +295,7 @@
     }
   });
   onBackPress(() => {
-    const refs = [inflowRef, bankBillTypeRef, billTypeRef, billMethodRef];
+    const refs = [inflowRef, billTypeRef, billMethodRef];
     for (const r of refs) {
       if (r.value && typeof r.value.closeFullFilter === 'function' && r.value.isFullFilterVisible()) {
         r.value.closeFullFilter();

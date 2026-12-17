@@ -305,3 +305,12 @@ export const bloodSugarPeriodOption = [
   },
 ];
 export const bloodSugarPeriodMap = arrEnumToObj(bloodSugarPeriodOption);
+
+
+export const bankMethodOptions = [
+  { label: '工商银行', value: 1 },
+  { label: '农业银行', value: 2 },
+  { label: '建设银行', value: 3 },
+  { label: '民生银行', value: 4 },
+  { label: '招商银行', value: 5 },
+];

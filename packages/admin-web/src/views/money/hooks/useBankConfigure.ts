@@ -1,4 +1,4 @@
-import { getBankTypeData, getBillTypeData, useApiType } from '@/hooks';
+import { getBillMethodData, getBillTypeData, useApiType } from '@/hooks';
 import { computed, h, onMounted, ref, unref } from 'vue';
 import { FormSchema } from '/#/components/form';
 import { BasicColumn, TablePaginationParams } from '/#/components/table';
@@ -17,7 +17,7 @@ export const useBankConfigure = () => {
   const updateModelRef = ref<Component>();
 
   // 获取账单类型
-  const { getBillTypeOption, getBillTypeMap, getBankTypeOption } = useApiType();
+  const { getBillTypeOption, getBillTypeMap, getBillMethodOption } = useApiType();
 
   const searchSchemas = computed<FormSchema[]>(() => [
     {
@@ -47,24 +47,24 @@ export const useBankConfigure = () => {
       },
     },
     {
-      field: 'bankType',
+      field: 'billMethod',
       component: 'NSelect',
-      label: '银行类型',
+      label: '账单方式',
       labelWidth: 110,
       componentProps: {
         filterable: true,
-        placeholder: '请选择银行类型',
-        options: unref(getBankTypeOption),
+        placeholder: '请选择账单方式',
+        options: unref(getBillMethodOption),
       },
     },
     {
-      field: 'bankBillType',
+      field: 'billType',
       component: 'NSelect',
-      label: '银行账单类型',
+      label: '账单类型',
       labelWidth: 110,
       componentProps: {
         filterable: true,
-        placeholder: '请选择银行账单类型',
+        placeholder: '请选择账单类型',
         options: unref(getBillTypeOption),
       },
     },
@@ -106,11 +106,11 @@ export const useBankConfigure = () => {
       align: 'center',
     },
     {
-      title: '银行类型',
-      key: 'bankType',
+      title: '账单方式',
+      key: 'billMethod',
       align: 'center',
       render(row) {
-        const find = unref(getBankTypeOption).find((f: CNumOption) => f.value === row.bankType);
+        const find = unref(getBillMethodOption).find((f: CNumOption) => f.value === row.billMethod);
         return find ? find.label : '';
       },
     },
@@ -141,11 +141,11 @@ export const useBankConfigure = () => {
       },
     },
     {
-      title: '银行账单类型',
-      key: 'bankBillType',
+      title: '账单类型',
+      key: 'billType',
       align: 'center',
       render(row) {
-        return unref(getBillTypeMap)[row.bankBillType] || '';
+        return unref(getBillTypeMap)[row.billType] || '';
       },
     },
     {
@@ -218,7 +218,7 @@ export const useBankConfigure = () => {
 
   onMounted(() => {
     getBillTypeData();
-    getBankTypeData();
+    getBillMethodData();
   });
 
   return {

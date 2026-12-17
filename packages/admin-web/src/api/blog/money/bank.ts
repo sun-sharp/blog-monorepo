@@ -68,9 +68,9 @@ export const remove = (bankId: string): Promise<undefined> => {
 
 /**
  * @description: 下载银行账单模版（按银行）
- * @param {number} bankType 银行类型(1-工商 2-农业 3-建设 4-民生 5-招商)
+ * @param {number} billMethod 银行方式(1-工商 2-农业 3-建设 4-民生 5-招商)
  */
-export const downloadTemplate = (bankType: number): Promise<unknown> => {
+export const downloadTemplate = (billMethod: number): Promise<unknown> => {
   const nameMap: Record<number, string> = {
     1: '中国工商银行.xlsx',
     2: '中国农业银行.xlsx',
@@ -82,8 +82,8 @@ export const downloadTemplate = (bankType: number): Promise<unknown> => {
     {
       url: `${basic}/download`,
       method: 'GET',
-      params: { bankType },
+      params: { billMethod },
     },
-    { fileName: nameMap[bankType] || `bank-${bankType}.xlsx` }
+    { fileName: nameMap[billMethod] || `bank-${billMethod}.xlsx` }
   );
 };

@@ -40,7 +40,7 @@ const { blogDatabaseName } = customConfig;
 /**
  * billMethod 已知名称映射
  * - 与历史 5 家银行保持向后兼容（1~5）
- * - 未在映射中的 billMethod 会动态展示为「银行类型X」，并自动出现在统计结果中
+ * - 未在映射中的 billMethod 会动态展示为「银行方式X」，并自动出现在统计结果中
  * - 后续如有字典表/分类表维护 billMethod 名称，可替换为从字典读取
  */
 const BANK_METHOD_LABEL: Record<number, string> = {
@@ -55,7 +55,7 @@ const BANK_METHOD_LABEL: Record<number, string> = {
 const KNOWN_BANK_METHODS = Object.keys(BANK_METHOD_LABEL).map(Number);
 
 /** 取 billMethod 展示名称 */
-const getBillMethodName = (billMethod: number): string => BANK_METHOD_LABEL[billMethod] ?? `银行类型${billMethod}`;
+const getBillMethodName = (billMethod: number): string => BANK_METHOD_LABEL[billMethod] ?? `账单方式${billMethod}`;
 
 @Injectable()
 export class MoneyService {

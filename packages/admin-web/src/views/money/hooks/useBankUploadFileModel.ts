@@ -4,6 +4,7 @@ import { BasicColumn } from '/#/components/table';
 import { ApiBankBase, ApiBankBatchSaveItem } from '/#/api/blog/money/bank';
 import { CNumOption } from '/#/common/config';
 import { inflowOrOutflowOption, voucherTypeMap } from '@/constant';
+import { bankMethodOptions } from '@shared/constants';
 import { NRadio, NSelect, NSpace, SelectOption } from 'naive-ui';
 import { bankApi } from '@/api';
 import { getUploadBankAction } from '@/utils';
@@ -13,19 +14,18 @@ export const useBankUploadFileModel = (emit: (event: 'refresh', ...args: any[]) 
   const showModal = ref<boolean>(false);
   const tableData = ref<ApiBankBatchSaveItem[]>([]);
   const excelUploadTotal = ref<number>(0);
-  const selectBankType = ref<number | undefined>(undefined);
+  const selectBankMethod = ref<number | undefined>(undefined);
   const btnLoading = ref(false);
   const uploadFileList = ref([]);
   const btnDisabled = computed<boolean>(() => {
-    if (!selectBankType.value || tableData.value.length === 0) return true;
+    if (!selectBankMethod.value || tableData.value.length === 0) return true;
     return (
-      tableData.value.filter((f) => !f.inflowOrOutflow || !f.bankBillType).length !== 0 ||
-      tableData.value.filter((f) => f.bankType !== selectBankType.value).length !== 0
+      tableData.value.filter((f) => !f.inflowOrOutflow).length !== 0 || tableData.value.filter((f) => f.billMethod !== selectBankMethod.value).length !== 0
     );
   });
 
   // 获取账单类型
-  const { getBillTypeOption, getBankTypeOption } = useApiType();
+  const { getBillTypeOption } = useApiType();
 
   const columns = computed<BasicColumn<ApiBankBatchSaveItem>[]>(() => [
     {
@@ -49,11 +49,11 @@ export const useBankUploadFileModel = (emit: (event: 'refresh', ...args: any[]) 
       align: 'center',
     },
     {
-      title: '银行类型',
+      title: '账单方式',
       align: 'center',
-      key: 'bankType',
+      key: 'billMethod',
       render(row) {
-        const find = unref(getBankTypeOption).find((f: CNumOption) => f.value === row.bankType);
+        const find = bankMethodOptions.find((f: CNumOption) => f.value === row.billMethod);
         return find ? find.label : '';
       },
     },
@@ -141,16 +141,16 @@ export const useBankUploadFileModel = (emit: (event: 'refresh', ...args: any[]) 
       },
     },
     {
-      title: '银行账单类型',
+      title: '账单类型',
       width: 180,
-      key: 'bankBillType',
+      key: 'billType',
       render(row) {
         return h(NSelect, {
-          value: row.bankBillType,
+          value: row.billType,
           filterable: true,
           placeholder: '请选择',
           options: unref(getBillTypeOption) as SelectOption[],
-          'on-update:value': (value: number) => (row.bankBillType = value),
+          'on-update:value': (value: number) => (row.billType = value),
         });
       },
     },
@@ -161,7 +161,7 @@ export const useBankUploadFileModel = (emit: (event: 'refresh', ...args: any[]) 
     tableData.value = [];
     uploadFileList.value = [];
     excelUploadTotal.value = 0;
-    selectBankType.value = undefined;
+    selectBankMethod.value = undefined;
   };
 
   // 初始化
@@ -172,7 +172,7 @@ export const useBankUploadFileModel = (emit: (event: 'refresh', ...args: any[]) 
 
   // 表格样式
   const rowClassName = (row: ApiBankBatchSaveItem) => {
-    return ![1, 2].includes(row.inflowOrOutflow || 0) || !row.bankBillType || !row.bankType ? 'bg-red-td' : '';
+    return ![1, 2].includes(row.inflowOrOutflow || 0) || !row.billType || !row.billMethod ? 'bg-red-td' : '';
   };
 
   // 保存列表数据
@@ -193,7 +193,7 @@ export const useBankUploadFileModel = (emit: (event: 'refresh', ...args: any[]) 
 
   // 账单上传成功
   const excelUploadChange = (data: ApiBankBase[]) => {
-    const rows = data.map((m) => ({ ...m, bankType: selectBankType.value })) as ApiBankBatchSaveItem[];
+    const rows = data.map((m) => ({ ...m, billMethod: selectBankMethod.value })) as ApiBankBatchSaveItem[];
     excelUploadTotal.value = tableData.value.concat(rows).length;
     tableData.value = tableData.value.concat(rows).slice(0, 50);
   };
@@ -204,8 +204,8 @@ export const useBankUploadFileModel = (emit: (event: 'refresh', ...args: any[]) 
 
   const uploadAction = computed(() => {
     const action = getUploadBankAction();
-    if (selectBankType.value) {
-      return `${action}${action.includes('?') ? '&' : '?'}bankType=${selectBankType.value}`;
+    if (selectBankMethod.value) {
+      return `${action}${action.includes('?') ? '&' : '?'}billMethod=${selectBankMethod.value}`;
     }
     return action;
   });
@@ -221,7 +221,7 @@ export const useBankUploadFileModel = (emit: (event: 'refresh', ...args: any[]) 
     uploadAction,
     uploadFileList,
     btnLoading,
-    selectBankType,
+    selectBankMethod,
     init,
     reload,
     confirmForm,

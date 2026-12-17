@@ -5,7 +5,7 @@ import { FieldConfig } from "/#/api/common";
 export const bankBaseFieldsMap: Record<keyof BankBaseFields, FieldConfig> = {
   tradeTime: { label: '交易时间', type: 'string' }, // 账单交易发生的时间
   tradeType: { label: '交易类型', type: 'string' }, // 交易的渠道类型，如"网银转账"、"ATM取款"等
-  bankType: { label: '银行类型', type: 'number' }, // 系统定义的银行分类，如工商银行、招商银行等
+  billMethod: { label: '账单方式', type: 'number' }, // 系统定义的银行分类，如工商银行、招商银行等
   voucherType: { label: '凭证类型', type: 'number' }, // 银行交易的凭证类型
   voucherNo: { label: '凭证号码', type: 'string' }, // 银行交易的凭证编号
   tradeOtherPerson: { label: '交易对方', type: 'string' }, // 交易对方的户名
@@ -21,7 +21,7 @@ export const bankBaseFieldsMap: Record<keyof BankBaseFields, FieldConfig> = {
 
 export const bankCreateFieldsMap: Record<keyof BankCreateFields, FieldConfig> = {
   inflowOrOutflow: { label: '流入/流出', type: 'number' }, // 1=流入, 2=流出，用于统一标识资金流向
-  bankBillType: { label: '银行账单类型', type: 'number' }, // 系统定义的银行账单分类
+  billType: { label: '账单类型', type: 'number' }, // 系统定义的账单分类
 };
 
 // ============ 3. 最终导入字段映射（基于 ApiBankUpload） ============

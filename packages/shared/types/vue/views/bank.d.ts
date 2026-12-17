@@ -6,7 +6,7 @@ import { FormItemRule } from 'naive-ui';
 export interface BankItemForm {
   tradeTime: string;
   tradeType: string;
-  bankType: number | null;
+  billMethod: number | null;
   voucherType: number | null;
   voucherNo: string;
   tradeOtherPerson: string;
@@ -19,7 +19,7 @@ export interface BankItemForm {
   explain: string;
   place: string;
   inflowOrOutflow: number | null;
-  bankBillType: number | null;
+  billType: number | null;
 }
 
 /**
@@ -27,5 +27,5 @@ export interface BankItemForm {
  */
 export interface BankFormRules {
   inflowOrOutflow: FormItemRule;
-  bankBillType: FormItemRule;
+  billType: FormItemRule;
 }

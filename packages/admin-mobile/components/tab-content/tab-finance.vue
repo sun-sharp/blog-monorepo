@@ -83,7 +83,6 @@
     <!-- 弹出层组件 -->
     <FinanceFabPopup v-model="showFabMenu" @action="onFabAction" />
 
-    <!-- 已合并 bankType → billMethod，bankBillType → billType -->
     <FinanceFilterPopup
       ref="filterPopupRef"
       v-model="showFilterPopup"
@@ -113,10 +112,6 @@
 
   /**
    * externalFilter 由外部调用方（如某个银行 tab、首页统计卡片）传入。
-   * 已合并旧字段：
-   *   - bankType     → billMethod
-   *   - bankBillType → billType
-   * ⚠️ 若其他调用方仍传旧字段，需同步改为新字段
    */
   const props = defineProps<{
     active: boolean;
@@ -145,7 +140,7 @@
   const outflowTotal = ref('0.00');
   const inited = ref(false);
 
-  // 筛选应用值（bankType/bankBillType 已合并）
+  // 筛选应用值
   const appliedSource = ref(0);
   const appliedFlow = ref(0);
   const appliedBillType = ref<number | undefined>(undefined);
@@ -350,7 +345,6 @@
 
   onMounted(async () => {
     calcScrollHeight();
-    // 已移除 getBankType()，本页不再用银行维度筛选
     await Promise.all([apiTypeStore.getBillType(), apiTypeStore.getBillMethod()]);
     loadData(true);
     inited.value = true;

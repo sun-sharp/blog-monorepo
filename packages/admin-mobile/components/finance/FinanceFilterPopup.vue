@@ -33,7 +33,7 @@
             @change="(i) => (localFlow = i)" />
         </view>
 
-        <!-- 账单类型：所有来源都可选（原 bankBillType 已合并到这里） -->
+        <!-- 账单类型：所有来源都可选 -->
         <view class="finance-filter-popup-row">
           <view class="finance-filter-popup-label-row">
             <text class="finance-filter-popup-label">账单类型</text>
@@ -47,7 +47,7 @@
           </view>
         </view>
 
-        <!-- 账单方式：所有来源都可选（原 bankType 已合并到这里） -->
+        <!-- 账单方式 -->
         <view class="finance-filter-popup-row">
           <view class="finance-filter-popup-label-row">
             <text class="finance-filter-popup-label">账单方式</text>

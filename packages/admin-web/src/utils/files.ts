@@ -27,7 +27,7 @@ export const getUploadBankAction = (): string => {
 };
 
 // 下载银行账单模版接口路径
-export const getDownloadBankAction = (bankType?: number): string => {
+export const getDownloadBankAction = (billMethod?: number): string => {
   const { blogApiUrl } = APP_ENV_CONFIG;
-  return `${blogApiUrl}/money/bank/download${bankType ? `?bankType=${bankType}` : ''}`;
+  return `${blogApiUrl}/money/bank/download${billMethod ? `?billMethod=${billMethod}` : ''}`;
 };

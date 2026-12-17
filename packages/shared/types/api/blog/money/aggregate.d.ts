@@ -77,14 +77,10 @@ export interface ApiAggregateBillFindPageData extends ApiPaginateParams {
   startTime?: string;
   // 结束时间
   endTime?: string;
-  // 银行类型（source=bank 时有效）
-  bankType?: number;
-  // 账单类型（微信/支付宝）
+  // 账单类型（微信/支付宝/银行）
   billType?: number;
-  // 账单方式（微信/支付宝）
+  // 账单方式（微信/支付宝/银行）
   billMethod?: number;
-  // 银行账单类型（source=bank 时有效）
-  bankBillType?: number;
 }
 
 /**
@@ -105,10 +101,8 @@ export interface ApiAggregateBillUpdateData {
   place?: string;
   // 其它费用（银行）
   otherCost?: number;
-  // 银行账单类型（银行）
-  bankBillType?: number;
-  // 账单类型（微信/支付宝）
+  // 账单类型（微信/支付宝/银行）
   billType?: number;
-  // 账单方式（微信/支付宝）
+  // 账单方式（微信/支付宝/银行）
   billMethod?: number;
 }

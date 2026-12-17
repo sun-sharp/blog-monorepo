@@ -53,7 +53,7 @@ export class BankService {
           logger.log(`银行账单 上传文件名: ${originalName}`);
           const selectBillMethod = Number(billMethod);
           const bankMap = bankExcelCellMap[selectBillMethod];
-          if (!bankMap) throw '请先选择银行类型！';
+          if (!bankMap) throw '请先选择银行方式！';
           if (!/\.(xls|xlsx)$/i.test(originalName)) {
             throw '上传的文件类型必须为 XLSX 或 XLS！';
           }
@@ -193,14 +193,14 @@ export class BankService {
   /**
    * @description: 下载银行账单模版文件（按银行）
    * @param {Response} res
-   * @param {number} billMethod 银行类型(1-工商 2-农业 3-建设 4-民生 5-招商)
+   * @param {number} billMethod 银行方式(1-工商 2-农业 3-建设 4-民生 5-招商)
    * @return {IResponse | void}
    */
   public downloadFile(res: Response, billMethod?: number): void {
     const selectBillMethod = Number(billMethod);
     const bankMap = bankExcelCellMap[selectBillMethod];
     if (!bankMap) {
-      res.status(404).json({ code: ApiCode.ERROR, message: '请先选择银行类型！' });
+      res.status(404).json({ code: ApiCode.ERROR, message: '请先选择银行方式！' });
       return;
     }
     const filePath = join(BANK_UPLOAD_DIR, `${bankMap.sheetName}.xlsx`);

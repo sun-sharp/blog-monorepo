@@ -36,7 +36,7 @@ const billUploadTypeNameMap: Record<number, string> = {
   [billUploadTypeEnum.bank]: '银行账单',
 };
 
-// 银行类型(与 bankExcelCellMap 的 key 对应)
+// 银行方式(与 bankExcelCellMap 的 key 对应)
 const billMethodNameMap: Record<number, string> = {
   1: '工商银行',
   2: '农业银行',
@@ -84,15 +84,15 @@ export class BlogSummaryService {
         const aliPayCondition = isAdmin ? {} : financialMineCondition;
         const bankCondition = isAdmin ? {} : financialMineCondition;
         const manualCondition = isAdmin ? {} : financialMineCondition;
-        const [weChatCount, aliPayCount, bankCount, manualCount, bankTypeGroup] = await Promise.all([
+        const [weChatCount, aliPayCount, bankCount, manualCount, bankMethodGroup] = await Promise.all([
           this.weChatModel.countDocuments(weChatCondition),
           this.aliPayModel.countDocuments(aliPayCondition),
           this.bankModel.countDocuments(bankCondition),
           this.manualBillModel.countDocuments(manualCondition),
-          this.bankModel.aggregate<{ _id: number; count: number }>([{ $match: bankCondition }, { $group: { _id: '$bankType', count: { $sum: 1 } } }]),
+          this.bankModel.aggregate<{ _id: number; count: number }>([{ $match: bankCondition }, { $group: { _id: '$billMethod', count: { $sum: 1 } } }]),
         ]);
         const financialCount = weChatCount + aliPayCount + bankCount + manualCount;
-        const bankChildren: ApiHomeStatFinancialTypeCount[] = (bankTypeGroup || [])
+        const bankChildren: ApiHomeStatFinancialTypeCount[] = (bankMethodGroup || [])
           .map((m) => ({
             source: `bank_${m._id}`,
             label: billMethodNameMap[m._id] || `银行${m._id}`,

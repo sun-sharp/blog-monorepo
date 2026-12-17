@@ -36,7 +36,7 @@ export interface BankBaseFields {
 export interface BankCreateFields {
     // 流入/流出
   inflowOrOutflow: number;
-  // 银行账单类型
+  // 账单类型
   billType: number;
 }
 

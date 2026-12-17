@@ -14,7 +14,6 @@ export interface CStrOption {
 
 export type IApiTypeState = {
   billTypeOption: CNumOption[];
-  bankTypeOption: CNumOption[];
   billMethodOption: CNumOption[];
   imageSourceOption: CStrOption[];
   waitForDoClassifyOption: CNumOption[];
@@ -25,7 +24,6 @@ export const useApiTypeStore = defineStore({
   id: 'app-apiType',
   state: (): IApiTypeState => ({
     billTypeOption: [],
-    bankTypeOption: [],
     billMethodOption: [],
     imageSourceOption: [],
     waitForDoClassifyOption: [],
@@ -34,9 +32,6 @@ export const useApiTypeStore = defineStore({
   getters: {
     getBillTypeOption(): CNumOption[] {
       return this.billTypeOption;
-    },
-    getBankTypeOption(): CNumOption[] {
-      return this.bankTypeOption;
     },
     getBillMethodOption(): CNumOption[] {
       return this.billMethodOption;
@@ -59,15 +54,6 @@ export const useApiTypeStore = defineStore({
         this.billTypeOption = resp.map((m) => ({ label: m.label || '', value: m.value || 0 }));
       } catch {
         this.billTypeOption = [];
-      }
-    },
-    async getBankType(bool: boolean = false) {
-      if (!bool && this.bankTypeOption.length > 0) return;
-      try {
-        const resp = await categoryApi.certainTypeAll(categoryTypeEnum.moneyBankType);
-        this.bankTypeOption = resp.map((m) => ({ label: m.label || '', value: m.value || 0 }));
-      } catch {
-        this.bankTypeOption = [];
       }
     },
     async getBillMethod(bool: boolean = false) {
@@ -110,9 +96,6 @@ export const useApiTypeStore = defineStore({
       switch (type) {
         case categoryTypeEnum.moneyBillType:
           this.getBillType(true);
-          break;
-        case categoryTypeEnum.moneyBankType:
-          this.getBankType(true);
           break;
         case categoryTypeEnum.moneyBillMethod:
           this.getBillMethod(true);
