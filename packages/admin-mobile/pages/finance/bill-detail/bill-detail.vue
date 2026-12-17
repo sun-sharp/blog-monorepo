@@ -135,17 +135,17 @@
       </view>
     </scroll-view>
 
-    <view v-if="bill.tradeTime" class="bill-detail-footer" :class="{ dark: isDark }">
+    <view v-if="bill.tradeTime" class="fixed-bottom-btn" :class="{ dark: isDark }">
       <view v-if="source === 'manual'" class="bill-detail-action-btn" @click="goToCopyAdd">
-        <u-icon name="copy" size="30" color="#007aff" custom-prefix="sharp-icon" />
+        <u-icon name="copy" size="30" color="var(--u-type-primary)" custom-prefix="sharp-icon" />
         <text class="bill-detail-action-text">复制新增</text>
       </view>
       <view class="bill-detail-action-btn" @click="goToEdit">
-        <u-icon name="edit-pen" size="30" color="#007aff" />
+        <u-icon name="edit-pen" size="30" color="var(--u-type-primary)" />
         <text class="bill-detail-action-text">编辑</text>
       </view>
       <view v-if="source === 'manual'" class="bill-detail-action-btn bill-detail-action-btn-danger" @click="onDelete">
-        <u-icon name="trash" size="30" color="#dd524d" />
+        <u-icon name="trash" size="30" color="var(--u-type-error)" />
         <text class="bill-detail-action-text bill-detail-action-text-danger">删除</text>
       </view>
     </view>
@@ -321,24 +321,6 @@
     justify-content: center;
     gap: 12rpx;
     margin-top: 16rpx;
-  }
-
-  .bill-detail-footer {
-    flex-shrink: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 20rpx;
-    padding: 20rpx 24rpx;
-    padding-bottom: calc(20rpx + env(safe-area-inset-bottom));
-    background-color: #ffffff;
-    border-top: 1rpx solid #e5e5e5;
-    transition: background-color 0.2s;
-
-    &.dark {
-      background-color: $dark-card-bg;
-      border-top-color: $dark-border-color;
-    }
   }
 
   .bill-detail-action-btn {

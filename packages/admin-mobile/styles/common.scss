@@ -79,9 +79,9 @@ page {
   padding: 24rpx;
   box-shadow: 0 2rpx 8rpx $u-mask-color;
 
-& + & {
-  margin-bottom: 16rpx;
-}
+  & + & {
+    margin-bottom: 16rpx;
+  }
 }
 
 .flex-row {
@@ -131,8 +131,10 @@ page {
   background-color: $u-bg-color;
   box-shadow: 0 -2rpx 10rpx rgba(0, 0, 0, 0.05);
   z-index: 99;
-display: flex;
+  display: flex;
   align-items: center;
+  justify-content: center;
+  width: 100%;
 }
 
 .section-title {
@@ -170,11 +172,11 @@ display: flex;
 .group-list {
   transition: background-color 0.2s;
 
-&.card {
-padding: 0 20rpx;
-}
+  &.card {
+    padding: 0 20rpx;
+  }
 
-&:first-child {
-margin-top: 16rpx;
-}
+  &:first-child {
+    margin-top: 16rpx;
+  }
 }

@@ -15,8 +15,8 @@
         </view>
         <!-- 标签行 -->
         <view v-if="hasTags(item)" class="finance-bill-sub-tag-row">
-          <text v-if="getBillTypeLabel(item)" class="finance-bill-tag">{{ getBillTypeLabel(item) }}</text>
-          <text v-if="getBillMethodLabel(item)" class="finance-bill-tag">{{ getBillMethodLabel(item) }}</text>
+          <u-tag v-if="getBillTypeLabel(item)" :text="getBillTypeLabel(item)" size="mini" plain />
+          <u-tag v-if="getBillMethodLabel(item)" :text="getBillMethodLabel(item)" size="mini" plain />
         </view>
       </view>
     </view>
@@ -122,11 +122,11 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    color: $u-content-color;
+    color: $u-main-color;
   }
   .finance-bill-sub {
     font-size: 24rpx;
-    color: var(--y-text-color-2, #999);
+    color: $u-content-color;
     display: block;
   }
   .finance-bill-sub-row,
