@@ -104,4 +104,8 @@ export declare const bloodSugarPeriodOption: {
 export declare const bloodSugarPeriodMap: {
     [x: string]: string | number;
 };
+export declare const bankMethodOptions: {
+    label: string;
+    value: number;
+}[];
 //# sourceMappingURL=api-type.d.ts.map

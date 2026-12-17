@@ -22,8 +22,6 @@ export declare const THEME_EMBER: AppTheme;
 export declare const THEME_MOURNING: AppTheme;
 export declare const THEME_LIST: AppTheme[];
 export declare const DEFAULT_THEME_NAME = "default";
-/** 主题切换 UI 预览色（用于取色圆点/色块） */
 export declare const THEME_PREVIEW_COLORS: Record<string, string>;
-/** 主题名称 -> label 快速查询 */
 export declare const THEME_LABEL_MAP: Record<string, string>;
 //# sourceMappingURL=theme-const.d.ts.map

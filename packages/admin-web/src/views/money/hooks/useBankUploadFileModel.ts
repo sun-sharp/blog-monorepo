@@ -4,7 +4,7 @@ import { BasicColumn } from '/#/components/table';
 import { ApiBankBase, ApiBankBatchSaveItem } from '/#/api/blog/money/bank';
 import { CNumOption } from '/#/common/config';
 import { inflowOrOutflowOption, voucherTypeMap } from '@/constant';
-import { bankMethodOptions } from '@shared/constants';
+import { bankMethodOptions } from '@/constant';
 import { NRadio, NSelect, NSpace, SelectOption } from 'naive-ui';
 import { bankApi } from '@/api';
 import { getUploadBankAction } from '@/utils';

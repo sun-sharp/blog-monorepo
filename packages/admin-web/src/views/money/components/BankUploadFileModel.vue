@@ -3,7 +3,7 @@
   import FormUploadExcel from '@/components/form/FormUploadExcel.vue';
   import { useBankUploadFileModel } from '../hooks/useBankUploadFileModel';
   import { downloadTemplate } from '@/api/blog/money/bank';
-  import { bankMethodOptions } from '@shared/constants';
+  import { bankMethodOptions } from '@/constant';
 
   const emit = defineEmits(['refresh']);
 
