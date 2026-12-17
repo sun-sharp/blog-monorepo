@@ -7,6 +7,21 @@
 - bm-am-xxx 表示修改了子项目admin-mobile的代码
 - bm-ns-www-aw-am-xxx 表示修改了子项目node-server、website、admin-web、admin-mobile的代码
 
+## bm-ns-aw-am-4.5.32 (2026-12-17)
+- server 端
+  1. 药品整理样式和功能优化
+  2. 处理金额问题并进行整合
+  3. 银行账单里的bankType银行类型换成billMethod，bankBillType换成billType
+- 移动管理端
+  1. 主题色整体样式的替换
+  2. h5端系统主题色导航栏问题
+  3. 药品整理样式和功能优化
+  4. 处理金额问题并进行整合
+  5. 银行账单里的bankType银行类型换成billMethod，bankBillType换成billType
+  6. 修改 详情滚动问题
+- web管理端
+  1. 银行账单里的bankType银行类型换成billMethod，bankBillType换成billType
+
 ## bm-ns-am-4.5.31 (2026-12-11)
 - server 端
   1. 修改文件提交保存行尾的CRLF 问题
