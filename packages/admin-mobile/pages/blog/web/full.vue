@@ -1,5 +1,5 @@
 <template>
-  <!-- #ifdef APP-PLUS -->
+  <!-- #ifndef H5 -->
   <web-view :src="htmlUrl" @message="handleMessage"></web-view>
   <!-- #endif -->
 
