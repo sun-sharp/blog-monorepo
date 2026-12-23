@@ -140,10 +140,12 @@
   import { onLoad, onBackPress } from '@dcloudio/uni-app';
   import OptionSelect from '../../../components/option-select/option-select.vue';
   import { articleAPi, articleCssApi } from '../../../api';
-  import { useApiTypeStore, useUserStore } from '../../../store';
+  import { useApiTypeStore, useEnvStore, useUserStore } from '../../../store';
   import { useAppTheme } from '../../../composables/useAppTheme';
   import { UploadMdResult } from '/#/api';
+  import { getModuleBase } from '../../../utils/request.ts';
 
+  const envStore = useEnvStore();
   const userStore = useUserStore();
   const { isDark } = useAppTheme();
 
@@ -274,12 +276,12 @@
     const formData = new FormData();
     formData.append('file', file);
     const token = userStore.getToken;
-    const authHead = import.meta.env.VITE_AUTHORIZATION_HEAD || 'Bearer ';
-    const BLOG_API_URL = import.meta.env.VITE_BLOG_API_URL || '/blog-api';
+    const authHead = envStore.config.authorizationHead;
+    const blogBase = getModuleBase('blog');
     try {
       const result = await new Promise<any>((resolve, reject) => {
         const xhr = new XMLHttpRequest();
-        xhr.open('POST', `${BLOG_API_URL}/article/upload_md`);
+        xhr.open('POST', `${blogBase}/article/upload_md`);
         xhr.setRequestHeader('Authorization', authHead + token);
         xhr.setRequestHeader('css-name', form.cssName || 'default');
         xhr.onload = () => {

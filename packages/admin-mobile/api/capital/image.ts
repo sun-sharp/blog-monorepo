@@ -1,4 +1,5 @@
-import { capitalRequest } from '../../utils/request';
+import { useEnvStore } from '../../store';
+import { capitalRequest, getModuleBase } from '../../utils/request';
 import type { ApiImageItem, ApiImagePageData, ReadImageItem } from '/#/api/capital/image';
 import type { TablePaginationResult } from '/#/components/table';
 
@@ -37,27 +38,19 @@ export const removePublicAndDataAll = (imageIdArr: string[]): Promise<undefined>
 };
 
 export const upload = (filePath: string, source?: string): Promise<any> => {
-  const CAPITAL_API_URL = import.meta.env.VITE_CAPITAL_API_URL || '/capital-api';
-  const BASE_URL = import.meta.env.VITE_BASE_URL || '';
-  const AUTHORIZATION_HEAD = import.meta.env.VITE_AUTHORIZATION_HEAD || 'Bearer ';
+  const envStore = useEnvStore();
+  const authHead = envStore.config.authorizationHead;
   const token = uni.getStorageSync('ACCESS_TOKEN') || '';
 
-  const isH5 = (() => {
-    try {
-      return uni.getSystemInfoSync().uniPlatform === 'web';
-    } catch {
-      return false;
-    }
-  })();
-  const urlPrefix = isH5 ? CAPITAL_API_URL : `${BASE_URL}${CAPITAL_API_URL}`;
+  const capitalBase = getModuleBase('capital');
   const header: Record<string, string> = {
-    Authorization: AUTHORIZATION_HEAD + token,
+    Authorization: authHead + token,
   };
   if (source) header['source'] = source;
 
   return new Promise((resolve, reject) => {
     uni.uploadFile({
-      url: `${urlPrefix}${basic}/upload`,
+      url: `${capitalBase}${basic}/upload`,
       filePath,
       name: 'image',
       header,

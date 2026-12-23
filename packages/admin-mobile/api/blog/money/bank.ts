@@ -1,4 +1,4 @@
-import { blogRequest } from '../../../utils/request';
+import { blogRequest, getModuleBase } from '../../../utils/request';
 import type { ApiBankFindPageData, ApiBankItem, ApiBankUpdateData, ApiBankBatchSaveData } from '/#/api/blog/money/bank';
 import type { TablePaginationResult } from '/#/components/table';
 
@@ -21,15 +21,6 @@ export const batchSave = (data: ApiBankBatchSaveData): Promise<undefined> => {
 };
 
 export const getDownloadUrl = (billMethod?: number): string => {
-  const BLOG_API_URL = import.meta.env.VITE_BLOG_API_URL || '';
-  const BASE_URL = import.meta.env.VITE_BASE_URL || '';
-  const platform = (() => {
-    try {
-      return uni.getSystemInfoSync().uniPlatform === 'web';
-    } catch {
-      return false;
-    }
-  })();
-  const base = platform ? BLOG_API_URL : `${BASE_URL}${BLOG_API_URL}`;
-  return `${base}/money/bank/download${billMethod ? `?billMethod=${billMethod}` : ''}`;
+  const blogBase = getModuleBase('blog');
+  return `${blogBase}/money/bank/download${billMethod ? `?billMethod=${billMethod}` : ''}`;
 };

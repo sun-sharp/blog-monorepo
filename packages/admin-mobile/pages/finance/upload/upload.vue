@@ -360,16 +360,18 @@
   import { ref, computed, watch, onMounted } from 'vue';
   import { onLoad, onBackPress } from '@dcloudio/uni-app';
   import { weChatApi, aliPayApi, bankApi } from '../../../api';
-  import { useUserStore, useApiTypeStore } from '../../../store';
+  import { useUserStore, useApiTypeStore, useEnvStore } from '../../../store';
   import { voucherTypeOption } from '../../../../shared/src/constants/api-type';
   import OptionSelect from '../../../components/option-select/option-select.vue';
   import { setRefreshFlag } from '../../../composables/useRefreshFlag.ts';
   import { useAppTheme } from '../../../composables/useAppTheme';
+  import { getModuleBase } from '../../../utils/request.ts';
 
   const { isDark } = useAppTheme();
 
   const userStore = useUserStore();
   const apiTypeStore = useApiTypeStore();
+  const envStore = useEnvStore();
 
   // ---- 状态 ----
   const step = ref<'upload' | 'preview'>('upload');
@@ -594,15 +596,13 @@
 
   // ---- 上传地址 ----
   function getUploadUrl(): string {
-    const BLOG_API_URL = import.meta.env.VITE_BLOG_API_URL || '';
-    const BASE_URL = import.meta.env.VITE_BASE_URL || '';
-    const base = isH5Platform() ? BLOG_API_URL : `${BASE_URL}${BLOG_API_URL}`;
     const paths: Record<number, string> = {
       1: '/money/we-chat/upload',
       2: '/money/ali-pay/upload',
       3: '/money/bank/upload',
     };
-    return `${base}${paths[uploadType.value] || ''}`;
+    const blogBase = getModuleBase('blog');
+    return `${blogBase}${paths[uploadType.value] || ''}`;
   }
 
   // 行号范围参数：仅填了才传（不传则后端默认）
@@ -630,7 +630,7 @@
       // 行号范围（仅微信/支付宝，可选）
       Object.entries(buildRangeParams()).forEach(([k, v]) => formData.append(k, v));
       const token = userStore.getToken;
-      const authHead = import.meta.env.VITE_AUTHORIZATION_HEAD || 'Bearer ';
+      const authHead = envStore.config.authorizationHead;
       const xhr = new XMLHttpRequest();
       xhr.open('POST', getUploadUrl());
       xhr.setRequestHeader('Authorization', authHead + token);
@@ -679,7 +679,7 @@
         return;
       }
       const token = userStore.getToken;
-      const authHead = import.meta.env.VITE_AUTHORIZATION_HEAD || 'Bearer ';
+      const authHead = envStore.config.authorizationHead;
       const formData: Record<string, string> = {};
       if (uploadType.value === 3 && selectBankMethod.value) {
         formData.billMethod = String(selectBankMethod.value);
@@ -885,7 +885,7 @@
     }
     const downloadUrl = bankApi.getDownloadUrl(selectBankMethod.value);
     const token = userStore.getToken;
-    const authHead = import.meta.env.VITE_AUTHORIZATION_HEAD || 'Bearer ';
+    const authHead = envStore.config.authorizationHead;
 
     if (isH5Platform()) {
       downloadFile(downloadUrl, authHead, token);

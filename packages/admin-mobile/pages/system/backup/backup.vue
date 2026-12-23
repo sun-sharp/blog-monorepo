@@ -117,10 +117,12 @@
   import { backupApi } from '../../../api';
   import type { BackupFileInfo } from '../../../api/backup';
   import { useAppTheme } from '../../../composables/useAppTheme';
+  import { useEnvStore } from '../../../store';
 
   const { isDark } = useAppTheme();
-  const capitalDatabaseName = import.meta.env.VITE_CAPITAL_DATABASE_NAME || 'capital';
-  const blogDatabaseName = import.meta.env.VITE_BLOG_DATABASE_NAME || 'blog';
+  const envStore = useEnvStore();
+  const capitalDatabaseName = envStore.config.capitalDatabaseName;
+  const blogDatabaseName = envStore.config.blogDatabaseName;
 
   const backups = ref<BackupFileInfo[]>([]);
   const loading = ref(false);
