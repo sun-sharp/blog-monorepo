@@ -172,7 +172,7 @@
   import { onBackPress, onLoad } from '@dcloudio/uni-app';
   import { aggregateBillApi } from '../../../api';
   import { inflowOrOutflowOption } from '../../../../shared/src/constants/api-type';
-  import { useApiTypeStore } from '../../../store';
+  import { useApiTypeStore } from '../../../store/modules/api-type';
   import { useAppTheme } from '../../../composables/useAppTheme';
   import type { ApiAggregateBillDetail } from '/#/api/blog/money/aggregate';
   import OptionSelect from '../../../components/option-select/option-select.vue';

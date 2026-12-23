@@ -13,7 +13,7 @@
         </view>
 
         <!-- 暗色切换 -->
-       <!-- #ifndef H5 -->
+        <!-- #ifndef H5 -->
         <view class="mine-tool-btn" @click="toggleTheme">
           <u-icon :name="!isDark ? 'yueliang' : 'taiyang'" custom-prefix="sharp-icon" size="40" :color="!isDark ? '#333' : '#F9C626'" />
         </view>
@@ -65,7 +65,7 @@
 
 <script lang="ts" setup>
   import { computed, ref } from 'vue';
-  import { useUserStore } from '../../store';
+  import { useUserStore } from '../../store/modules/user';
   import { getImgUrl } from '../../../shared/src/utils/files';
   // 引入极简版的主题管理
   import { useAppTheme } from '../../composables/useAppTheme';

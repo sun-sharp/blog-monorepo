@@ -43,7 +43,7 @@
   import { onLoad } from '@dcloudio/uni-app';
   import { categoryApi } from '../../../api';
   import { categoryTypeOption } from '../../../../shared/src/constants/api-type';
-  import { useApiTypeStore } from '../../../store';
+  import { useApiTypeStore } from '../../../store/modules/api-type';
   import { useAppTheme } from '../../../composables/useAppTheme';
 
   const { isDark } = useAppTheme();

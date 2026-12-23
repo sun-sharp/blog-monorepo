@@ -45,7 +45,7 @@
   import { ref, computed, onMounted } from 'vue';
   import { onLoad, onShow } from '@dcloudio/uni-app';
   import { imageApi } from '../../../api';
-  import { useApiTypeStore } from '../../../store';
+  import { useApiTypeStore } from '../../../store/modules/api-type';
   import type { ApiImageItem } from '/#/api/capital/image';
   import { getImgUrl } from '../../../../shared/src/utils/files';
   import { useAppTheme } from '../../../composables/useAppTheme';

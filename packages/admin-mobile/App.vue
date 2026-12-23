@@ -1,6 +1,6 @@
 <script lang="ts" setup>
   import { onLaunch } from '@dcloudio/uni-app';
-  import { useUserStore } from './store';
+  import { useUserStore } from './store/modules/user';
   import { setupPermissionInterceptor } from './utils/permission';
 
   onLaunch(() => {

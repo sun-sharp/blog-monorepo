@@ -26,7 +26,7 @@
 
 <script lang="ts" setup>
   import { ref, reactive, computed, onMounted } from 'vue';
-  import { useUserStore } from '../../../store';
+  import { useUserStore } from '../../../store/modules/user';
   import { userApi, imageApi } from '../../../api';
   import { getImgUrl } from '../../../../shared/src/utils/files';
 

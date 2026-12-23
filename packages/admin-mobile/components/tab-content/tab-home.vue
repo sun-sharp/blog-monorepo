@@ -43,7 +43,7 @@
 
 <script lang="ts" setup>
   import { ref, watch, onMounted } from 'vue';
-  import { useUserStore } from '../../store';
+  import { useUserStore } from '../../store/modules/user';
   import { consumeRefreshFlag } from '../../composables/useRefreshFlag';
   import MedicationRecord from '../medication-record/medication-record.vue';
 

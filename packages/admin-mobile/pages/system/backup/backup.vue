@@ -117,7 +117,7 @@
   import { backupApi } from '../../../api';
   import type { BackupFileInfo } from '../../../api/backup';
   import { useAppTheme } from '../../../composables/useAppTheme';
-  import { useEnvStore } from '../../../store';
+  import { useEnvStore } from '../../../store/modules/env';
 
   const { isDark } = useAppTheme();
   const envStore = useEnvStore();

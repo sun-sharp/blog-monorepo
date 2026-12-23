@@ -157,7 +157,7 @@
   import { onLoad, onShow } from '@dcloudio/uni-app';
   import { aggregateBillApi, manualBillApi } from '../../../api';
   import { consumeRefreshFlag, setRefreshFlag } from '../../../composables/useRefreshFlag';
-  import { useApiTypeStore } from '../../../store';
+  import { useApiTypeStore } from '../../../store/modules/api-type';
   import { useAppTheme } from '../../../composables/useAppTheme';
   import { inflowOrOutflowOption } from '../../../../shared/src/constants/api-type';
   import type { ApiAggregateBillDetail } from '/#/api/blog/money/aggregate';

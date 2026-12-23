@@ -81,7 +81,7 @@
 
 <script setup lang="ts">
   import { ref, computed, watch } from 'vue';
-  import { useApiTypeStore } from '../../store';
+  import { useApiTypeStore } from '../../store/modules/api-type';
   import { useAppTheme } from '../../composables/useAppTheme';
   import OptionSelect from '../option-select/option-select.vue';
 

@@ -69,12 +69,12 @@
   import { onLoad, onShow } from '@dcloudio/uni-app';
   import { articleAPi } from '../../../api';
   import { setRefreshFlag, consumeRefreshFlag } from '../../../composables/useRefreshFlag';
-  import { useApiTypeStore } from '../../../store';
+  import { useApiTypeStore } from '../../../store/modules/api-type';
   import { useAppTheme } from '../../../composables/useAppTheme';
   import { DARK_NAV_BAR_FRONT_COLOR, DARK_NAV_BAR_BG_COLOR, LIGHT_NAV_BAR_FRONT_COLOR, LIGHT_NAV_BAR_BG_COLOR } from '../../../../shared/src/constants';
 
   import type { ApiArticleMobileDetails } from '/#/api/blog/article';
-  import { useLoadingStore } from '../../../store';
+  import { useLoadingStore } from '../../../store/modules/loading';
 
   const apiTypeStore = useApiTypeStore();
   const { isDark } = useAppTheme();

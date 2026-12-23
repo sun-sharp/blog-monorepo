@@ -50,7 +50,7 @@
   } from '../../../../shared/src/constants/api-type';
   import type { ApiBillUploadItem } from '/#/api/blog/bill-upload';
   import { arrEnumToObj } from '../../../../shared/src/utils/array';
-  import { useApiTypeStore } from '../../../store';
+  import { useApiTypeStore } from '../../../store/modules/api-type';
   import ListPage from '../../../components/list-page/list-page.vue';
 
   const listPageRef = ref();

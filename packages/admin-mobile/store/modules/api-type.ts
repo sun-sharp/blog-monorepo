@@ -20,8 +20,8 @@ export type IApiTypeState = {
   articleCategoryOption: CNumOption[];
 };
 
-export const useApiTypeStore = defineStore({
-  id: 'app-apiType',
+export const useApiTypeStore = defineStore('app-apiType', {
+  // id: 'app-apiType',
   state: (): IApiTypeState => ({
     billTypeOption: [],
     billMethodOption: [],

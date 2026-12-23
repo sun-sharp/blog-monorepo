@@ -150,7 +150,7 @@
   import { weChatUploadFields } from '../../../../shared/src/constants/api/we-chat-fields';
   import { aliPayUploadFields } from '../../../../shared/src/constants/api/ali-pay-fields';
   import { bankUploadFields } from '../../../../shared/src/constants/api/bank-fields';
-  import { useApiTypeStore } from '../../../store';
+  import { useApiTypeStore } from '../../../store/modules/api-type';
   import OptionSelect from '../../../components/option-select/option-select.vue';
   import { useAppTheme } from '../../../composables/useAppTheme';
 

@@ -37,8 +37,7 @@ const defaultConfigInfo: ApiConfigInfo = {
   pageAnimateType: 'zoom-fade',
 };
 
-export const useUserStore = defineStore({
-  id: 'app-user',
+export const useUserStore = defineStore('app-user', {
   state: () => ({
     token: storage.get(ACCESS_TOKEN, ''),
     info: storage.get(CURRENT_USER, defaultUserInfo) as ApiUserInfo,

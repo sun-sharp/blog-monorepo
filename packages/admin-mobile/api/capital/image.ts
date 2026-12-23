@@ -1,4 +1,4 @@
-import { useEnvStore } from '../../store';
+import { useEnvStore } from '../../store/modules/env';
 import { capitalRequest, getModuleBase } from '../../utils/request';
 import type { ApiImageItem, ApiImagePageData, ReadImageItem } from '/#/api/capital/image';
 import type { TablePaginationResult } from '/#/components/table';

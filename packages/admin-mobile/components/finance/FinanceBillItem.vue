@@ -29,7 +29,7 @@
 </template>
 
 <script setup lang="ts">
-  import { useApiTypeStore } from '../../store';
+  import { useApiTypeStore } from '../../store/modules/api-type';
   import type { ApiAggregateBillItem } from '/#/api/blog/money/aggregate';
 
   defineProps<{ item: ApiAggregateBillItem }>();

@@ -92,7 +92,7 @@
   import { setRefreshFlag } from '../../../composables/useRefreshFlag';
   import { manualBillApi } from '../../../api';
   import { inflowOrOutflowOption } from '../../../../shared/src/constants/api-type';
-  import { useApiTypeStore } from '../../../store';
+  import { useApiTypeStore } from '../../../store/modules/api-type';
   import { useAppTheme } from '../../../composables/useAppTheme';
   import OptionSelect from '../../../components/option-select/option-select.vue';
   import { roundToTwoArrow } from '../../../../shared/src/utils/number.js';

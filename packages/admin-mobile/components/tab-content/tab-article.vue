@@ -150,7 +150,7 @@
   import { ref, computed, watch, onMounted } from 'vue';
   import { consumeRefreshFlag } from '../../composables/useRefreshFlag';
   import { articleAPi } from '../../api';
-  import { useApiTypeStore } from '../../store';
+  import { useApiTypeStore } from '../../store/modules/api-type';
   import { useAppTheme } from '../../composables/useAppTheme';
   import type { ApiLiteArticleItem } from '/#/api/blog/article';
   import OptionSelect from '../option-select/option-select.vue';

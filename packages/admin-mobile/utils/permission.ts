@@ -1,5 +1,5 @@
 // utils/permission.js
-import { useUserStore } from '../store';
+import { useUserStore } from '../store/modules/user';
 import { ALL_MOBILE_MENUS } from '../../shared/src/constants/menu-const';
 
 const pathCodeMap = Object.fromEntries(ALL_MOBILE_MENUS.map((m: { component: string; name: string }) => [m.component, m.name]));

@@ -43,7 +43,7 @@
 
 <script lang="ts" setup>
   import { ref, reactive } from 'vue';
-  import { useUserStore } from '../../store';
+  import { useUserStore } from '../../store/modules/user';
   import { getCustomNavHeight } from '../../utils/custom-nav';
   import { useAppTheme } from '../../composables/useAppTheme';
 

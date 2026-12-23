@@ -360,12 +360,14 @@
   import { ref, computed, watch, onMounted } from 'vue';
   import { onLoad, onBackPress } from '@dcloudio/uni-app';
   import { weChatApi, aliPayApi, bankApi } from '../../../api';
-  import { useUserStore, useApiTypeStore, useEnvStore } from '../../../store';
   import { voucherTypeOption } from '../../../../shared/src/constants/api-type';
   import OptionSelect from '../../../components/option-select/option-select.vue';
   import { setRefreshFlag } from '../../../composables/useRefreshFlag.ts';
   import { useAppTheme } from '../../../composables/useAppTheme';
   import { getModuleBase } from '../../../utils/request.ts';
+  import { useUserStore } from '../../../store/modules/user.ts';
+  import { useApiTypeStore } from '../../../store/modules/api-type.ts';
+  import { useEnvStore } from '../../../store/modules/env.ts';
 
   const { isDark } = useAppTheme();
 

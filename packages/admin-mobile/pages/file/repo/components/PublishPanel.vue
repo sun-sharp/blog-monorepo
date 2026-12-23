@@ -43,7 +43,7 @@
   import { ref, reactive } from 'vue';
   import { reposApi } from '../../../../api';
   import { useToast } from '../../../../uni_modules/uview-pro';
-  import { useLoadingStore } from '../../../../store';
+  import { useLoadingStore } from '../../../../store/modules/loading';
   import { useModal } from '../../../../uni_modules/uview-pro';
 
   const toast = useToast();

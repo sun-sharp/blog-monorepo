@@ -140,10 +140,12 @@
   import { onLoad, onBackPress } from '@dcloudio/uni-app';
   import OptionSelect from '../../../components/option-select/option-select.vue';
   import { articleAPi, articleCssApi } from '../../../api';
-  import { useApiTypeStore, useEnvStore, useUserStore } from '../../../store';
   import { useAppTheme } from '../../../composables/useAppTheme';
   import { UploadMdResult } from '/#/api';
   import { getModuleBase } from '../../../utils/request.ts';
+  import { useUserStore } from '../../../store/modules/user.ts';
+  import { useEnvStore } from '../../../store/modules/env.ts';
+  import { useApiTypeStore } from '../../../store/modules/api-type.ts';
 
   const envStore = useEnvStore();
   const userStore = useUserStore();

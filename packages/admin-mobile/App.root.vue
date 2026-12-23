@@ -2,7 +2,7 @@
   import { computed } from 'vue';
   import { useTheme } from './uni_modules/uview-pro/libs/hooks/useTheme';
   import { THEME_LIST, DEFAULT_THEME_NAME } from '../shared/src/constants/theme-const';
-  import { useLoadingStore } from './store';
+  import { useLoadingStore } from './store/modules/loading';
   const loadingState = useLoadingStore();
 
   // 直接使用官方的 useTheme

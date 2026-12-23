@@ -43,7 +43,7 @@
   import { useFilterBackPress } from '../../../composables/useFilterBackPress';
   import { categoryApi } from '../../../api';
   import { categoryTypeOption } from '../../../../shared/src/constants/api-type';
-  import { useApiTypeStore } from '../../../store';
+  import { useApiTypeStore } from '../../../store/modules/api-type';
   import { useAppTheme } from '../../../composables/useAppTheme';
   import type { ApiCategoryItem } from '/#/api/capital/category';
   import ListPage from '../../../components/list-page/list-page.vue';

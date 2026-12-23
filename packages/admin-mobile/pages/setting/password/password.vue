@@ -27,7 +27,7 @@
 
 <script lang="ts" setup>
   import { ref, reactive, onMounted } from 'vue';
-  import { useUserStore } from '../../../store';
+  import { useUserStore } from '../../../store/modules/user';
   import { userApi } from '../../../api';
 
   const userStore = useUserStore();

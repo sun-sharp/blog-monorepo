@@ -101,7 +101,7 @@
   import { ref, computed, watch, onMounted } from 'vue';
   import { consumeRefreshFlag } from '../../composables/useRefreshFlag';
   import { aggregateBillApi, weChatApi, aliPayApi } from '../../api';
-  import { useApiTypeStore } from '../../store';
+  import { useApiTypeStore } from '../../store/modules/api-type.ts';
   import { useAppTheme } from '../../composables/useAppTheme';
   import type { ApiAggregateBillItem } from '/#/api/blog/money/aggregate';
   import MoneyTimeSelect from '../money-time-select/money-time-select.vue';

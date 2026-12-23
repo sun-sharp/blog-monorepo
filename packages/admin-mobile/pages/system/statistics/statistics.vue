@@ -54,7 +54,7 @@
 <script lang="ts" setup>
   import { ref, computed, onMounted } from 'vue';
   import { onShow } from '@dcloudio/uni-app';
-  import { useUserStore } from '../../../store';
+  import { useUserStore } from '../../../store/modules/user';
   import { homeStatisticsApi } from '../../../api';
   import { emitSwitchTab } from '../../../composables/useTabBus';
   import type { ApiHomeStatistics, ApiHomeStatFinancialTypeCount, ApiHomeStatImageSourceCount } from '/#/api/blog/home-statistics';
