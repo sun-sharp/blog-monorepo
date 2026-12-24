@@ -1,15 +1,9 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
-import { ArrayMinSize, IsArray, IsIn, IsInt, IsNotEmpty, IsOptional, IsString, Matches, MaxLength, Min, ValidateNested } from 'class-validator';
+import { ArrayMinSize, IsArray, IsIn, IsInt, IsNotEmpty, IsNumber, IsOptional, IsString, Max, MaxLength, Min, ValidateNested } from 'class-validator';
+import { INCOME_OR_PAY, INFLOW_OR_OUTFLOW } from 'src/common/constant/money';
 import { IsDateFormat } from 'src/common/validator/is-date-format.validator';
 import { emptyToUndefined } from 'src/common/validator/trans-form';
-
-// ============ 固定枚举（值域封闭、不会增长的才用 IsIn） ============
-export const INCOME_OR_PAY = ['收入', '支出', '不计收支'] as const;
-export const INFLOW_OR_OUTFLOW = [1, 2] as const;
-
-/** 金额：仅接受数字字符串，最多两位小数 */
-const MONEY_REGEX = /^-?\d+(\.\d{1,2})?$/;
 
 export class CreateBankDto {
   @ApiProperty({ description: '交易时间', example: '2026-11-30 10:00:00' })
@@ -71,25 +65,29 @@ export class CreateBankDto {
   @IsIn(INCOME_OR_PAY, { message: '收/支值不合法' })
   incomeOrPay: string;
 
-  @ApiProperty({ description: '交易金额（元，字符串）', example: '100.50' })
-  @IsString({ message: '交易金额必须是字符串' })
-  @IsNotEmpty({ message: '交易金额不能为空！' })
-  @Matches(MONEY_REGEX, { message: '交易金额格式必须是数字，最多两位小数' })
-  moneyAmount: string;
+  @ApiProperty({ description: '金额（元）', example: 100.5 })
+  @Type(() => Number)
+  @IsNumber({ allowNaN: false, allowInfinity: false, maxDecimalPlaces: 2 }, { message: '金额必须是数字，最多两位小数' })
+  @Min(0, { message: '金额不能为负' })
+  @Max(9999999999.99, { message: '金额超出范围' })
+  @IsNotEmpty({ message: '金额(元)不能为空！' })
+  moneyAmount: number;
 
-  @ApiPropertyOptional({ description: '余额（元，字符串）', example: '5000.00' })
-  @IsOptional()
-  @IsString()
-  @Matches(MONEY_REGEX, { message: '余额格式必须是数字，最多两位小数' })
-  @Transform(emptyToUndefined)
-  balance?: string;
+  @ApiPropertyOptional({ description: '余额（元）', example: 5000.5 })
+  @Type(() => Number)
+  @IsNumber({ allowNaN: false, allowInfinity: false, maxDecimalPlaces: 2 }, { message: '余额必须是数字，最多两位小数' })
+  @Min(0, { message: '余额不能为负' })
+  @Max(9999999999.99, { message: '余额超出范围' })
+  @IsNotEmpty({ message: '余额(元)不能为空！' })
+  balance?: number;
 
-  @ApiPropertyOptional({ description: '其它费用（元，字符串）', example: '0.00' })
-  @IsOptional()
-  @IsString()
-  @Matches(MONEY_REGEX, { message: '其它费用格式必须是数字，最多两位小数' })
-  @Transform(emptyToUndefined)
-  otherCost?: string;
+  @ApiPropertyOptional({ description: '其它费用（元）', example: 20.5 })
+  @Type(() => Number)
+  @IsNumber({ allowNaN: false, allowInfinity: false, maxDecimalPlaces: 2 }, { message: '其它费用必须是数字，最多两位小数' })
+  @Min(0, { message: '其它费用不能为负' })
+  @Max(9999999999.99, { message: '其它费用超出范围' })
+  @IsNotEmpty({ message: '其它费用(元)不能为空！' })
+  otherCost?: number;
 
   @ApiProperty({ description: '流入/流出', enum: INFLOW_OR_OUTFLOW })
   @Type(() => Number)

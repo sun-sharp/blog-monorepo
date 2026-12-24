@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { FilterQuery, Model } from 'mongoose';
 import { aliPayExcelCellHandle } from 'src/common/constant/excel';
@@ -14,7 +14,6 @@ import { IResponse } from '/#/common/common';
 import { useCustomConfig } from 'src/config';
 import { format } from 'date-fns';
 import { isDateFormat, nowDateFun } from 'src/common/date';
-import { logger } from 'src/common/journal';
 import { billUploadTypeEnum } from 'src/common/enums/money.enum';
 import { BillUploadService } from '../bill-upload/bill-upload.service';
 import { StatisticsStartEndTimeDto } from 'src/common/dto/statistics-start-end-time.dto';
@@ -25,6 +24,8 @@ const { blogDatabaseName } = customConfig;
 
 @Injectable()
 export class AliPayService {
+  private readonly logger = new Logger(AliPayService.name);
+
   constructor(
     @InjectModel(AliPay.name, blogDatabaseName) private readonly aliPayModel: Model<AliPay>,
     private readonly billUploadService: BillUploadService,
@@ -87,7 +88,7 @@ export class AliPayService {
           if (result.length === 0) throw '导入的数据全部和数据库的相同！';
           // 对数据按照交易时间排序
           result.sort((a, b) => (b.tradeTime > a.tradeTime ? -1 : 1));
-          logger.log(`支付宝账单 导入数据处理 成功！共 ${result.length} 个`);
+          this.logger.log(`支付宝账单 导入数据处理 成功！共 ${result.length} 个`);
           return result;
         })
         // 对数据进行批量处理
@@ -95,7 +96,7 @@ export class AliPayService {
           const total = list.length;
           const listSlice = list.slice(0, size);
           const billUploadList = await this.billUploadService.getDataByBillUploadType(billUploadTypeEnum.aliPay);
-          logger.log(`支付宝账单 查询账单导入配置 成功！共 ${billUploadList.length} 个`);
+          this.logger.log(`支付宝账单 查询账单导入配置 成功！共 ${billUploadList.length} 个`);
           // 处理每项数据
           const formatBillUploadItem = (m: ApiAliPayUpload) => {
             const item = { ...m };
@@ -144,7 +145,7 @@ export class AliPayService {
           const result = listSlice.map((m) => {
             return formatBillUploadItem(m);
           });
-          logger.log(`支付宝账单导入${total}个`);
+          this.logger.log(`支付宝账单导入${total}个`);
           return {
             code: ApiCode.SUCCESS,
             result: {
@@ -156,7 +157,7 @@ export class AliPayService {
         })
         // 返回错误
         .catch((err) => {
-          logger.error(`支付宝账单导入 失败! ${err}`);
+          this.logger.error(`支付宝账单导入 失败! ${err}`);
           return { code: ApiCode.ERROR, message: `${err}` || '导入失败！' };
         })
     );
@@ -188,7 +189,7 @@ export class AliPayService {
         })
         // 返回错误
         .catch((err) => {
-          logger.error(`支付宝账单保存 失败! ${err}`);
+          this.logger.error(`支付宝账单保存 失败! ${err}`);
           return {
             code: ApiCode.ERROR,
             message: `${err}` || '添加失败！',
@@ -227,7 +228,7 @@ export class AliPayService {
         })
         // 返回错误
         .catch((err) => {
-          logger.error(`批量新增支付宝账单 失败! ${err}`);
+          this.logger.error(`批量新增支付宝账单 失败! ${err}`);
           return {
             code: ApiCode.ERROR,
             message: `${err}` || '添加失败！',
@@ -313,7 +314,7 @@ export class AliPayService {
         })
         // 返回错误
         .catch((err) => {
-          logger.error(`条件并分页获取支付宝账单列表 失败! ${err}`);
+          this.logger.error(`条件并分页获取支付宝账单列表 失败! ${err}`);
           return {
             code: ApiCode.ERROR,
             message: `${err}` || '查询失败！',
@@ -345,7 +346,7 @@ export class AliPayService {
         })
         // 返回错误
         .catch((err) => {
-          logger.error(`获取余额或余额宝，交易时间最新一条的数据 失败! ${err}`);
+          this.logger.error(`获取余额或余额宝，交易时间最新一条的数据 失败! ${err}`);
           return err;
         })
     );
@@ -369,7 +370,7 @@ export class AliPayService {
         })
         // 返回错误
         .catch((err) => {
-          logger.error(`修改支付宝账单 失败! ${err}`);
+          this.logger.error(`修改支付宝账单 失败! ${err}`);
           return {
             code: ApiCode.ERROR,
             message: `${err}` || '修改失败！',
@@ -424,7 +425,7 @@ export class AliPayService {
         })
         // 返回错误
         .catch((err) => {
-          logger.error(`处理支付宝余额 失败! ${err}`);
+          this.logger.error(`处理支付宝余额 失败! ${err}`);
           return {
             code: ApiCode.ERROR,
             message: `${err}` || '处理失败！',
@@ -479,7 +480,7 @@ export class AliPayService {
         })
         // 返回错误
         .catch((err) => {
-          logger.error(`处理支付宝余额宝 失败! ${err}`);
+          this.logger.error(`处理支付宝余额宝 失败! ${err}`);
           return {
             code: ApiCode.ERROR,
             message: `${err}` || '处理失败！',
@@ -505,7 +506,7 @@ export class AliPayService {
         })
         // 返回错误
         .catch((err) => {
-          logger.error(`根据交易时间范围查询全部支付宝账单 失败! ${err}`);
+          this.logger.error(`根据交易时间范围查询全部支付宝账单 失败! ${err}`);
           return err;
         })
     );
@@ -525,7 +526,7 @@ export class AliPayService {
         })
         // 返回错误
         .catch((err) => {
-          logger.error(`获取文章数据库信息 失败! ${err}`);
+          this.logger.error(`获取文章数据库信息 失败! ${err}`);
           return err;
         })
     );

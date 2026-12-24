@@ -1,12 +1,12 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import { IsIn, IsInt, IsOptional, IsString, Min, Validate, ValidationArguments, ValidatorConstraint, ValidatorConstraintInterface } from 'class-validator';
+import { INFLOW_OR_OUTFLOW } from 'src/common/constant/money';
 import { PaginateDto } from 'src/common/paginate/paginate.dto';
 import { IsDateFormat } from 'src/common/validator/is-date-format.validator';
 import { emptyToUndefined, toOptionalNumber } from 'src/common/validator/trans-form';
 
 // 与 Create / Page 各 DTO 共用同一份枚举
-const INFLOW_OR_OUTFLOW = [1, 2] as const;
 const SOURCE = ['bank', 'aliPay', 'weChat', 'manual'] as const;
 
 // startTime ≤ endTime

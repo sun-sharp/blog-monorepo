@@ -1,14 +1,10 @@
-import { ApiPropertyOptional } from '@nestjs/swagger';
-import { Transform } from 'class-transformer';
-import { IsIn, IsOptional, IsString } from 'class-validator';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { Transform, Type } from 'class-transformer';
+import { IsIn, IsInt, IsOptional, IsString, Min } from 'class-validator';
+import { INFLOW_OR_OUTFLOW } from 'src/common/constant/money';
 import { PaginateDto } from 'src/common/paginate/paginate.dto';
 import { IsDateFormat } from 'src/common/validator/is-date-format.validator';
 import { emptyToUndefined, toOptionalNumber } from 'src/common/validator/trans-form';
-
-// 与 CreateWeChatDto / CreateAliPayDto / CreateBankDto 共用
-const INFLOW_OR_OUTFLOW = [1, 2] as const;
-const BILL_TYPE = [1, 2, 3] as const;
-const BILL_METHOD = [1, 2, 3] as const;
 
 export class PageWeChatDto extends PaginateDto {
   @ApiPropertyOptional({ description: '交易日期', example: '2026-11-30' })
@@ -32,15 +28,15 @@ export class PageWeChatDto extends PaginateDto {
   })
   readonly inflowOrOutflow?: number;
 
-  @ApiPropertyOptional({ description: '账单类型', enum: BILL_TYPE })
-  @IsOptional()
-  @Transform(toOptionalNumber)
-  @IsIn(BILL_TYPE as unknown as number[], { message: '账单类型不合法' })
+  @ApiProperty({ description: '账单类型（字典码）', example: 1 })
+  @Type(() => Number)
+  @IsInt({ message: '账单类型必须是整数' })
+  @Min(1, { message: '账单类型必须为正整数' })
   readonly billType?: number;
 
-  @ApiPropertyOptional({ description: '账单方式', enum: BILL_METHOD })
-  @IsOptional()
-  @Transform(toOptionalNumber)
-  @IsIn(BILL_METHOD as unknown as number[], { message: '账单方式不合法' })
+  @ApiProperty({ description: '账单方式（字典码）', example: 1 })
+  @Type(() => Number)
+  @IsInt({ message: '账单方式必须是整数' })
+  @Min(1, { message: '账单方式必须为正整数' })
   readonly billMethod?: number;
 }

@@ -368,7 +368,7 @@
   import { useUserStore } from '../../../store/modules/user.ts';
   import { useApiTypeStore } from '../../../store/modules/api-type.ts';
   import { useEnvStore } from '../../../store/modules/env.ts';
-  import { useModal } from '../../../uni_modules/uview-pro';
+  import { useModal, useToast } from '../../../uni_modules/uview-pro';
   import { ApiAliPayBatchSaveItem, ApiBankBatchSaveItem, ApiWeChatBatchSaveItem } from '/#/api/index.js';
 
   const { isDark } = useAppTheme();
@@ -378,6 +378,7 @@
   const envStore = useEnvStore();
 
   const modal = useModal();
+  const toast = useToast();
 
   // ---- 状态 ----
   const step = ref<'upload' | 'preview'>('upload');
@@ -525,7 +526,7 @@
   function checkFileExt(name: string): boolean {
     const ext = name.substring(name.lastIndexOf('.')).toLowerCase();
     if (!VALID_EXTS.includes(ext)) {
-      uni.showToast({ title: '请选择 CSV 或 XLSX 或 XLS 文件', icon: 'none' });
+      toast.warning('请选择 CSV 或 XLSX 或 XLS 文件');
       return false;
     }
     return true;
@@ -562,7 +563,7 @@
       },
       fail: (err) => {
         if (err.errMsg?.includes('cancel')) return;
-        uni.showToast({ title: '选择文件失败', icon: 'none' });
+        toast.error('选择文件失败');
       },
     });
     // #endif
@@ -584,7 +585,7 @@
       },
       fail: (err) => {
         if (err.errMsg?.includes('cancel')) return;
-        uni.showToast({ title: '选择文件失败', icon: 'none' });
+        toast.error('选择文件失败');
       },
     });
     // #endif
@@ -736,7 +737,7 @@
   async function handleUpload() {
     if (!hasFile.value) return;
     if (uploadType.value === 3 && !selectBankMethod.value) {
-      uni.showToast({ title: '请先选择银行方式', icon: 'none' });
+      toast.warning('请先选择银行方式');
       return;
     }
     uploading.value = true;
@@ -760,10 +761,13 @@
         });
         step.value = 'preview';
       } else {
-        uni.showToast({ title: '未解析到账单数据', icon: 'none' });
+        toast.error('未解析到账单数据');
       }
     } catch (e: any) {
-      uni.showToast({ title: e.message || '上传失败', icon: 'none', duration: 3000 });
+      toast.error({
+        title: e.message || '上传失败',
+        duration: 3000,
+      });
     } finally {
       clearUploadTimer();
       uploading.value = false;
@@ -816,12 +820,13 @@
           await bankApi.batchSave({ batches: payload.batches });
           break;
       }
-      uni.showToast({ title: '导入成功', icon: 'success' });
+      toast.success('导入成功！');
       setRefreshFlag('bill');
-      setTimeout(() => uni.navigateBack(), 1000);
+      setTimeout(() => {
+        uni.navigateBack();
+        saving.value = false;
+      }, 1000);
     } catch {
-      // request 内部已 toast
-    } finally {
       saving.value = false;
     }
   }
@@ -830,12 +835,10 @@
   function handleSave() {
     const filterData = tableData.value.filter((item) => !item.inflowOrOutflow || !item.billMethod || !item.billType);
     const batches = tableData.value.filter((item) => item.inflowOrOutflow && item.billMethod && item.billType);
-    console.log(batches, 'batches');
-    console.log(filterData, 'filterData');
     if (filterData.length > 0) {
       modal.confirm({
         title: '确认保存',
-        content: '有数据未选择输入/输出或者账单方式或者账单类型，是否继续？',
+        content: `有${filterData.length}条数据未选择完整，只能保存${batches.length}条数据，是否继续？`,
         confirmText: '继续保存',
         cancelText: '取消',
         onConfirm: () => doSave({ uploadType: uploadType.value as 1 | 2 | 3, batches }),
@@ -894,20 +897,20 @@
           URL.revokeObjectURL(eLink.href);
           document.body.removeChild(eLink);
         }, 100);
-        uni.showToast({ title: '下载成功', icon: 'success' });
+        toast.success('下载成功');
       } else {
-        uni.showToast({ title: `下载失败（${xhr.status}）`, icon: 'none' });
+        toast.error(`下载失败（${xhr.status}）`);
       }
     };
 
     xhr.onerror = () => {
       uni.hideLoading();
-      uni.showToast({ title: '网络异常，下载失败', icon: 'none' });
+      toast.error(`网络异常，下载失败`);
     };
 
     xhr.ontimeout = () => {
       uni.hideLoading();
-      uni.showToast({ title: '下载超时，请重试', icon: 'none' });
+      toast.error('下载超时，请重试');
       xhr.abort();
     };
 
@@ -916,7 +919,7 @@
 
   function handleDownloadBankFile() {
     if (!selectBankMethod.value) {
-      uni.showToast({ title: '请先选择银行方式', icon: 'none' });
+      toast.warning('请先选择银行方式');
       return;
     }
     const downloadUrl = bankApi.getDownloadUrl(selectBankMethod.value);
@@ -936,13 +939,13 @@
               filePath: res.tempFilePath,
               fileType: 'xlsx',
               showMenu: true,
-              fail: () => uni.showToast({ title: '打开文件失败', icon: 'none' }),
+              fail: () => toast.error('打开文件失败'),
             });
           } else {
-            uni.showToast({ title: '下载失败', icon: 'none' });
+            toast.error('下载失败');
           }
         },
-        fail: () => uni.showToast({ title: '下载失败', icon: 'none' }),
+        fail: () => toast.error('下载失败'),
       });
     }
   }

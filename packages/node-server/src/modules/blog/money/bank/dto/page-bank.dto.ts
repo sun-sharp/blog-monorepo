@@ -1,11 +1,10 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
 import { IsInt, IsIn, IsOptional, IsString, Min } from 'class-validator';
+import { INFLOW_OR_OUTFLOW } from 'src/common/constant/money';
 import { PaginateDto } from 'src/common/paginate/paginate.dto';
 import { IsDateFormat } from 'src/common/validator/is-date-format.validator';
 import { emptyToUndefined, toOptionalNumber } from 'src/common/validator/trans-form';
-
-const INFLOW_OR_OUTFLOW = [1, 2] as const;
 
 export class PageBankDto extends PaginateDto {
   @ApiPropertyOptional({ description: '交易日期', example: '2026-11-30' })

@@ -105,7 +105,7 @@ const desc = `我的测试博客API \n\n swagger的JSON文件：/${fileAccessPat
               constraints: e.constraints,
               children: e.children,
             }));
-            logger.error('Validation failed:', JSON.stringify(detail, null, 2));
+            logger.error('Validation failed:', JSON.stringify(detail));
             // ✅ 返回 BadRequestException，它是 HttpException 的子类
             return new BadRequestException(messages);
           },
