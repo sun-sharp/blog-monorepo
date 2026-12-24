@@ -7,6 +7,14 @@
 - bm-am-xxx 表示修改了子项目admin-mobile的代码
 - bm-ns-www-aw-am-xxx 表示修改了子项目node-server、website、admin-web、admin-mobile的代码
 
+## bm-ns-aw-am-4.5.35 (2026-12-25)
+- 移动管理端
+- server 端
+- web管理端
+  1. billStatement 字段转化
+  2. 账单上传报错问题 
+
+
 ## bm-am-4.5.34 (2026-12-24)
 - 移动管理端
   1. 修改 app 文章运行问题
