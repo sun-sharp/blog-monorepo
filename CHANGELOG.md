@@ -7,11 +7,11 @@
 - bm-am-xxx 表示修改了子项目admin-mobile的代码
 - bm-ns-www-aw-am-xxx 表示修改了子项目node-server、website、admin-web、admin-mobile的代码
 
-## bm-ns-aw-am-4.5.34 (2026-12-24)
+## bm-am-4.5.34 (2026-12-24)
 - 移动管理端
   1. 修改 app 文章运行问题
 
-## bm-ns-aw-am-4.5.33 (2026-12-23)
+## bm-am-4.5.33 (2026-12-23)
 - 移动管理端
   1. bankMethodOptions 修改 并处理
   2. 修改 移动端 环境配置问题

@@ -10,7 +10,7 @@ interface ManualBillForm {
   inflowOrOutflow: number | null;
   moneyAmount: number | null;
   balance: number | null;
-  explain: string | null;
+  billStatement: string | null;
   place: string | null;
   billType: number | null;
   billMethod: number | null;
@@ -22,7 +22,7 @@ const modelFields: ManualBillForm = {
   inflowOrOutflow: null,
   moneyAmount: null,
   balance: null,
-  explain: '',
+  billStatement: '',
   place: '',
   billType: null,
   billMethod: null,
@@ -96,7 +96,7 @@ export const useManualBillAddUpdateModel = (emit: (event: 'refresh', ...args: an
       modelForm.inflowOrOutflow = row.inflowOrOutflow ?? null;
       modelForm.moneyAmount = row.moneyAmount ?? null;
       modelForm.balance = row.balance ?? null;
-      modelForm.explain = row.explain || '';
+      modelForm.billStatement = row.billStatement || '';
       modelForm.place = row.place || '';
       modelForm.billType = row.billType ?? null;
       modelForm.billMethod = row.billMethod ?? null;
@@ -123,7 +123,7 @@ export const useManualBillAddUpdateModel = (emit: (event: 'refresh', ...args: an
           inflowOrOutflow: modelForm.inflowOrOutflow || 0,
           moneyAmount: modelForm.moneyAmount || 0,
           balance: modelForm.balance || 0,
-          explain: modelForm.explain || '',
+          billStatement: modelForm.billStatement || '',
           place: modelForm.place || '',
           billType: modelForm.billType || 0,
           billMethod: modelForm.billMethod || 0,

@@ -30,7 +30,7 @@ export interface ApiAggregateBillItem {
   // 流入/流出
   inflowOrOutflow: number;
   // 账单说明
-  explain: string;
+  billStatement: string;
   // 使用地点
   place: string;
   // 余额
@@ -96,7 +96,7 @@ export interface ApiAggregateBillUpdateData {
   // 流入/流出
   inflowOrOutflow: number;
   // 账单说明
-  explain?: string;
+  billStatement?: string;
   // 使用地点
   place?: string;
   // 其它费用（银行）

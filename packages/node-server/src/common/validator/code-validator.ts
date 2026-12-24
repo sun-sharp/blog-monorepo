@@ -51,7 +51,7 @@ export const codeFieldWhitelist: Record<number, string[]> = {
     'moneyAmount',
     'balance',
     'otherCost',
-    'explain',
+    'billStatement',
     'place',
     'inflowOrOutflow',
     'billType',

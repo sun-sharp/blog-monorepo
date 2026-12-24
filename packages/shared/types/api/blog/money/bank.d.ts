@@ -28,7 +28,7 @@ export interface BankBaseFields {
   // 其它费用
   otherCost: number;
   // 账单说明
-  explain: string;
+  billStatement: string;
   // 使用地点
   place: string;
 }
@@ -81,7 +81,7 @@ export type ApiBankBatchSaveData = {
  * @description: 修改银行账单参数
  */
 export type ApiBankUpdateData = ApiBankId &
-  Pick<BankBaseFields, 'otherCost' | 'tradeOtherPersonRemarks' | 'explain' | 'place'> &
+  Pick<BankBaseFields, 'otherCost' | 'tradeOtherPersonRemarks' | 'billStatement' | 'place'> &
   Pick<BankCreateFields, 'inflowOrOutflow' | 'billType'>;
 
 /**

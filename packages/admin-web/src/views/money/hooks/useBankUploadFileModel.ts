@@ -104,7 +104,7 @@ export const useBankUploadFileModel = (emit: (event: 'refresh', ...args: any[]) 
     },
     {
       title: '账单说明',
-      key: 'explain',
+      key: 'billStatement',
       align: 'center',
     },
     {

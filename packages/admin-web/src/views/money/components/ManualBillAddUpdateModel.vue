@@ -28,8 +28,8 @@
       <n-form-item label="余额" path="balance">
         <n-input-number v-model:value="modelForm.balance" :min="0" :precision="2" placeholder="请输入余额" style="width: 100%" />
       </n-form-item>
-      <n-form-item label="说明" path="explain">
-        <n-input v-model:value="modelForm.explain" placeholder="请输入说明" />
+      <n-form-item label="说明" path="billStatement">
+        <n-input v-model:value="modelForm.billStatement" placeholder="请输入说明" />
       </n-form-item>
       <n-form-item label="交易场所" path="place">
         <n-input v-model:value="modelForm.place" placeholder="请输入交易场所" />

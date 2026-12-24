@@ -15,7 +15,7 @@ export const bankBaseFieldsMap: Record<keyof BankBaseFields, FieldConfig> = {
   moneyAmount: { label: '交易金额', type: 'number' }, // 交易金额，单位为元
   balance: { label: '余额', type: 'number' }, // 交易后的账户余额
   otherCost: { label: '其它费用', type: 'number' }, // 其它附加费用
-  explain: { label: '账单说明', type: 'string' }, // 账单的摘要/说明
+  billStatement: { label: '账单说明', type: 'string' }, // 账单的摘要/说明
   place: { label: '使用地点', type: 'string' }, // 交易发生的地点
 };
 

@@ -41,7 +41,7 @@ export class UpdateAggregateBillDto {
   @IsString({ message: '账单说明必须是字符串' })
   @MaxLength(500, { message: '账单说明最多 500 字' })
   @Transform(emptyToUndefined)
-  explain?: string; // ⚠️ 改名，原 explain 与 Mongoose 方法冲突
+  billStatement?: string;
 
   @ApiPropertyOptional({ description: '使用地点' })
   @IsOptional()

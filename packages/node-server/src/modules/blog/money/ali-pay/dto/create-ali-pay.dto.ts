@@ -96,7 +96,7 @@ export class CreateAliPayDto {
   @IsString()
   @MaxLength(500)
   @Transform(emptyToUndefined)
-  explain?: string;
+  billStatement?: string;
 
   @ApiPropertyOptional({ description: '使用地点' })
   @IsOptional()

@@ -26,7 +26,7 @@ export interface WeChatBaseFields {
   // 备注
   remarks: string;
   // 账单说明
-  explain: string;
+  billStatement: string;
   // 使用地点
   place: string;
 }
@@ -89,7 +89,7 @@ export type ApiWeChatBatchSaveData = {
  */
 export type ApiWeChatUpdateData = ApiWeChatId &
   Partial<
-    Pick<WeChatBaseFields, 'tradeOtherPersonRemarks' | 'explain' | 'place'>
+    Pick<WeChatBaseFields, 'tradeOtherPersonRemarks' | 'billStatement' | 'place'>
   > &
   Pick<WeChatCreateFields, 'inflowOrOutflow' | 'billMethod' | 'billType'>;
 

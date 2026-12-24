@@ -69,7 +69,7 @@ export class Bank extends Document {
 
   // 账单说明
   @Prop()
-  explain: string;
+  billStatement: string;
 
   // 使用地点
   @Prop()

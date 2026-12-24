@@ -15,7 +15,7 @@ export interface WeChatItemForm {
   paymentMethod: string;
   currentStatus: string;
   remarks: string;
-  explain: string;
+  billStatement: string;
   place: string;
   inflowOrOutflow: number | null;
   billType: number | null;

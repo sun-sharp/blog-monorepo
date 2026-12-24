@@ -201,7 +201,7 @@ export const aliPayBillJudgeOptions = [
 ];
 export const bankBillJudgeOptions = [
   {
-    value: 'explain',
+    value: 'billStatement',
     label: '摘要',
   },
   {
@@ -234,7 +234,7 @@ export const billJudgeKeyArr = [
   'goods',
   'productDescription',
   'tradeStatus',
-  'explain',
+  'billStatement',
   'tradeOtherPersonAccount',
   'incomeOrPay',
 ];

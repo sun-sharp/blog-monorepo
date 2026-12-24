@@ -104,8 +104,8 @@
                 <u-icon name="arrow-right" size="28" :color="isDark ? '#7d8085' : '#bbb'" />
               </view>
             </u-form-item>
-            <u-form-item label="说明" prop="explain">
-              <u-textarea v-model="form.explain" placeholder="请输入说明" count maxlength="500" confirm-type="return" height="120" :cursor-spacing="20" />
+            <u-form-item label="说明" prop="billStatement">
+              <u-textarea v-model="form.billStatement" placeholder="请输入说明" count maxlength="500" confirm-type="return" height="120" :cursor-spacing="20" />
             </u-form-item>
             <u-form-item label="交易场所" prop="place">
               <u-input v-model="form.place" placeholder="请输入交易场所" :cursor-spacing="20" />
@@ -212,7 +212,7 @@
   const form = reactive({
     tradeOtherPersonRemarks: '',
     inflowOrOutflow: null as number | null,
-    explain: '',
+    billStatement: '',
     place: '',
     otherCost: 0,
     billType: null as number | null,
@@ -241,7 +241,7 @@
       detail.value = res || {};
       form.tradeOtherPersonRemarks = res.tradeOtherPersonRemarks || '';
       form.inflowOrOutflow = res.inflowOrOutflow || null;
-      form.explain = res.explain || '';
+      form.billStatement = res.billStatement || '';
       form.place = res.place || '';
       form.otherCost = res.otherCost ?? 0;
       form.billType = res.billType ?? null;
@@ -265,7 +265,7 @@
         billId: editId.value,
         tradeOtherPersonRemarks: form.tradeOtherPersonRemarks,
         inflowOrOutflow: form.inflowOrOutflow,
-        explain: form.explain,
+        billStatement: form.billStatement,
         place: form.place,
       };
       if (source.value === 'bank') {

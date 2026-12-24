@@ -24,7 +24,7 @@ export interface AliPayBaseFields {
   // 对方账号
   oppositeAccount: string;
   // 账单说明
-  explain: string;
+  billStatement: string;
   // 使用地点
   place: string;
 }
@@ -72,7 +72,7 @@ export type ApiAliPayBatchSaveData = {
 /** 修改支付宝账单参数 */
 export type ApiAliPayUpdateData = ApiAliPayId &
   Partial<
-    Pick<AliPayBaseFields, 'tradeOtherPersonRemarks' | 'explain' | 'place'>
+    Pick<AliPayBaseFields, 'tradeOtherPersonRemarks' | 'billStatement' | 'place'>
   > &
   Pick<AliPayCreateFields, 'inflowOrOutflow' | 'billMethod' | 'billType'>;
 

@@ -13,7 +13,7 @@ export const weChatBaseFieldsMap: Record<keyof WeChatBaseFields, FieldConfig> = 
   paymentMethod: { label: '支付方式', type: 'string' }, // 支付使用的渠道，如"零钱"、"招商银行(0000)"等
   currentStatus: { label: '当前状态', type: 'string' }, // 交易的当前状态，如"已完成"、"已退款"等
   remarks: { label: '备注', type: 'string' }, // 交易备注信息
-  explain: { label: '账单说明', type: 'string' }, // 账单的详细说明
+  billStatement: { label: '账单说明', type: 'string' }, // 账单的详细说明
   place: { label: '使用地点', type: 'string' }, // 交易发生的地点
 };
 

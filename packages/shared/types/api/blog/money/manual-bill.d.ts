@@ -12,7 +12,7 @@ export interface ManualBillBaseFields {
   // 余额
   balance: number;
   // 账单说明
-  explain: string;
+  billStatement: string;
   // 交易场所
   place: string;
   // 收/支（可选占位）
@@ -58,7 +58,7 @@ export type ApiManualBillUpdateData = ApiManualBillId &
   Partial<
     Pick<
       ManualBillBaseFields,
-      'tradeTime' | 'tradeOtherPerson' | 'moneyAmount' | 'balance' | 'explain' | 'place' | 'incomeOrPay' | 'tradeType' | 'otherCost'
+      'tradeTime' | 'tradeOtherPerson' | 'moneyAmount' | 'balance' | 'billStatement' | 'place' | 'incomeOrPay' | 'tradeType' | 'otherCost'
     >
   > &
   Pick<ManualBillCreateFields, 'inflowOrOutflow' | 'billMethod' | 'billType'>;

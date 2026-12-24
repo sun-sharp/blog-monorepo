@@ -277,7 +277,7 @@ export class AliPayService {
               paymentMethod,
               oppositeAccount,
               inflowOrOutflow,
-              explain,
+              billStatement,
               place,
               billType,
               billMethod,
@@ -297,7 +297,7 @@ export class AliPayService {
               paymentMethod,
               oppositeAccount,
               inflowOrOutflow,
-              explain,
+              billStatement,
               place,
               billType,
               billMethod,
@@ -360,8 +360,8 @@ export class AliPayService {
     return (
       Promise.resolve({ body })
         .then(async ({ body }) => {
-          const { aliPayId, tradeOtherPersonRemarks, inflowOrOutflow, explain, place, billType, billMethod } = body;
-          await this.aliPayModel.updateOne({ _id: aliPayId }, { tradeOtherPersonRemarks, inflowOrOutflow, explain, place, billType, billMethod });
+          const { aliPayId, tradeOtherPersonRemarks, inflowOrOutflow, billStatement, place, billType, billMethod } = body;
+          await this.aliPayModel.updateOne({ _id: aliPayId }, { tradeOtherPersonRemarks, inflowOrOutflow, billStatement, place, billType, billMethod });
           return {
             code: ApiCode.SUCCESS,
             message: '修改成功！',

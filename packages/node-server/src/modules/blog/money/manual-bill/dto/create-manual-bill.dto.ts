@@ -62,7 +62,7 @@ export class CreateManualBillDto {
   @IsString({ message: '说明必须是字符串' })
   @MaxLength(500)
   @Transform(emptyToUndefined)
-  explain?: string; // ⚠️ 改名，原 explain 与 Mongoose 方法冲突
+  billStatement?: string;
 
   @ApiPropertyOptional({ description: '交易场所' })
   @IsOptional()

@@ -16,7 +16,7 @@ export interface BankItemForm {
   moneyAmount: number;
   balance: number;
   otherCost: number;
-  explain: string;
+  billStatement: string;
   place: string;
   inflowOrOutflow: number | null;
   billType: number | null;

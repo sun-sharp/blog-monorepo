@@ -49,8 +49,8 @@
           </n-space>
         </n-radio-group>
       </n-form-item>
-      <n-form-item label="账单说明" path="explain">
-        <n-input v-model:value="modelForm.explain" type="textarea" :rows="2" placeholder="请输入账单说明" />
+      <n-form-item label="账单说明" path="billStatement">
+        <n-input v-model:value="modelForm.billStatement" type="textarea" :rows="2" placeholder="请输入账单说明" />
       </n-form-item>
       <n-form-item label="使用地点" path="place">
         <n-input v-model:value="modelForm.place" type="textarea" :rows="2" placeholder="请输入使用地点" />

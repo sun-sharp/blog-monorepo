@@ -289,9 +289,9 @@
                 <text class="label">余额</text>
                 <text class="value">&yen;{{ item.balance }}</text>
               </view>
-              <view v-if="item.explain" class="import-card-row">
+              <view v-if="item.billStatement" class="import-card-row">
                 <text class="label">账单说明</text>
-                <text class="value">{{ item.explain }}</text>
+                <text class="value">{{ item.billStatement }}</text>
               </view>
               <view v-if="item.place" class="import-card-row">
                 <text class="label">交易地点</text>
@@ -368,12 +368,16 @@
   import { useUserStore } from '../../../store/modules/user.ts';
   import { useApiTypeStore } from '../../../store/modules/api-type.ts';
   import { useEnvStore } from '../../../store/modules/env.ts';
+  import { useModal } from '../../../uni_modules/uview-pro';
+  import { ApiAliPayBatchSaveItem, ApiBankBatchSaveItem, ApiWeChatBatchSaveItem } from '/#/api/index.js';
 
   const { isDark } = useAppTheme();
 
   const userStore = useUserStore();
   const apiTypeStore = useApiTypeStore();
   const envStore = useEnvStore();
+
+  const modal = useModal();
 
   // ---- 状态 ----
   const step = ref<'upload' | 'preview'>('upload');
@@ -456,8 +460,7 @@
   const hasFile = computed(() => !!selectedFileName.value);
 
   const saveDisabled = computed(() => {
-    if (tableData.value.length === 0) return true;
-    return tableData.value.some((item) => !item.inflowOrOutflow || !item.billMethod || !item.billType);
+    return tableData.value.length === 0;
   });
 
   // ---- 初始化 ----
@@ -795,17 +798,23 @@
     return !item.inflowOrOutflow || !item.billMethod || !item.billType;
   }
 
-  // ---- 保存 ----
-  async function handleSave() {
+  type UploadPayload =
+    | { uploadType: 1; batches: ApiWeChatBatchSaveItem[] }
+    | { uploadType: 2; batches: ApiAliPayBatchSaveItem[] }
+    | { uploadType: 3; batches: ApiBankBatchSaveItem[] };
+  async function doSave(payload: UploadPayload) {
     saving.value = true;
     try {
-      const batches = tableData.value as any[];
-      if (uploadType.value === 1) {
-        await weChatApi.batchSave({ batches });
-      } else if (uploadType.value === 2) {
-        await aliPayApi.batchSave({ batches });
-      } else if (uploadType.value === 3) {
-        await bankApi.batchSave({ batches });
+      switch (payload.uploadType) {
+        case 1:
+          await weChatApi.batchSave({ batches: payload.batches });
+          break;
+        case 2:
+          await aliPayApi.batchSave({ batches: payload.batches });
+          break;
+        case 3:
+          await bankApi.batchSave({ batches: payload.batches });
+          break;
       }
       uni.showToast({ title: '导入成功', icon: 'success' });
       setRefreshFlag('bill');
@@ -814,6 +823,31 @@
       // request 内部已 toast
     } finally {
       saving.value = false;
+    }
+  }
+
+  // ---- 保存 ----
+  function handleSave() {
+    const filterData = tableData.value.filter((item) => !item.inflowOrOutflow || !item.billMethod || !item.billType);
+    const batches = tableData.value.filter((item) => item.inflowOrOutflow && item.billMethod && item.billType);
+    console.log(batches, 'batches');
+    console.log(filterData, 'filterData');
+    if (filterData.length > 0) {
+      modal.confirm({
+        title: '确认保存',
+        content: '有数据未选择输入/输出或者账单方式或者账单类型，是否继续？',
+        confirmText: '继续保存',
+        cancelText: '取消',
+        onConfirm: () => doSave({ uploadType: uploadType.value as 1 | 2 | 3, batches }),
+      });
+    } else {
+      modal.confirm({
+        title: '确认保存',
+        content: '数据已经全部选择完成，是否继续？',
+        confirmText: '继续保存',
+        cancelText: '取消',
+        onConfirm: () => doSave({ uploadType: uploadType.value as 1 | 2 | 3, batches }),
+      });
     }
   }
 

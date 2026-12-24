@@ -49,7 +49,7 @@ export class ManualBill extends Document {
 
   // 账单说明
   @Prop()
-  explain: string;
+  billStatement: string;
 
   // 交易场所
   @Prop()

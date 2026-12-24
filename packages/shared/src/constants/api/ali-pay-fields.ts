@@ -12,7 +12,7 @@ export const aliPayBaseFieldsMap: Record<keyof AliPayBaseFields, FieldConfig> = 
   otherCost: { label: '其它费用', type: 'number' }, // 其它附加费用
   paymentMethod: { label: '收/付款方式', type: 'string' }, // 收款或付款的渠道，如"余额宝"、"花呗"等
   oppositeAccount: { label: '对方账号', type: 'string' }, // 交易对方的账号
-  explain: { label: '账单说明', type: 'string' }, // 账单的详细说明
+  billStatement: { label: '账单说明', type: 'string' }, // 账单的详细说明
   place: { label: '使用地点', type: 'string' }, // 交易发生的地点
 };
 

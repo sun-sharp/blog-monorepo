@@ -123,7 +123,7 @@ export const bankExcelCellMap = {
         tar['tradeTime'] = nowDateFun(tradeTime);
       }, // 交易日期
       8: (tar: any, val: any) => {
-        tar['explain'] = formatExcelStr(val);
+        tar['billStatement'] = formatExcelStr(val);
       }, // 摘要
       10: (tar: any, val: any) => {
         if (typeof val !== 'number') {
@@ -162,7 +162,7 @@ export const bankExcelCellMap = {
         tar['tradeTime'] = nowDateFun(formatExcelFormula(val));
       }, // 交易时间
       3: (tar: any, val: any) => {
-        tar['explain'] = formatExcelStr(val);
+        tar['billStatement'] = formatExcelStr(val);
       }, // 摘要
       4: (tar: any, val: any) => {
         if (typeof val !== 'number') {
@@ -195,7 +195,7 @@ export const bankExcelCellMap = {
         tar['voucherType'] = 2; // 1 存折，2 储蓄卡，3 信用卡
       }, // 卡号/账号
       2: (tar: any, val: any) => {
-        tar['explain'] = formatExcelStr(val);
+        tar['billStatement'] = formatExcelStr(val);
       }, // 摘要
       5: (tar: any, val: any) => {
         tar['tradeTime'] = nowDateFun(formatExcelFormula(val));
@@ -242,7 +242,7 @@ export const bankExcelCellMap = {
         tar['tradeTime'] = nowDateFun(formatExcelFormula(val));
       }, // 交易时间
       4: (tar: any, val: any) => {
-        tar['explain'] = formatExcelStr(val);
+        tar['billStatement'] = formatExcelStr(val);
       }, // 摘要
       5: (tar: any, val: any) => {
         if (typeof val !== 'number') {

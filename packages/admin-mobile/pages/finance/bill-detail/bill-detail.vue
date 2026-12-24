@@ -46,7 +46,7 @@
             </view>
             <view class="info-row" :class="{ dark: isDark }">
               <text class="info-label" :class="{ dark: isDark }">说明</text>
-              <text class="info-value" :class="{ dark: isDark }">{{ bill.explain || '--' }}</text>
+              <text class="info-value" :class="{ dark: isDark }">{{ bill.billStatement || '--' }}</text>
             </view>
             <view class="info-row" :class="{ dark: isDark }">
               <text class="info-label" :class="{ dark: isDark }">使用地点</text>
@@ -228,7 +228,7 @@
       `inflowOrOutflow=${b.inflowOrOutflow ?? ''}`,
       `moneyAmount=${b.moneyAmount ?? ''}`,
       `balance=${b.balance ?? ''}`,
-      `explain=${encodeURIComponent(b.explain || '')}`,
+      `billStatement=${encodeURIComponent(b.billStatement || '')}`,
       `place=${encodeURIComponent(b.place || '')}`,
       `billType=${b.billType ?? ''}`,
       `billMethod=${b.billMethod ?? ''}`,

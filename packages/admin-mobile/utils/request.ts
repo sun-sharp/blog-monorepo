@@ -4,6 +4,7 @@ import { ApiResponse } from '/#/api/common';
 import { loading } from './loading';
 import { useEnvStore } from '../store/modules/env';
 import type { ApiModule } from './env';
+import { useToast } from '../uni_modules/uview-pro';
 
 interface RequestConfig {
   url: string;
@@ -78,6 +79,8 @@ function request<T = any>(config: RequestConfig): Promise<T> {
   // 关键：每次请求时动态取，切换环境后立即生效
   const baseUrl = config.baseUrl || getModuleBase('capital');
 
+  const toast = useToast();
+
   return new Promise((resolve, reject) => {
     const token = getToken();
     const header: Record<string, string> = {
@@ -96,6 +99,7 @@ function request<T = any>(config: RequestConfig): Promise<T> {
       header,
       timeout: config.timeout || 30000,
       success: (res) => {
+        console.log('Request Success:', res);
         const statusCode = res.statusCode;
         if (statusCode === 200) {
           const responseData = res.data as ApiResponse<T>;
@@ -104,26 +108,31 @@ function request<T = any>(config: RequestConfig): Promise<T> {
           if (isTransform && responseData.code !== undefined) {
             if (responseData.code === ResultEnum.SUCCESS) {
               if (config.isShowSuccessMessage && responseData.message) {
-                uni.showToast({ title: String(responseData.message), icon: 'success' });
+                // uni.showToast({ title: String(responseData.message), icon: 'success' });
+                toast.success(String(responseData.message));
               }
               resolve(responseData.result as T);
             } else {
               const errorMsg = typeof responseData.message === 'string' ? responseData.message : '请求失败';
-              uni.showToast({ title: errorMsg, icon: 'none' });
+              toast.error(errorMsg);
+              // uni.showToast({ title: errorMsg, icon: 'none' });
               reject(new Error(errorMsg));
             }
           } else {
             resolve(res.data as T);
           }
         } else if (statusCode === 401) {
-          uni.showToast({ title: '登录已过期，请重新登录', icon: 'none' });
+          // uni.showToast({ title: '登录已过期，请重新登录', icon: 'none' });
+          toast.error('登录已过期，请重新登录');
           setTimeout(() => {
             uni.reLaunch({ url: '/pages/login/login' });
           }, 1500);
           reject(new Error('未授权'));
         } else {
-          uni.showToast({ title: `请求错误(${statusCode})`, icon: 'none' });
-          reject(new Error(`请求错误: ${statusCode}`));
+          const responseData = res.data as ApiResponse<T>;
+          toast.error(`请求错误(${statusCode}:${responseData.message})`);
+          // uni.showToast({ title: `请求错误(${statusCode}:${responseData.message})`, icon: 'none' });
+          reject(new Error(`请求错误: ${statusCode}(${responseData.message})`));
         }
       },
       fail: (err: any) => {
@@ -134,6 +143,7 @@ function request<T = any>(config: RequestConfig): Promise<T> {
           errMsg = err.errMsg;
         }
         uni.showToast({ title: errMsg, icon: 'none' });
+        toast.error(errMsg);
         reject(new Error(errMsg));
       },
     });

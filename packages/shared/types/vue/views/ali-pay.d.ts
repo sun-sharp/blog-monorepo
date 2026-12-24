@@ -19,7 +19,7 @@ export interface AliPayItemForm {
   balanceBaby?: number;
   paymentMethod: string;
   oppositeAccount: string;
-  explain: string;
+  billStatement: string;
   place: string;
 }
 

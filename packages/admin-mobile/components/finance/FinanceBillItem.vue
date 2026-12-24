@@ -5,7 +5,7 @@
         <u-icon :name="getSourceIcon(item.source)" size="32" color="#fff" />
       </view>
       <view class="finance-bill-info">
-        <text class="finance-bill-title">{{ item.tradeOtherPerson || item.explain || '--' }}</text>
+        <text class="finance-bill-title">{{ item.tradeOtherPerson || item.billStatement || '--' }}</text>
         <view class="finance-bill-sub-row">
           <text class="finance-bill-sub">{{ getSourceLabel(item.source) }} · {{ item.tradeTime?.slice(11, 19) || '' }}</text>
         </view>

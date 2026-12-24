@@ -100,6 +100,12 @@ const desc = `我的测试博客API \n\n swagger的JSON文件：/${fileAccessPat
           transform: true,
           exceptionFactory: (errors) => {
             const messages = errors.flatMap((e) => Object.values(e.constraints ?? {})).join('，');
+            const detail = errors.map((e) => ({
+              field: e.property,
+              constraints: e.constraints,
+              children: e.children,
+            }));
+            logger.error('Validation failed:', JSON.stringify(detail, null, 2));
             // ✅ 返回 BadRequestException，它是 HttpException 的子类
             return new BadRequestException(messages);
           },

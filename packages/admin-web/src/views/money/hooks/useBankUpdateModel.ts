@@ -19,7 +19,7 @@ const modelFields = {
   moneyAmount: 0,
   balance: 0,
   otherCost: 0,
-  explain: '',
+  billStatement: '',
   place: '',
   inflowOrOutflow: null,
   billType: null,
@@ -87,7 +87,7 @@ export const useBankUpdateModel = (emit: (event: 'refresh', ...args: any[]) => v
             otherCost: modelForm.otherCost,
             tradeOtherPersonRemarks: modelForm.tradeOtherPersonRemarks,
             inflowOrOutflow: modelForm.inflowOrOutflow || 0,
-            explain: modelForm.explain,
+            billStatement: modelForm.billStatement,
             place: modelForm.place,
             billType: modelForm.billType || 0,
           })

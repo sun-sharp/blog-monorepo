@@ -27,8 +27,8 @@
           <u-form-item label="余额" prop="balance" required>
             <u-input v-model="balanceInput" type="digit" placeholder="请输入余额" :cursor-spacing="20" />
           </u-form-item>
-          <u-form-item label="说明" prop="explain">
-            <u-textarea v-model="form.explain" placeholder="请输入说明" count maxlength="500" confirm-type="return" height="120" :cursor-spacing="20" />
+          <u-form-item label="说明" prop="billStatement">
+            <u-textarea v-model="form.billStatement" placeholder="请输入说明" count maxlength="500" confirm-type="return" height="120" :cursor-spacing="20" />
           </u-form-item>
           <u-form-item label="交易场所" prop="place">
             <u-input v-model="form.place" placeholder="请输入交易场所" :cursor-spacing="20" />
@@ -119,7 +119,7 @@
     inflowOrOutflow: null as number | null,
     moneyAmount: 0,
     balance: 0,
-    explain: '',
+    billStatement: '',
     place: '',
     billType: null as number | null,
     billMethod: null as number | null,
@@ -203,7 +203,7 @@
         inflowOrOutflow: form.inflowOrOutflow,
         moneyAmount: form.moneyAmount,
         balance: form.balance,
-        explain: form.explain,
+        billStatement: form.billStatement,
         place: form.place,
         billType: form.billType,
         billMethod: form.billMethod,
@@ -230,7 +230,7 @@
         form.inflowOrOutflow = res.inflowOrOutflow ?? null;
         form.moneyAmount = res.moneyAmount ?? 0;
         form.balance = res.balance ?? 0;
-        form.explain = res.explain || '';
+        form.billStatement = res.billStatement || '';
         form.place = res.place || '';
         form.billType = res.billType ?? null;
         form.billMethod = res.billMethod ?? null;
@@ -267,7 +267,7 @@
         if (money !== null) form.moneyAmount = money;
         const balance = parseNum(options.balance);
         if (balance !== null) form.balance = balance;
-        if (options.explain) form.explain = decodeURIComponent(options.explain);
+        if (options.billStatement) form.billStatement = decodeURIComponent(options.billStatement);
         if (options.place) form.place = decodeURIComponent(options.place);
         const billType = parseNum(options.billType);
         if (billType !== null) form.billType = billType;

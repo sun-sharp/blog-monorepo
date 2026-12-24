@@ -1,17 +1,9 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
-import { ArrayMinSize, IsArray, IsIn, IsNotEmpty, IsOptional, IsString, Matches, MaxLength, ValidateNested } from 'class-validator';
+import { ArrayMinSize, IsArray, IsIn, IsInt, IsNotEmpty, IsNumber, IsOptional, IsString, Max, MaxLength, Min, ValidateNested } from 'class-validator';
+import { INCOME_OR_PAY, INFLOW_OR_OUTFLOW } from 'src/common/constant/money';
 import { IsDateFormat } from 'src/common/validator/is-date-format.validator';
 import { emptyToUndefined } from 'src/common/validator/trans-form';
-
-// ============ 枚举 ============
-export const INCOME_OR_PAY = ['收入', '支出', '不计收支'] as const;
-export const INFLOW_OR_OUTFLOW = [1, 2] as const;
-export const BILL_TYPE = [1, 2, 3] as const; // 按业务调整
-export const BILL_METHOD = [1, 2, 3] as const; // 按业务调整
-
-/** 金额：数字字符串，最多两位小数 */
-const MONEY_REGEX = /^-?\d+(\.\d{1,2})?$/;
 
 export class CreateWeChatDto {
   @ApiProperty({ description: '交易时间', example: '2026-11-30 10:00:00' })
@@ -52,11 +44,13 @@ export class CreateWeChatDto {
   @IsIn(INCOME_OR_PAY as unknown as string[], { message: '收/支值不合法' })
   incomeOrPay: string;
 
-  @ApiProperty({ description: '金额（元，字符串）', example: '100.50' })
-  @IsString({ message: '金额必须是字符串' })
+  @ApiProperty({ description: '金额（元）', example: 100.5 })
+  @Type(() => Number)
+  @IsNumber({ allowNaN: false, allowInfinity: false, maxDecimalPlaces: 2 }, { message: '金额必须是数字，最多两位小数' })
+  @Min(0, { message: '金额不能为负' })
+  @Max(9999999999.99, { message: '金额超出范围' })
   @IsNotEmpty({ message: '金额(元)不能为空！' })
-  @Matches(MONEY_REGEX, { message: '金额格式必须是数字，最多两位小数' })
-  moneyAmount: string; // ⚠️ 从 number 改 string
+  moneyAmount: number;
 
   @ApiPropertyOptional({ description: '支付方式' })
   @IsOptional()
@@ -92,7 +86,7 @@ export class CreateWeChatDto {
   @IsString({ message: '账单说明必须是字符串' })
   @MaxLength(500)
   @Transform(emptyToUndefined)
-  explain?: string; // ⚠️ 改名，原 explain 与 Mongoose 方法冲突
+  billStatement?: string;
 
   @ApiPropertyOptional({ description: '使用地点' })
   @IsOptional()
@@ -101,16 +95,16 @@ export class CreateWeChatDto {
   @Transform(emptyToUndefined)
   place?: string;
 
-  @ApiProperty({ description: '账单类型', enum: BILL_TYPE })
+  @ApiProperty({ description: '账单类型（字典码）', example: 1 })
   @Type(() => Number)
-  @IsIn(BILL_TYPE as unknown as number[], { message: '账单类型不合法' })
-  @IsNotEmpty({ message: '账单类型不能为空！' })
+  @IsInt({ message: '账单类型必须是整数' })
+  @Min(1, { message: '账单类型必须为正整数' })
   billType: number;
 
-  @ApiProperty({ description: '账单方式', enum: BILL_METHOD })
+  @ApiProperty({ description: '账单方式（字典码）', example: 1 })
   @Type(() => Number)
-  @IsIn(BILL_METHOD as unknown as number[], { message: '账单方式不合法' })
-  @IsNotEmpty({ message: '账单方式不能为空！' })
+  @IsInt({ message: '账单方式必须是整数' })
+  @Min(1, { message: '账单方式必须为正整数' })
   billMethod: number;
 }
 

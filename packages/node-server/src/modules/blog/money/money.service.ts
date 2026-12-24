@@ -443,7 +443,7 @@ export class MoneyService {
             match.$or = [
               { tradeOtherPerson: { $regex: tradeOtherPerson } },
               { tradeOtherPersonRemarks: { $regex: tradeOtherPerson } },
-              { explain: { $regex: tradeOtherPerson } },
+              { billStatement: { $regex: tradeOtherPerson } },
             ];
           }
           if (inflowOrOutflow) match.inflowOrOutflow = inflowOrOutflow;
@@ -469,7 +469,7 @@ export class MoneyService {
           moneyAmount: m.moneyAmount,
           otherCost: m.otherCost,
           inflowOrOutflow: m.inflowOrOutflow,
-          explain: m.explain,
+          billStatement: m.billStatement,
           place: m.place,
           balance: m.balance,
           billMethod: m.billMethod,
@@ -490,7 +490,7 @@ export class MoneyService {
           moneyAmount: m.moneyAmount,
           otherCost: m.otherCost,
           inflowOrOutflow: m.inflowOrOutflow,
-          explain: m.explain,
+          billStatement: m.billStatement,
           place: m.place,
           balance: m.balance,
           balanceBaby: m.balanceBaby,
@@ -512,7 +512,7 @@ export class MoneyService {
           moneyAmount: m.moneyAmount,
           otherCost: m.otherCost,
           inflowOrOutflow: m.inflowOrOutflow,
-          explain: m.explain,
+          billStatement: m.billStatement,
           place: m.place,
           balance: m.balance,
           goods: m.goods,
@@ -533,7 +533,7 @@ export class MoneyService {
           moneyAmount: m.moneyAmount,
           otherCost: m.otherCost,
           inflowOrOutflow: m.inflowOrOutflow,
-          explain: m.explain,
+          billStatement: m.billStatement,
           place: m.place,
           balance: m.balance,
           billType: m.billType,
@@ -639,7 +639,7 @@ export class MoneyService {
             moneyAmount: m.moneyAmount,
             otherCost: m.otherCost,
             inflowOrOutflow: m.inflowOrOutflow,
-            explain: m.explain,
+            billStatement: m.billStatement,
             place: m.place,
             balance: m.balance,
             billMethod: m.billMethod,
@@ -669,7 +669,7 @@ export class MoneyService {
             moneyAmount: m.moneyAmount,
             otherCost: m.otherCost,
             inflowOrOutflow: m.inflowOrOutflow,
-            explain: m.explain,
+            billStatement: m.billStatement,
             place: m.place,
             balance: m.balance,
             balanceBaby: m.balanceBaby,
@@ -693,7 +693,7 @@ export class MoneyService {
             moneyAmount: m.moneyAmount,
             otherCost: m.otherCost,
             inflowOrOutflow: m.inflowOrOutflow,
-            explain: m.explain,
+            billStatement: m.billStatement,
             place: m.place,
             balance: m.balance,
             goods: m.goods,
@@ -716,7 +716,7 @@ export class MoneyService {
             moneyAmount: m.moneyAmount,
             otherCost: m.otherCost,
             inflowOrOutflow: m.inflowOrOutflow,
-            explain: m.explain,
+            billStatement: m.billStatement,
             place: m.place,
             balance: m.balance,
             billType: m.billType,
@@ -742,16 +742,16 @@ export class MoneyService {
   public updateAggregate(body: UpdateAggregateBillDto): Promise<IResponse> {
     return Promise.resolve({ body })
       .then(async ({ body }) => {
-        const { source, billId, tradeOtherPersonRemarks, inflowOrOutflow, explain, place, otherCost, billType, billMethod } = body;
+        const { source, billId, tradeOtherPersonRemarks, inflowOrOutflow, billStatement, place, otherCost, billType, billMethod } = body;
 
         if (source === 'bank') {
-          await this.bankModel.updateOne({ _id: billId }, { tradeOtherPersonRemarks, inflowOrOutflow, explain, place, otherCost, billType, billMethod });
+          await this.bankModel.updateOne({ _id: billId }, { tradeOtherPersonRemarks, inflowOrOutflow, billStatement, place, otherCost, billType, billMethod });
         } else if (source === 'aliPay') {
-          await this.aliPayModel.updateOne({ _id: billId }, { tradeOtherPersonRemarks, inflowOrOutflow, explain, place, billType, billMethod });
+          await this.aliPayModel.updateOne({ _id: billId }, { tradeOtherPersonRemarks, inflowOrOutflow, billStatement, place, billType, billMethod });
         } else if (source === 'weChat') {
-          await this.weChatModel.updateOne({ _id: billId }, { tradeOtherPersonRemarks, inflowOrOutflow, explain, place, billType, billMethod });
+          await this.weChatModel.updateOne({ _id: billId }, { tradeOtherPersonRemarks, inflowOrOutflow, billStatement, place, billType, billMethod });
         } else if (source === 'manual') {
-          await this.manualBillModel.updateOne({ _id: billId }, { tradeOtherPersonRemarks, inflowOrOutflow, explain, place, billType, billMethod });
+          await this.manualBillModel.updateOne({ _id: billId }, { tradeOtherPersonRemarks, inflowOrOutflow, billStatement, place, billType, billMethod });
         } else {
           throw '账单来源不正确';
         }

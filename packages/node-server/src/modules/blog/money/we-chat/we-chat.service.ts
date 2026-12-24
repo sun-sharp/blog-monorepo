@@ -280,7 +280,7 @@ export class WeChatService {
               currentStatus,
               remarks,
               inflowOrOutflow,
-              explain,
+              billStatement,
               place,
               billType,
               otherCost,
@@ -300,7 +300,7 @@ export class WeChatService {
               currentStatus,
               remarks,
               inflowOrOutflow,
-              explain,
+              billStatement,
               place,
               billType,
               otherCost,
@@ -377,8 +377,8 @@ export class WeChatService {
     return (
       Promise.resolve({ body })
         .then(async ({ body }) => {
-          const { weChatId, tradeOtherPersonRemarks, inflowOrOutflow, explain, place, billType, billMethod } = body;
-          await this.weChatModel.updateOne({ _id: weChatId }, { tradeOtherPersonRemarks, inflowOrOutflow, explain, place, billType, billMethod });
+          const { weChatId, tradeOtherPersonRemarks, inflowOrOutflow, billStatement, place, billType, billMethod } = body;
+          await this.weChatModel.updateOne({ _id: weChatId }, { tradeOtherPersonRemarks, inflowOrOutflow, billStatement, place, billType, billMethod });
           return {
             code: ApiCode.SUCCESS,
             message: '修改成功！',

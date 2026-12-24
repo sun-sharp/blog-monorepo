@@ -294,7 +294,7 @@ export class BankService {
               balance,
               otherCost,
               inflowOrOutflow,
-              explain,
+              billStatement,
               place,
               billType,
             }) => ({
@@ -313,7 +313,7 @@ export class BankService {
               balance,
               otherCost,
               inflowOrOutflow,
-              explain,
+              billStatement,
               place,
               billType,
             }),
@@ -344,8 +344,8 @@ export class BankService {
     return (
       Promise.resolve({ body })
         .then(async ({ body }) => {
-          const { bankId, tradeOtherPersonRemarks, inflowOrOutflow, explain, place, billType, otherCost } = body;
-          await this.bankModel.updateOne({ _id: bankId }, { tradeOtherPersonRemarks, inflowOrOutflow, explain, place, billType, otherCost });
+          const { bankId, tradeOtherPersonRemarks, inflowOrOutflow, billStatement, place, billType, otherCost } = body;
+          await this.bankModel.updateOne({ _id: bankId }, { tradeOtherPersonRemarks, inflowOrOutflow, billStatement, place, billType, otherCost });
           return {
             code: ApiCode.SUCCESS,
             message: '修改成功！',

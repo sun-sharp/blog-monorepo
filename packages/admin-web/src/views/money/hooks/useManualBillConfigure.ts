@@ -118,7 +118,7 @@ export const useManualBillConfigure = () => {
     },
     {
       title: '说明',
-      key: 'explain',
+      key: 'billStatement',
       align: 'center',
     },
     {
